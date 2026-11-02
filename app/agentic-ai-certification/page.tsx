@@ -213,19 +213,6 @@ export default function CoursePageDesign() {
   return (
     <div className="vc-page min-h-screen bg-white" style={{ fontFamily: "'GTWalsheimPro', sans-serif" }}>
       {/* ============================================================ */}
-      {/* 1. Back Link Bar                                             */}
-      {/* ============================================================ */}
-      <div className="bg-koenig-dark px-6 py-2 text-center text-xs text-white/60">
-        <Link href="/" className="hover:text-white">
-          &larr; Back to all designs
-        </Link>
-        <span className="mx-4">|</span>
-        <span className="font-medium text-koenig-blue">
-          Course Detail Page Wireframe
-        </span>
-      </div>
-
-      {/* ============================================================ */}
       {/* 2. Nav                                                       */}
       {/* ============================================================ */}
       <Nav variant="dark" />
