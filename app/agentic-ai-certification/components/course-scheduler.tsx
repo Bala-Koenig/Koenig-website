@@ -1021,8 +1021,7 @@ export function CourseScheduler({ initialBatches, courseTitle = "Agentic AI Foun
                         <div className="flex flex-col gap-1.5">
                           {[
                             "Full access to all digital courses.",
-                            "Game-based learning.",
-                            "Plus tools and team training to build cloud skills at scale and maximize your cloud investment (minimum 5 seats).",
+                            "Immersive solution-building with AWS SimuLearn.",
                           ].map((item) => (
                             <div key={item} className="flex items-start gap-2">
                               <span className="mt-[.45em] h-1.5 w-1.5 flex-shrink-0 rounded-full bg-koenig-blue" />
@@ -1032,9 +1031,8 @@ export function CourseScheduler({ initialBatches, courseTitle = "Agentic AI Foun
                         </div>
                         <div className="flex flex-col gap-1.5">
                           {[
-                            "Hands-on labs and immersive solution-building.",
-                            "Exam prep content.",
-                            "AWS Digital Classroom courses.",
+                            "AWS Digital Classroom courses — expert-led, on demand.",
+                            "Plus tools and team training to build cloud skills at scale and maximize your cloud investment (minimum 5 seats).",
                           ].map((item) => (
                             <div key={item} className="flex items-start gap-2">
                               <span className="mt-[.45em] h-1.5 w-1.5 flex-shrink-0 rounded-full bg-koenig-blue" />
