@@ -1031,7 +1031,7 @@ export function CourseScheduler({ initialBatches, courseTitle = "Agentic AI Foun
                         </div>
                         <div className="flex flex-col gap-1.5">
                           {[
-                            "AWS Digital Classroom courses — expert-led, on demand.",
+                            "AWS Digital Classroom courses — self-paced, with expert AWS instructors.",
                             "Plus tools and team training to build cloud skills at scale and maximize your cloud investment (minimum 5 seats).",
                           ].map((item) => (
                             <div key={item} className="flex items-start gap-2">
