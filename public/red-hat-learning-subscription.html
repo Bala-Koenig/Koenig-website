@@ -123,17 +123,17 @@ h2.title{margin:0 0 12px;font-size:32px;line-height:1.2;letter-spacing:-.02em;fo
 .cmp-list{border-radius:16px;border:1px solid var(--line);background:var(--panel);overflow:hidden}
 .cmp-head{display:flex;align-items:center;justify-content:space-between;gap:10px;background:var(--navy);color:#fff;padding:12px 14px}
 .cmp-head-main{font-size:12.5px;font-weight:700;opacity:0;flex:1;min-width:0}
-.cmp-cols{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px;text-align:center;width:clamp(100px,24vw,168px);flex:none}
-.cmp-cols span{font-size:clamp(10.5px,2.6vw,13px);font-weight:700}
+.cmp-cols{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;text-align:center;width:clamp(220px,40vw,420px);flex:none}
+.cmp-cols span{font-size:clamp(12.5px,2vw,15px);font-weight:700}
 .cmp-cat{background:var(--chip-bg);color:var(--chip-text);font-weight:800;font-size:12px;text-transform:uppercase;letter-spacing:.03em;padding:9px 14px}
-.cmp-row{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:12px 14px;border-top:1px solid var(--line)}
-.cmp-row-main{flex:1;min-width:0}
-.cmp-row-main .feat-name{font-weight:700;color:var(--text);margin:0 0 3px;font-size:13.5px}
-.cmp-row-main .feat-desc{color:var(--muted);font-size:11.5px;margin:0}
-.cmp-row-status{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px;text-align:center;width:clamp(100px,24vw,168px);flex:none}
-.cmp-row-status .st{font-weight:800;font-size:clamp(12px,3vw,14px)}
+.cmp-row{display:flex;align-items:flex-start;justify-content:space-between;gap:10px;padding:14px;border-top:1px solid var(--line)}
+.cmp-row-main{flex:1;min-width:0;padding-top:1px}
+.cmp-row-main .feat-name{font-weight:700;color:var(--text);margin:0 0 3px;font-size:14.5px}
+.cmp-row-main .feat-desc{color:var(--muted);font-size:12.5px;margin:0}
+.cmp-row-status{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;text-align:center;width:clamp(220px,40vw,420px);flex:none}
+.cmp-row-status .st{font-weight:800;font-size:clamp(13px,1.8vw,15px);line-height:1.4}
 .st.yes{color:var(--ok)}
-.st.partial{color:var(--muted);font-style:italic;font-size:10.5px;font-weight:600}
+.st.partial{color:var(--text);font-style:normal;font-size:13.5px;font-weight:600;line-height:1.4}
 .st.no{color:var(--line)}
 @media (max-width:480px){.cmp-row-main .feat-desc{display:none}}
 
