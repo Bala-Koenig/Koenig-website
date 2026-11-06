@@ -1022,6 +1022,7 @@ export function CourseScheduler({ initialBatches, courseTitle = "ISO/IEC 27001 L
                             "Self-paced video lessons by expert trainers, with quizzes",
                             "Official PECB course materials, available online 24/7",
                             "Online exam at your convenient date and time",
+                            "Attendance record worth 31 CPD credits",
                           ].map((item) => (
                             <div key={item} className="flex items-start gap-2">
                               <span className="mt-[.45em] h-1.5 w-1.5 flex-shrink-0 rounded-full bg-koenig-blue" />
@@ -1043,7 +1044,7 @@ export function CourseScheduler({ initialBatches, courseTitle = "ISO/IEC 27001 L
                         </div>
                       </div>
                       <a
-                        href="https://pecb.com/en/elearning"
+                        href="https://pecb.com/pdf/brochures/iso-iec-27001-lead-implementer-elearning.pdf"
                         target="_blank"
                         rel="noopener noreferrer"
                         className="flex-shrink-0 whitespace-nowrap rounded-full border-2 border-koenig-blue px-4 py-1.5 font-bold text-koenig-blue transition hover:bg-koenig-blue hover:text-white"
