@@ -1010,11 +1010,6 @@ export function CourseScheduler({ initialBatches, courseTitle = "ISO/IEC 27001 L
               {pricingTab === "self-paced" && (
                 <div>
                   <div className="pl-2.5 pr-4 pt-1 pb-0">
-                    <div className="mb-[10px] flex flex-wrap gap-1.5">
-                      {["Self-paced video lessons", "Exam prep (Qubits)", "Certificate of Completion", "6 months access"].map((tag) => (
-                        <span key={tag} className="rounded-full bg-koenig-navy/10 px-2 py-0.5 text-[11px] font-medium text-koenig-navy border border-koenig-navy/20">{tag}</span>
-                      ))}
-                    </div>
                     <div className="mb-[10px] flex items-start justify-between gap-3">
                       <div className="flex flex-col sm:flex-row gap-x-3 gap-y-1.5">
                         <div className="flex flex-col gap-1.5">
