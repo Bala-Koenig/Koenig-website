@@ -115,7 +115,7 @@ const course = {
   ],
   faqs: [
     { q: "Are there prerequisites for this course?", a: "There are no formal mandatory prerequisites for the PECB ISO/IEC 27001 Lead Implementer course. A foundational understanding of Information Security Management Systems (ISMS) principles, along with familiarity with the ISO/IEC 27001:2022 structure and Annex A controls, is strongly recommended for success." },
-    { q: "Is a self-paced option available?", a: "Yes. The Self-Paced format gives you 6 months of recorded-session video access, exam prep via Qubits, a certificate of completion, and 6 hours of free trainer consultation, delivered within 24 hours of enrollment." },
+    { q: "Is a self-paced option available?", a: "Yes. PECB's eLearning format gives you unlimited, 24/7 access to video lessons and official PECB course materials on the myPECB platform, and you can sit the exam at your own convenient date and time via PECB Exams. An attendance record worth 31 CPD credits is issued on completion." },
     { q: "What is the format and duration of the PECB ISO/IEC 27001 Lead Implementer exam?", a: "The exam combines multiple choice and descriptive questions, typically around 80-100 questions, with a duration of approximately 180 minutes. The passing score and exact question count vary by certification body." },
     { q: "What happens if I fail the exam?", a: "If you fail the exam, you are eligible to retake it free of charge within 12 months of the initial exam date, provided the exam was taken through a PECB authorized training partner such as Koenig." },
     { q: "How long is the certification valid?", a: "The ISO/IEC 27001 Lead Implementer certification is typically valid for 3 years and requires continuous professional development or renewal to maintain." },
@@ -184,7 +184,7 @@ const certPath = [
 const included = [
   { item: "Official PECB-authorized courseware", icon: "book" },
   { item: "30-day lab access for hands-on ISMS practice", icon: "lab" },
-  { item: "Exam preparation materials via Qubits", icon: "doc" },
+  { item: "Exam preparation materials and practice quizzes", icon: "doc" },
   { item: "Full case study for hands-on application", icon: "check" },
   { item: "Certificate of completion", icon: "cert" },
   { item: "Dedicated Koenig training partner support", icon: "support" },
@@ -340,7 +340,7 @@ export default function CoursePageDesign() {
                 {
                   mode: "PECB's eLearning",
                   price: course.selfPacedPrice,
-                  desc: "Self-paced video lessons, Exam prep (Qubits)\nCertificate of Completion, 6 months access",
+                  desc: "• Self-paced video lessons, with quizzes\n• Official PECB materials, 24/7 access\n• Attendance record worth 31 CPD credits\n• Earn an internationally recognized PECB certification",
                   badge: "Best Value",
                   badgeColor: "bg-cyan-500/15 text-cyan-300 border border-cyan-500/25",
                   targetFormat: "self-paced",

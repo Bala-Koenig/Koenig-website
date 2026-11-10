@@ -1575,7 +1575,7 @@ export function CourseScheduler({ initialBatches, courseTitle = "ISO/IEC 27001 L
                     </div>
                     <div style={{ padding: '4px 0' }}>
                       {[
-                        { label: "Self-Paced", val: FLEXI_VIDEO, details: "6 months video access", active: true },
+                        { label: "PECB's eLearning", val: FLEXI_VIDEO, details: "Unlimited video access", active: true },
                         { label: "Extra Exam Attempt", val: FLEXI_EXAM, details: "Additional PECB exam attempt", active: flexiExamSelected },
                         { label: "Extended Access", val: FLEXI_LABS, details: "Extend video access by 6 more months", active: flexiLabsSelected },
                       ].filter(r => r.active).map((r, i, arr) => (
@@ -1638,7 +1638,7 @@ export function CourseScheduler({ initialBatches, courseTitle = "ISO/IEC 27001 L
                 {/* Selected add-on rows */}
                 <div className="space-y-1 text-sm mb-2">
                   {[
-                    { label: "Self-Paced", val: FLEXI_VIDEO, details: "6 months video access", active: true },
+                    { label: "PECB's eLearning", val: FLEXI_VIDEO, details: "Unlimited video access", active: true },
                     { label: "Extra Exam Attempt", val: FLEXI_EXAM, details: "Additional PECB exam attempt", active: flexiExamSelected },
                     { label: "Extended Access", val: FLEXI_LABS, details: "Extend video access by 6 more months", active: flexiLabsSelected },
                   ].filter(r => r.active).map(({ label, val, details }) => (
@@ -3492,8 +3492,8 @@ export function CourseScheduler({ initialBatches, courseTitle = "ISO/IEC 27001 L
                         </svg>
                       </div>
                       <div>
-                        <div className="text-sm font-bold text-koenig-dark">Self-Paced</div>
-                        <div className="text-[11px] text-koenig-muted">6 months video access · Exam prep included</div>
+                        <div className="text-sm font-bold text-koenig-dark">PECB&apos;s eLearning</div>
+                        <div className="text-[11px] text-koenig-muted">Unlimited video access · Exam included</div>
                       </div>
                     </div>
                     <div className="space-y-1.5 text-[11px] text-koenig-muted">
@@ -3501,13 +3501,13 @@ export function CourseScheduler({ initialBatches, courseTitle = "ISO/IEC 27001 L
                         <svg className="h-3.5 w-3.5 flex-shrink-0 text-koenig-accent" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
                           <path strokeLinecap="round" strokeLinejoin="round" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
                         </svg>
-                        <span>Exam prep (Qubits) included</span>
+                        <span>Official PECB course materials included</span>
                       </div>
                       <div className="flex items-center gap-2">
                         <svg className="h-3.5 w-3.5 flex-shrink-0 text-koenig-accent" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
                           <path strokeLinecap="round" strokeLinejoin="round" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
                         </svg>
-                        <span className="font-medium text-koenig-dark">6 hours of free trainer consultation</span>
+                        <span className="font-medium text-koenig-dark">Attendance record worth 31 CPD credits</span>
                       </div>
                       <div className="flex items-center gap-2">
                         <svg className="h-3.5 w-3.5 flex-shrink-0 text-green-600" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
@@ -3781,18 +3781,18 @@ export function CourseScheduler({ initialBatches, courseTitle = "ISO/IEC 27001 L
                 </svg>
               </div>
               <div>
-                <div className="text-sm font-bold text-koenig-dark">Self-Paced — What's Included</div>
+                <div className="text-sm font-bold text-koenig-dark">PECB&apos;s eLearning — What's Included</div>
                 <div className="text-[11px] text-koenig-muted">Everything you get with this course</div>
               </div>
             </div>
             {/* Bullet list */}
             <ul className="space-y-2.5">
               {[
-                "6 months of video access to recorded sessions.",
-                "Exam prep included via Qubits.",
-                "Certificate of completion.",
-                "6 hours of free trainer consultation.",
-                "Free online doubt-clearing session.",
+                "Unlimited, 24/7 access to video lessons on the myPECB platform.",
+                "Official PECB course materials, available online 24/7.",
+                "Attendance record worth 31 CPD credits.",
+                "Exam at your convenient date and time via PECB Exams.",
+                "One free retake within 12 months of the initial attempt.",
                 "Payment via invoice supported for all countries.",
               ].map((item) => (
                 <li key={item} className="flex items-start gap-2.5">

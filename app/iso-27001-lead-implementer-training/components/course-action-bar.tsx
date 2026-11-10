@@ -285,7 +285,7 @@ export function CourseActionBar({
       const dateLine = oneOnOneDate ? `Date: ${formatDate(oneOnOneDate)}` : "Date: flexible, choose your own";
       return [`${courseName}, Koenig Solutions`, `1-on-1 Training · ${dateLine}`, `Price: ${formatMoney(oneOnOnePrice, "INR")} (excl. GST)`, `Link: ${url}`].join("\n");
     }
-    return [`${courseName}, Koenig Solutions`, `Self-Paced · 6 months video access`, `Price: ${formatMoney(flexiPrice, "INR")} (excl. GST)`, `Link: ${url}`].join("\n");
+    return [`${courseName}, Koenig Solutions`, `PECB's eLearning · Unlimited video access`, `Price: ${formatMoney(flexiPrice, "INR")} (excl. GST)`, `Link: ${url}`].join("\n");
   }
 
   async function handleCopy() {
