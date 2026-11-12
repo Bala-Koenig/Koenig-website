@@ -356,7 +356,7 @@ export default function CoursePageDesign() {
                 {
                   mode: "Self-Paced",
                   price: course.selfPacedPrice,
-                  desc: "Official self-paced on myISACA, 6 months access, Earn 26.5 CPE credits",
+                  desc: "Official self-paced on myISACA,\n6 months access, Earn 26.5 CPE credits",
                   badge: "Best Value",
                   badgeColor: "bg-cyan-500/15 text-cyan-300 border border-cyan-500/25",
                   targetFormat: "self-paced",
