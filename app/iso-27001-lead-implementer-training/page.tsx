@@ -340,7 +340,7 @@ export default function CoursePageDesign() {
                 {
                   mode: "PECB's eLearning",
                   price: course.selfPacedPrice,
-                  desc: "Self-paced video lessons, Official PECB materials, 31 CPD credits",
+                  desc: "Official self-paced video lessons, PECB materials, 31 CPD credits",
                   badge: "Best Value",
                   badgeColor: "bg-cyan-500/15 text-cyan-300 border border-cyan-500/25",
                   targetFormat: "self-paced",
