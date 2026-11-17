@@ -120,7 +120,7 @@ export function AudienceCards({ courseTitle, courseCode }: { courseTitle: string
             <div className="flex flex-col sm:flex-row flex-wrap gap-3">
               <a
                 href="#schedule"
-                className="flex w-full sm:flex-1 items-center justify-center gap-2 rounded-full border-2 border-koenig-blue px-5 py-3 text-sm font-bold text-koenig-blue transition hover:bg-koenig-blue/5"
+                className="flex w-full sm:min-w-0 sm:flex-1 items-center justify-center gap-2 rounded-full border-2 border-koenig-blue px-5 py-3 text-sm font-bold text-koenig-blue transition hover:bg-koenig-blue/5"
               >
                 View Schedules <span aria-hidden="true">→</span>
               </a>
@@ -128,7 +128,7 @@ export function AudienceCards({ courseTitle, courseCode }: { courseTitle: string
                 courseTitle={courseTitle}
                 courseCode={courseCode}
                 triggerLabel="Request More Info →"
-                triggerClassName="flex w-full sm:flex-1 items-center justify-center gap-2 rounded-full bg-koenig-blue px-5 py-3 text-sm font-bold text-white shadow-lg shadow-koenig-blue/30 transition hover:bg-koenig-accent"
+                triggerClassName="flex w-full sm:min-w-0 sm:flex-1 items-center justify-center gap-2 rounded-full bg-koenig-blue px-5 py-3 text-sm font-bold text-white shadow-lg shadow-koenig-blue/30 transition hover:bg-koenig-accent"
               />
             </div>
           }
@@ -145,15 +145,15 @@ export function AudienceCards({ courseTitle, courseCode }: { courseTitle: string
               <CorporateQuoteModal>
                 <button
                   type="button"
-                  className="flex w-full sm:flex-1 items-center justify-center gap-2 rounded-full border-2 border-white/40 px-5 py-3 text-sm font-bold text-white transition hover:bg-white/10"
+                  className="flex w-full sm:min-w-0 sm:flex-1 items-center justify-center gap-2 rounded-full border-2 border-white/40 px-5 py-3 text-sm font-bold text-white transition hover:bg-white/10"
                 >
-                  Explore Enterprise Training
+                  Explore Enterprise Training <span aria-hidden="true">→</span>
                 </button>
               </CorporateQuoteModal>
               <CorporateQuoteModal>
                 <button
                   type="button"
-                  className="flex w-full sm:flex-1 items-center justify-center gap-2 rounded-full bg-koenig-blue px-5 py-3 text-sm font-bold text-white shadow-lg shadow-koenig-blue/30 transition hover:bg-koenig-accent"
+                  className="flex w-full sm:min-w-0 sm:flex-1 items-center justify-center gap-2 rounded-full bg-koenig-blue px-5 py-3 text-sm font-bold text-white shadow-lg shadow-koenig-blue/30 transition hover:bg-koenig-accent"
                 >
                   Request More Info <span aria-hidden="true">→</span>
                 </button>
