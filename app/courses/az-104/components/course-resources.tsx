@@ -163,7 +163,7 @@ export function CourseResources() {
   const total = resources.length;
 
   return (
-    <section className="relative overflow-hidden border-t border-koenig-border bg-[#f4f8fc] px-[15px] sm:px-6 py-[15px] sm:py-10">
+    <section id="resources" className="relative overflow-hidden border-t border-koenig-border bg-[#f4f8fc] px-[15px] sm:px-6 py-[15px] sm:py-10">
       <div className="pointer-events-none absolute -right-24 top-0 h-80 w-80 rounded-full" style={{ background: "radial-gradient(circle, rgba(6,148,209,0.09) 0%, transparent 70%)" }} />
       <div className="pointer-events-none absolute -left-20 bottom-0 h-64 w-64 rounded-full" style={{ background: "radial-gradient(circle, rgba(77,191,239,0.07) 0%, transparent 70%)" }} />
 

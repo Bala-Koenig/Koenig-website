@@ -167,7 +167,7 @@ const STATS = [
 
 export function CourseTestimonials() {
   return (
-    <section className="px-[15px] sm:px-6 py-[15px] sm:py-12" style={{ background: "#E8F4FA", overflow: "hidden", position: "relative", borderTop: "1px solid #CAEFFF" }}>
+    <section id="reviews" className="px-[15px] sm:px-6 py-[15px] sm:py-12" style={{ background: "#E8F4FA", overflow: "hidden", position: "relative", borderTop: "1px solid #CAEFFF" }}>
       {/* Blobs */}
       <div style={{ pointerEvents: "none", position: "absolute", left: "50%", top: 0, transform: "translateX(-50%)", width: 500, height: 500, borderRadius: "50%", background: "radial-gradient(circle, rgba(6,148,209,0.18) 0%, transparent 65%)" }} />
       <div style={{ pointerEvents: "none", position: "absolute", right: -96, bottom: 0, width: 320, height: 320, borderRadius: "50%", background: "radial-gradient(circle, rgba(0,180,216,0.15) 0%, transparent 70%)" }} />

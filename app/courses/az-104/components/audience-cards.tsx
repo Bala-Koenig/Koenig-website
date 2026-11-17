@@ -145,7 +145,7 @@ export function AudienceCards({ courseTitle, courseCode }: { courseTitle: string
               <CorporateQuoteModal>
                 <button
                   type="button"
-                  className="flex w-full sm:min-w-0 sm:flex-1 items-center justify-center gap-2 rounded-full border-2 border-white/40 px-5 py-3 text-sm font-bold text-white transition hover:bg-white/10"
+                  className="flex w-full sm:w-[246px] items-center justify-center gap-2 rounded-full border-2 border-white/40 px-5 py-3 text-sm font-bold text-white transition hover:bg-white/10"
                 >
                   Explore Enterprise Training <span aria-hidden="true">→</span>
                 </button>
@@ -153,7 +153,7 @@ export function AudienceCards({ courseTitle, courseCode }: { courseTitle: string
               <CorporateQuoteModal>
                 <button
                   type="button"
-                  className="flex w-full sm:min-w-0 sm:flex-1 items-center justify-center gap-2 rounded-full bg-koenig-blue px-5 py-3 text-sm font-bold text-white shadow-lg shadow-koenig-blue/30 transition hover:bg-koenig-accent"
+                  className="flex w-full sm:w-[246px] items-center justify-center gap-2 rounded-full bg-koenig-blue px-5 py-3 text-sm font-bold text-white shadow-lg shadow-koenig-blue/30 transition hover:bg-koenig-accent"
                 >
                   Request More Info <span aria-hidden="true">→</span>
                 </button>

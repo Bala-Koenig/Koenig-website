@@ -150,7 +150,7 @@ export function TrainerCarousel() {
   const visible = TRAINERS.slice(page * PAGE_SIZE, page * PAGE_SIZE + PAGE_SIZE);
 
   return (
-    <section className="border-t border-koenig-border bg-white px-[15px] sm:px-6 py-[15px] sm:py-12">
+    <section id="trainers" className="border-t border-koenig-border bg-white px-[15px] sm:px-6 py-[15px] sm:py-12">
       <div className="mx-auto max-w-6xl">
         <div className="mb-8 text-center">
           <span className="mb-2 block text-xs font-bold uppercase tracking-widest text-koenig-blue">Our Support System</span>
