@@ -23,8 +23,8 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en" className="overflow-x-hidden">
-      <body className="antialiased overflow-x-hidden">
+    <html lang="en" className="overflow-x-clip">
+      <body className="antialiased overflow-x-clip">
         {children}
       </body>
     </html>

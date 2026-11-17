@@ -5,11 +5,9 @@ import { useEffect, useState, useCallback, useRef } from "react";
 const NAV_ITEMS = [
   { label: "Overview",   id: "overview"   },
   { label: "Schedule",   id: "schedule"   },
-  { label: "Curriculum", id: "curriculum" },
   { label: "Instructor", id: "instructor" },
   { label: "Reviews",    id: "reviews"    },
   { label: "FAQs",       id: "faqs"       },
-  { label: "Related",    id: "related"    },
 ];
 
 const NAV_HEIGHT = 50; // px — height of the sticky bar itself

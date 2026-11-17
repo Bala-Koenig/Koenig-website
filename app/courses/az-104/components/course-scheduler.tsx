@@ -5,6 +5,7 @@ import { createPortal } from "react-dom";
 import { useRouter } from "next/navigation";
 import { ClassroomBookingModal } from "./classroom-booking-modal";
 import { CourseActionBar } from "./course-action-bar";
+import { SELECT_FORMAT_EVENT } from "./training-formats-card";
 
 /* ------------------------------------------------------------------ */
 /*  Types                                                              */
@@ -210,6 +211,18 @@ const TIMEZONE_OFFSETS: Record<string, string> = {
   GST: "UTC+4",
   AST: "UTC+3",
   PT: "UTC-8",
+};
+
+const TIMEZONE_COUNTRY: Record<string, string> = {
+  IST: "India",
+  EST: "USA",
+  PST: "USA",
+  GMT: "UK",
+  CET: "Europe",
+  EET: "Europe",
+  GST: "UAE",
+  AST: "Saudi Arabia",
+  PT: "USA",
 };
 
 const CURRENCY_MAP: Record<string, string> = {
@@ -666,6 +679,16 @@ export function CourseScheduler({ initialBatches, courseTitle = "AZ-104: Microso
   const [pricingTab, setPricingTab] = useState<"public" | "one-on-one" | "self-paced">("one-on-one");
   const [detailTab, setDetailTab] = useState<string>("public");
 
+  // Hero "Training Formats" card rows dispatch this to jump here and pre-select a format.
+  useEffect(() => {
+    function onSelectFormat(e: Event) {
+      const target = (e as CustomEvent<string>).detail;
+      if (target) setDetailTab(target);
+    }
+    window.addEventListener(SELECT_FORMAT_EVENT, onSelectFormat);
+    return () => window.removeEventListener(SELECT_FORMAT_EVENT, onSelectFormat);
+  }, []);
+
   // Restore a shared/copied selection from the URL (?mode=public|1on1|flexi&batch={id})
   // so a link produced by CourseActionBar reopens on the same tab and batch.
   useEffect(() => {
@@ -882,8 +905,9 @@ export function CourseScheduler({ initialBatches, courseTitle = "AZ-104: Microso
         {/* ══════════════════════════════════════════════════════════════ */}
         <div ref={card1Ref} className="rounded-2xl border border-koenig-border bg-white" style={{ boxShadow: '0 8px 40px 0 rgba(6, 148, 209, 0.30), 0 2px 8px 0 rgba(6, 148, 209, 0.18)' }}>
           {/* Card header */}
-          <div className="rounded-t-2xl flex items-center justify-center border-b border-koenig-blue/30 bg-gradient-to-r from-koenig-navy to-koenig-blue px-4 sm:px-6 py-1.5 sm:py-2">
+          <div className="rounded-t-2xl relative flex items-center border-b border-koenig-blue/30 bg-gradient-to-r from-koenig-navy to-koenig-blue px-4 sm:px-6 py-1.5 sm:py-2">
             <span className="text-xs sm:text-sm font-semibold text-white">Choose Your Training Mode</span>
+            <span className="absolute left-1/2 -translate-x-1/2 text-xs sm:text-sm font-semibold text-white whitespace-nowrap">Duration: {COURSE_TOTAL_HOURS} Hours ({COURSE_TOTAL_HOURS / 8} Days)</span>
           </div>
           {/* ── Tab switcher (all screen sizes) ── */}
           <div>
@@ -891,7 +915,7 @@ export function CourseScheduler({ initialBatches, courseTitle = "AZ-104: Microso
             <div ref={tabRowRef} className="flex gap-1.5 sm:gap-2 px-3 sm:px-4 pt-3 pb-2 sm:pt-4 sm:pb-3">
               <button
                 onClick={() => setPricingTab("one-on-one")}
-                className={`flex-1 transition-all flex flex-col items-center justify-center gap-0.5 ${pricingTab === "one-on-one" ? "h-[46px] rounded-[10px] border-[2.5px] border-[#00b4d8] bg-[#f0fbfe] px-4" : "h-[46px] rounded-[10px] border-2 border-[#dde8f0] bg-[#f8fafc] px-4 duration-150 hover:bg-[#f0f4f8] hover:border-[#c8dde8]"}`}
+                className={`flex-1 transition-all flex flex-col items-center justify-center gap-0.5 py-2 ${pricingTab === "one-on-one" ? "rounded-[10px] border-[2.5px] border-[#00b4d8] bg-[#f0fbfe] px-4" : "rounded-[10px] border-2 border-[#dde8f0] bg-[#f8fafc] px-4 duration-150 hover:bg-[#f0f4f8] hover:border-[#c8dde8]"}`}
               >
                 <span className={`flex items-center justify-center gap-1.5`}>
                   {pricingTab === "one-on-one"
@@ -900,10 +924,11 @@ export function CourseScheduler({ initialBatches, courseTitle = "AZ-104: Microso
                   }
                   <span className={pricingTab === "one-on-one" ? "text-[15px] font-semibold text-[#0077a8]" : "text-[15px] font-semibold text-[#0d1e32]"}><span className="hidden sm:inline">1-on-1 Training</span><span className="sm:hidden">1-on-1</span></span>
                 </span>
+                <span className={pricingTab === "one-on-one" ? "text-[12px] font-bold text-[#0077a8]" : "text-[12px] font-bold text-[#0d1e32]"}>From {formatCurrency(COURSE_PRICING.online.oneOnOne, "INR")} <span className={pricingTab === "one-on-one" ? "font-normal text-[#0077a8]/70" : "font-normal text-[#7a93a8]"}>excl. GST</span></span>
               </button>
               <button
                 onClick={() => setPricingTab("public")}
-                className={`flex-1 transition-all flex flex-col items-center justify-center gap-0.5 ${pricingTab === "public" ? "h-[46px] rounded-[10px] border-[2.5px] border-[#00b4d8] bg-[#f0fbfe] px-4" : "h-[46px] rounded-[10px] border-2 border-[#dde8f0] bg-[#f8fafc] px-4 duration-150 hover:bg-[#f0f4f8] hover:border-[#c8dde8]"}`}
+                className={`flex-1 transition-all flex flex-col items-center justify-center gap-0.5 py-2 ${pricingTab === "public" ? "rounded-[10px] border-[2.5px] border-[#00b4d8] bg-[#f0fbfe] px-4" : "rounded-[10px] border-2 border-[#dde8f0] bg-[#f8fafc] px-4 duration-150 hover:bg-[#f0f4f8] hover:border-[#c8dde8]"}`}
               >
                 <span className={`flex items-center justify-center gap-1.5`}>
                   {pricingTab === "public"
@@ -912,10 +937,11 @@ export function CourseScheduler({ initialBatches, courseTitle = "AZ-104: Microso
                   }
                   <span className={pricingTab === "public" ? "text-[15px] font-semibold text-[#0077a8]" : "text-[15px] font-semibold text-[#0d1e32]"}><span className="hidden sm:inline">Public Training</span><span className="sm:hidden">Public</span></span>
                 </span>
+                <span className={pricingTab === "public" ? "text-[12px] font-bold text-[#0077a8]" : "text-[12px] font-bold text-[#0d1e32]"}>From {formatCurrency(COURSE_PRICING.online.public, "INR")} <span className={pricingTab === "public" ? "font-normal text-[#0077a8]/70" : "font-normal text-[#7a93a8]"}>excl. GST</span></span>
               </button>
               <button
                 onClick={() => setPricingTab("self-paced")}
-                className={`flex-1 transition-all flex flex-col items-center justify-center gap-0.5 ${pricingTab === "self-paced" ? "h-[46px] rounded-[10px] border-[2.5px] border-[#00b4d8] bg-[#f0fbfe] px-4" : "h-[46px] rounded-[10px] border-2 border-[#dde8f0] bg-[#f8fafc] px-4 duration-150 hover:bg-[#f0f4f8] hover:border-[#c8dde8]"}`}
+                className={`flex-1 transition-all flex flex-col items-center justify-center gap-0.5 py-2 ${pricingTab === "self-paced" ? "rounded-[10px] border-[2.5px] border-[#00b4d8] bg-[#f0fbfe] px-4" : "rounded-[10px] border-2 border-[#dde8f0] bg-[#f8fafc] px-4 duration-150 hover:bg-[#f0f4f8] hover:border-[#c8dde8]"}`}
               >
                 <span className={`flex items-center justify-center gap-1.5`}>
                   {pricingTab === "self-paced"
@@ -924,6 +950,7 @@ export function CourseScheduler({ initialBatches, courseTitle = "AZ-104: Microso
                   }
                   <span className={pricingTab === "self-paced" ? "text-[15px] font-semibold text-[#0077a8]" : "text-[15px] font-semibold text-[#0d1e32]"}>Flexi<span className="hidden sm:inline text-xs font-normal opacity-75"> (Self Paced)</span></span>
                 </span>
+                <span className={pricingTab === "self-paced" ? "text-[12px] font-bold text-[#0077a8]" : "text-[12px] font-bold text-[#0d1e32]"}>From {formatCurrency(COURSE_PRICING.online.flexi, "INR")} <span className={pricingTab === "self-paced" ? "font-normal text-[#0077a8]/70" : "font-normal text-[#7a93a8]"}>excl. GST</span></span>
               </button>
             </div>
 
@@ -955,8 +982,9 @@ export function CourseScheduler({ initialBatches, courseTitle = "AZ-104: Microso
                           </li>
                         ))}
                       </ul>
-                      <button onClick={() => setStackModalOpen(true)} className="mt-[10px] sm:mt-0 flex-shrink-0 cursor-pointer text-[11px] font-semibold text-koenig-blue underline underline-offset-2 hover:text-koenig-accent transition whitespace-nowrap sm:ml-auto">
-                        Koenig Learning Stack*
+                      <button onClick={() => setStackModalOpen(true)} className="mt-[10px] sm:mt-0 flex-shrink-0 rounded-lg border border-koenig-blue/30 bg-koenig-blue/5 px-3 py-1.5 text-center transition hover:bg-koenig-blue/10 sm:ml-auto">
+                        <div className="text-xs font-bold text-koenig-blue whitespace-nowrap">Koenig Learning Stack*</div>
+                        <div className="text-[11px] text-koenig-blue">click here to view</div>
                       </button>
                     </div>
                   </div>
@@ -988,8 +1016,9 @@ export function CourseScheduler({ initialBatches, courseTitle = "AZ-104: Microso
                           </li>
                         ))}
                       </ul>
-                      <button onClick={() => setStackModalOpen(true)} className="mt-[10px] sm:mt-0 flex-shrink-0 cursor-pointer text-[11px] font-semibold text-koenig-blue underline underline-offset-2 hover:text-koenig-accent transition whitespace-nowrap sm:ml-auto">
-                        Koenig Learning Stack*
+                      <button onClick={() => setStackModalOpen(true)} className="mt-[10px] sm:mt-0 flex-shrink-0 rounded-lg border border-koenig-blue/30 bg-koenig-blue/5 px-3 py-1.5 text-center transition hover:bg-koenig-blue/10 sm:ml-auto">
+                        <div className="text-xs font-bold text-koenig-blue whitespace-nowrap">Koenig Learning Stack*</div>
+                        <div className="text-[11px] text-koenig-blue">click here to view</div>
                       </button>
                     </div>
                   </div>
@@ -1165,8 +1194,8 @@ export function CourseScheduler({ initialBatches, courseTitle = "AZ-104: Microso
           {pricingTab !== "public" && (
             <div className={`flex flex-wrap items-center gap-x-3 gap-y-2 bg-koenig-light/60 px-[15px] sm:px-5 pt-3 pb-[10px] ${pricingTab === "one-on-one" ? "rounded-t-2xl" : "border-t border-koenig-border"}`}>
               <div className="flex min-w-0 flex-1 items-center gap-2">
-                <span className="truncate text-sm font-semibold text-koenig-dark">
-                  {pricingTab === "self-paced" ? "Flexi — Choose Add-ons" : "Schedule your 1-on-1 session"}
+                <span className="truncate text-base font-bold text-koenig-dark">
+                  {pricingTab === "self-paced" ? "Flexi — Choose Add-ons" : "1-on-1 — Schedule Session"}
                 </span>
               </div>
               {pricingTab === "self-paced" && (
@@ -1341,60 +1370,45 @@ export function CourseScheduler({ initialBatches, courseTitle = "AZ-104: Microso
             {/* ── DESKTOP: single row ── */}
             <div className="hidden sm:flex items-center gap-x-4">
               <div className="flex items-center gap-2">
-                <span className="text-[11px] font-semibold uppercase tracking-wide text-koenig-muted">Learning format</span>
-                <div className="relative">
-                  <button onClick={() => { setFormatOpen(v => !v); setScheduleTypeOpen(false); setTzOpen(false); }}
-                    className={`flex items-center gap-1.5 rounded-full px-3.5 py-1.5 text-[11px] font-semibold transition ${activeFormat !== "All" ? "bg-koenig-navy text-white shadow-sm" : "bg-white text-koenig-dark border border-koenig-dark/30 hover:border-koenig-navy hover:text-koenig-navy"}`}>
-                    <span>{activeFormat === "All" ? "All formats" : activeFormat}</span>
-                    <svg className="h-3 w-3" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}><path strokeLinecap="round" strokeLinejoin="round" d="M19 9l-7 7-7-7" /></svg>
-                  </button>
-                  {formatOpen && (
-                    <div className="absolute left-0 top-full z-10 mt-1 w-40 rounded-lg border border-koenig-border bg-white p-1.5 shadow-lg">
-                      {["All", "Online", "Classroom"].map((fmt) => (
-                        <button key={fmt} onClick={() => { setActiveFormat(fmt); setFormatOpen(false); }}
-                          className={`flex w-full items-center justify-between rounded-md px-2.5 py-2 text-left text-xs transition hover:bg-koenig-light active:scale-[0.98] ${activeFormat === fmt ? "font-semibold text-koenig-blue bg-koenig-blue/5" : "text-koenig-dark"}`}>
-                          <span>{fmt === "All" ? "All formats" : fmt}</span>
-                          {activeFormat === fmt && <svg className="h-3.5 w-3.5 text-koenig-blue" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={3}><path strokeLinecap="round" strokeLinejoin="round" d="M5 13l4 4L19 7" /></svg>}
-                        </button>
-                      ))}
-                    </div>
-                  )}
+                <span className="flex items-center gap-1 text-[11px] font-semibold uppercase tracking-wide text-koenig-muted">
+                  <svg className="h-3.5 w-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}><path strokeLinecap="round" strokeLinejoin="round" d="M7 8h10M7 12h7M7 16h4" /></svg>
+                  Format
+                </span>
+                <div className="flex items-center gap-1.5">
+                  {["All", "Online", "Classroom"].map((fmt) => (
+                    <button key={fmt} onClick={() => setActiveFormat(fmt)}
+                      className={`rounded-full px-3.5 py-1.5 text-[11px] font-semibold transition ${activeFormat === fmt ? "bg-koenig-navy text-white shadow-sm" : "bg-white text-koenig-dark border border-koenig-dark/30 hover:border-koenig-navy hover:text-koenig-navy"}`}>
+                      {fmt}
+                    </button>
+                  ))}
                 </div>
               </div>
               <div className="h-5 w-px bg-koenig-dark/20" />
               <div className="flex items-center gap-2">
-                <span className="text-[11px] font-semibold uppercase tracking-wide text-koenig-muted">Schedule type</span>
-                <div className="relative">
-                  <button onClick={() => { setScheduleTypeOpen(v => !v); setFormatOpen(false); setTzOpen(false); }}
-                    className={`flex items-center gap-1.5 rounded-full px-3.5 py-1.5 text-[11px] font-semibold transition ${scheduleType !== "all" ? "bg-koenig-navy text-white shadow-sm" : "bg-white text-koenig-dark border border-koenig-dark/30 hover:border-koenig-navy hover:text-koenig-navy"}`}>
-                    <span>{scheduleType === "all" ? "All schedules" : scheduleType === "weekday" ? "Weekday" : "Weekend"}</span>
-                    <svg className="h-3 w-3" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}><path strokeLinecap="round" strokeLinejoin="round" d="M19 9l-7 7-7-7" /></svg>
-                  </button>
-                  {scheduleTypeOpen && (
-                    <div className="absolute left-0 top-full z-10 mt-1 w-36 rounded-lg border border-koenig-border bg-white p-1.5 shadow-lg">
-                      {(["all", "weekday", "weekend"] as const).map((t) => (
-                        <button key={t} onClick={() => { setScheduleType(t); setScheduleTypeOpen(false); }}
-                          className={`flex w-full items-center justify-between rounded-md px-2.5 py-2 text-left text-xs capitalize transition hover:bg-koenig-light active:scale-[0.98] ${scheduleType === t ? "font-semibold text-koenig-blue bg-koenig-blue/5" : "text-koenig-dark"}`}>
-                          <span>{t === "all" ? "All schedules" : t === "weekday" ? "Weekday" : "Weekend"}</span>
-                          {scheduleType === t && <svg className="h-3.5 w-3.5 text-koenig-blue" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={3}><path strokeLinecap="round" strokeLinejoin="round" d="M5 13l4 4L19 7" /></svg>}
-                        </button>
-                      ))}
-                    </div>
-                  )}
+                <span className="flex items-center gap-1 text-[11px] font-semibold uppercase tracking-wide text-koenig-muted">
+                  <svg className="h-3.5 w-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}><rect x="3" y="4" width="18" height="18" rx="2" /><path strokeLinecap="round" d="M16 2v4M8 2v4M3 10h18" /></svg>
+                  Type
+                </span>
+                <div className="flex items-center gap-1.5">
+                  {(["all", "weekday", "weekend"] as const).map((t) => (
+                    <button key={t} onClick={() => setScheduleType(t)}
+                      className={`rounded-full px-3.5 py-1.5 text-[11px] font-semibold capitalize transition ${scheduleType === t ? "bg-koenig-navy text-white shadow-sm" : "bg-white text-koenig-dark border border-koenig-dark/30 hover:border-koenig-navy hover:text-koenig-navy"}`}>
+                      {t === "all" ? "All" : t === "weekday" ? "Weekday" : "Weekend"}
+                    </button>
+                  ))}
                 </div>
               </div>
               <div className="h-5 w-px bg-koenig-dark/20" />
               <button onClick={() => setGtrOnly(!gtrOnly)}
-                className={`flex items-center gap-2 rounded-full px-3.5 py-1.5 text-[11px] font-semibold transition ${gtrOnly ? "bg-green-600 text-white shadow-sm" : "bg-white text-koenig-dark border border-koenig-dark/30 hover:border-green-500 hover:text-green-600"}`}>
-                <span className={`flex h-3.5 w-3.5 flex-shrink-0 items-center justify-center rounded border-2 transition-colors ${gtrOnly ? "border-white bg-white" : "border-gray-300 bg-white"}`}>
-                  {gtrOnly && <svg className="h-2.5 w-2.5 text-green-600" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={3}><path strokeLinecap="round" strokeLinejoin="round" d="M5 13l4 4L19 7" /></svg>}
-                </span>
-                Guaranteed to run
+                className={`flex items-center gap-1.5 rounded-full px-3.5 py-1.5 text-[11px] font-semibold transition ${gtrOnly ? "border border-green-500 bg-green-50 text-green-700" : "bg-white text-koenig-dark border border-koenig-dark/30 hover:border-green-500 hover:text-green-600"}`}>
+                <span className="h-1.5 w-1.5 flex-shrink-0 rounded-full bg-green-500" />
+                GTR Only
               </button>
               <div className="relative">
                 <button onClick={() => { setTzOpen(!tzOpen); setFormatOpen(false); setScheduleTypeOpen(false); }}
                   className="flex items-center gap-1.5 rounded-full border border-koenig-dark/30 bg-white px-3.5 py-1.5 text-[11px] font-semibold text-koenig-dark hover:border-koenig-navy transition">
-                  <span>Timezone: {timezone}</span>
+                  <svg className="h-3.5 w-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}><circle cx="12" cy="12" r="10" /><polyline points="12 6 12 12 16 14" /></svg>
+                  <span>{timezone} <span className="font-normal text-koenig-muted">({TIMEZONE_COUNTRY[timezone]})</span></span>
                   <svg className="h-3 w-3" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}><path strokeLinecap="round" strokeLinejoin="round" d="M19 9l-7 7-7-7" /></svg>
                 </button>
                 {tzOpen && (
@@ -1422,17 +1436,6 @@ export function CourseScheduler({ initialBatches, courseTitle = "AZ-104: Microso
                     </div>
                   </div>
                 )}
-              </div>
-              <div className="flex items-center gap-0.5 rounded-full bg-white border border-koenig-border p-0.5 ml-auto">
-                {(["list", "calendar"] as const).map((view) => (
-                  <button key={view} onClick={() => setActiveView(view)}
-                    className={`flex items-center gap-1 rounded-full px-3 py-1.5 text-[11px] font-semibold transition ${activeView === view ? "bg-koenig-navy text-white shadow-sm" : "text-koenig-muted hover:text-koenig-navy"}`}>
-                    {view === "list" && <svg className="h-3 w-3" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}><path strokeLinecap="round" strokeLinejoin="round" d="M4 6h16M4 12h16M4 18h16" /></svg>}
-                    {view === "calendar" && <svg className="h-3 w-3" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}><path strokeLinecap="round" strokeLinejoin="round" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" /></svg>}
-                    {view === "compare" && <svg className="h-3 w-3" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}><path strokeLinecap="round" strokeLinejoin="round" d="M9 17V7m0 10a2 2 0 01-2 2H5a2 2 0 01-2-2V7a2 2 0 012-2h2a2 2 0 012 2m0 10a2 2 0 002 2h2a2 2 0 002-2M9 7a2 2 0 012-2h2a2 2 0 012 2m0 10V7" /></svg>}
-                    <span>{view.charAt(0).toUpperCase() + view.slice(1)}</span>
-                  </button>
-                ))}
               </div>
             </div>
 
@@ -1556,6 +1559,50 @@ export function CourseScheduler({ initialBatches, courseTitle = "AZ-104: Microso
                     flexiValidity="6 months"
                   />
                 </div>
+
+                {/* Desktop: other training options — kept inside this column so the sticky price card's row stays tall enough to keep it sticky through this content too */}
+                <div className="hidden lg:grid gap-3 lg:grid-cols-2">
+                  <div
+                    className="cursor-pointer rounded-lg border border-koenig-blue/20 bg-gradient-to-r from-koenig-blue/5 to-white px-3 py-2.5 transition-all hover:border-koenig-blue/50 hover:shadow-md"
+                    onClick={() => { setPricingTab("public"); document.getElementById("schedule")?.scrollIntoView({ behavior: "smooth" }); }}
+                  >
+                    <div className="flex items-center justify-between gap-3">
+                      <div className="flex items-center gap-2.5">
+                        <div className="flex h-8 w-8 flex-shrink-0 items-center justify-center rounded-lg bg-koenig-blue/10">
+                          <svg className="h-4 w-4 text-koenig-blue" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}><path strokeLinecap="round" strokeLinejoin="round" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z" /></svg>
+                        </div>
+                        <div>
+                          <div className="text-xs font-bold text-koenig-dark">Public Training</div>
+                          <div className="text-[11px] text-koenig-muted">Group class &mdash; fixed schedule</div>
+                        </div>
+                      </div>
+                      <div className="flex-shrink-0 text-right">
+                        <div className="text-base font-bold text-koenig-blue">From {formatCurrency(COURSE_PRICING.online.public, "INR")}</div>
+                        <div className="text-[10px] text-koenig-muted">per person · excl. VAT/GST</div>
+                      </div>
+                    </div>
+                  </div>
+                  <div
+                    className="cursor-pointer rounded-lg border border-koenig-blue/20 bg-gradient-to-r from-koenig-blue/5 to-white px-3 py-2.5 transition-all hover:border-koenig-blue/50 hover:shadow-md"
+                    onClick={() => { setPricingTab("one-on-one"); document.getElementById("schedule")?.scrollIntoView({ behavior: "smooth" }); }}
+                  >
+                    <div className="flex items-center justify-between gap-3">
+                      <div className="flex items-center gap-2.5">
+                        <div className="flex h-8 w-8 flex-shrink-0 items-center justify-center rounded-lg bg-koenig-blue/10">
+                          <svg className="h-4 w-4 text-koenig-blue" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}><path strokeLinecap="round" strokeLinejoin="round" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" /></svg>
+                        </div>
+                        <div>
+                          <div className="text-xs font-bold text-koenig-dark">1-on-1 Training</div>
+                          <div className="text-[11px] text-koenig-muted">Private instructor &mdash; any date</div>
+                        </div>
+                      </div>
+                      <div className="flex-shrink-0 text-right">
+                        <div className="text-base font-bold text-koenig-blue">From {formatCurrency(COURSE_PRICING.online.oneOnOne, "INR")}</div>
+                        <div className="text-[10px] text-koenig-muted">per person · excl. VAT/GST</div>
+                      </div>
+                    </div>
+                  </div>
+                </div>
               </div>
 
               {/* Mobile fixed bottom Enroll bar — Flexi */}
@@ -1622,32 +1669,27 @@ export function CourseScheduler({ initialBatches, courseTitle = "AZ-104: Microso
                     <div className="text-base font-bold text-koenig-dark">Enrollment summary</div>
                   </div>
                   {/* Plan + price */}
-                  <div className="px-4 pb-1 flex items-start justify-between gap-2">
+                  <div className="px-4 pb-3 flex items-start justify-between gap-2">
                     <div>
                       <div className="text-sm font-bold text-koenig-dark">Flexi (Self-Paced)</div>
                       <div className="mt-0.5 text-xs text-koenig-muted">Start anytime · 6 months access</div>
                     </div>
-                    <div className="text-base font-bold text-koenig-dark whitespace-nowrap">{formatCurrency(FLEXI_VIDEO, "INR")}</div>
-                  </div>
-                  <div className="px-4 pb-3 text-[10px] text-koenig-muted">* Exclusive of 18% GST (calculated at checkout)</div>
-                  <div className="mx-4 border-t border-koenig-border" />
-                  {/* Total payable */}
-                  <div className="px-4 py-3 flex items-center justify-between">
-                    <div>
-                      <span className="text-sm text-koenig-dark">Total payable</span>
-                      <div className="text-[10px] text-koenig-muted">{formatCurrency(flexiSubtotal, "INR")} + 18% GST</div>
+                    <div className="flex items-baseline gap-1.5 whitespace-nowrap">
+                      <span className="text-base font-bold text-koenig-dark">{formatCurrency(FLEXI_VIDEO, "INR")}</span>
+                      <span className="text-xs font-medium text-koenig-muted">+ 18% GST</span>
                     </div>
-                    <span className="text-xl font-extrabold text-koenig-dark">{formatCurrency(flexiTotal, "INR")}</span>
                   </div>
+                  <div className="mx-4 mt-1 border-t border-koenig-border" />
                   {/* Buy Now CTA */}
-                  <div className="px-4 pb-3">
+                  <div className="px-4 pt-3 pb-3">
                     <button className="group w-full rounded-lg bg-gradient-to-r from-koenig-blue to-cyan-500 py-3 text-sm font-bold text-white shadow-md shadow-koenig-blue/25 hover:shadow-lg hover:shadow-koenig-blue/40 hover:brightness-105 transition-all active:scale-95 flex items-center justify-center gap-2 overflow-hidden">
                       <span>Get instant access</span>
                       <svg className="h-4 w-4 transition-transform duration-300 group-hover:translate-x-1" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
                         <path d="M5 12h14M13 6l6 6-6 6"/>
                       </svg>
                     </button>
-                    <p className="mt-2 text-center text-[10px] text-koenig-muted">Secure checkout. Instant access after payment.</p>
+                    <p className="mt-2 text-center text-[10px] text-koenig-muted">GST and total shown at checkout.</p>
+                    <p className="mt-1 text-center text-[10px] text-koenig-muted">Secure checkout. Instant access after payment.</p>
                   </div>
                   {/* Detailed fee breakdown — opens the Fees Breakdown popup */}
                   <button onClick={() => setFlexiBreakdownOpen(v => !v)} className="flex items-center justify-between border-t border-koenig-border px-4 py-3 text-left transition hover:bg-koenig-light/60">
@@ -1683,50 +1725,6 @@ export function CourseScheduler({ initialBatches, courseTitle = "AZ-104: Microso
                 <div className="flex items-center justify-between border-t border-koenig-blue/15 pt-2 text-sm">
                   <span className="font-bold text-koenig-dark">Subtotal</span>
                   <span className="font-bold text-koenig-blue">INR {flexiSubtotal.toLocaleString("en-IN")} <span className="text-xs font-normal text-koenig-muted">excl. GST</span></span>
-                </div>
-              </div>
-            </div>
-
-            {/* Desktop: other training options */}
-            <div className="hidden lg:grid gap-3 px-[18px] pb-[18px] lg:grid-cols-2">
-              <div
-                className="cursor-pointer rounded-lg border border-koenig-blue/20 bg-gradient-to-r from-koenig-blue/5 to-white px-3 py-2.5 transition-all hover:border-koenig-blue/50 hover:shadow-md"
-                onClick={() => { setPricingTab("public"); document.getElementById("schedule")?.scrollIntoView({ behavior: "smooth" }); }}
-              >
-                <div className="flex items-center justify-between gap-3">
-                  <div className="flex items-center gap-2.5">
-                    <div className="flex h-8 w-8 flex-shrink-0 items-center justify-center rounded-lg bg-koenig-blue/10">
-                      <svg className="h-4 w-4 text-koenig-blue" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}><path strokeLinecap="round" strokeLinejoin="round" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z" /></svg>
-                    </div>
-                    <div>
-                      <div className="text-xs font-bold text-koenig-dark">Public Training</div>
-                      <div className="text-[11px] text-koenig-muted">Group class &mdash; fixed schedule</div>
-                    </div>
-                  </div>
-                  <div className="flex-shrink-0 text-right">
-                    <div className="text-base font-bold text-koenig-blue">From {formatCurrency(COURSE_PRICING.online.public, "INR")}</div>
-                    <div className="text-[10px] text-koenig-muted">per person · excl. VAT/GST</div>
-                  </div>
-                </div>
-              </div>
-              <div
-                className="cursor-pointer rounded-lg border border-koenig-blue/20 bg-gradient-to-r from-koenig-blue/5 to-white px-3 py-2.5 transition-all hover:border-koenig-blue/50 hover:shadow-md"
-                onClick={() => { setPricingTab("one-on-one"); document.getElementById("schedule")?.scrollIntoView({ behavior: "smooth" }); }}
-              >
-                <div className="flex items-center justify-between gap-3">
-                  <div className="flex items-center gap-2.5">
-                    <div className="flex h-8 w-8 flex-shrink-0 items-center justify-center rounded-lg bg-koenig-blue/10">
-                      <svg className="h-4 w-4 text-koenig-blue" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}><path strokeLinecap="round" strokeLinejoin="round" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" /></svg>
-                    </div>
-                    <div>
-                      <div className="text-xs font-bold text-koenig-dark">1-on-1 Training</div>
-                      <div className="text-[11px] text-koenig-muted">Private instructor &mdash; any date</div>
-                    </div>
-                  </div>
-                  <div className="flex-shrink-0 text-right">
-                    <div className="text-base font-bold text-koenig-blue">From {formatCurrency(COURSE_PRICING.online.oneOnOne, "INR")}</div>
-                    <div className="text-[10px] text-koenig-muted">per person · excl. VAT/GST</div>
-                  </div>
                 </div>
               </div>
             </div>
@@ -1782,7 +1780,7 @@ export function CourseScheduler({ initialBatches, courseTitle = "AZ-104: Microso
                 <div className="flex flex-col sm:flex-row gap-3 sm:gap-8">
                   {/* Duration */}
                   <div className="flex flex-col gap-1 sm:w-[300px]">
-                    <span className="text-[10px] font-bold uppercase tracking-widest text-koenig-blue px-1">Duration per day</span>
+                    <span className="text-[12px] font-bold uppercase tracking-widest text-koenig-blue px-1">Duration</span>
                     <div className="flex gap-2">
                       {(["4h", "8h"] as const).map((d) => {
                         const sel = oneOnOneDuration === d;
@@ -1803,7 +1801,7 @@ export function CourseScheduler({ initialBatches, courseTitle = "AZ-104: Microso
                   </div>
                   {/* Schedule */}
                   <div className="flex flex-col gap-1 sm:w-[300px]">
-                    <span className="text-[10px] font-bold uppercase tracking-widest text-koenig-blue px-1">Preferred schedule</span>
+                    <span className="text-[12px] font-bold uppercase tracking-widest text-koenig-blue px-1">Preferred schedule</span>
                     <div className="flex gap-2">
                       {(["weekday", "weekend"] as const).map((s) => {
                         const sel = oneOnOneSchedule === s;
@@ -1828,10 +1826,10 @@ export function CourseScheduler({ initialBatches, courseTitle = "AZ-104: Microso
                 <div className="flex gap-2 sm:gap-3">
                   {/* Time */}
                   <div className="flex-1">
-                    <label className="mb-1 block text-[10px] font-bold uppercase tracking-widest text-koenig-blue">Time</label>
+                    <label className="mb-1 block text-[12px] font-bold uppercase tracking-widest text-koenig-blue">Time</label>
                     <button
                       onClick={() => { setOneOnOneTimeOpen(v => !v); setOneOnOneTZOpen(false); }}
-                      className={`flex w-full items-center justify-between rounded-xl border-[1.5px] px-3 py-2 sm:py-2.5 text-xs font-bold transition ${oneOnOneTimeChosen ? "border-[#00b4d8] bg-[#f0fbfe] hover:border-[#00b4d8] hover:bg-[#f0fbfe]" : "border-koenig-blue/40 hover:border-koenig-blue/70 hover:bg-koenig-blue/5"}`}
+                      className={`flex w-full items-center justify-between rounded-xl border-[1.5px] px-3 py-2.5 sm:py-3 text-sm font-bold transition ${oneOnOneTimeChosen ? "border-[#00b4d8] bg-[#f0fbfe] hover:border-[#00b4d8] hover:bg-[#f0fbfe]" : "border-koenig-blue/40 hover:border-koenig-blue/70 hover:bg-koenig-blue/5"}`}
                       style={oneOnOneTimeChosen ? undefined : { background: "rgba(6,148,209,0.06)" }}
                     >
                       <span className={`font-bold ${oneOnOneTimeChosen ? "text-[#0077a8]" : "text-koenig-dark"}`}>{oneOnOneTime}</span>
@@ -1840,10 +1838,10 @@ export function CourseScheduler({ initialBatches, courseTitle = "AZ-104: Microso
                   </div>
                   {/* Timezone */}
                   <div className="flex-1">
-                    <label className="mb-1 block text-[10px] font-bold uppercase tracking-widest text-koenig-blue">Timezone</label>
+                    <label className="mb-1 block text-[12px] font-bold uppercase tracking-widest text-koenig-blue">Timezone</label>
                     <button
                       onClick={() => { setOneOnOneTZOpen(v => !v); setOneOnOneTimeOpen(false); }}
-                      className={`flex w-full items-center justify-between rounded-xl border-[1.5px] px-3 py-2 sm:py-2.5 text-xs font-bold transition ${oneOnOneTZChosen ? "border-[#00b4d8] bg-[#f0fbfe] hover:border-[#00b4d8] hover:bg-[#f0fbfe]" : "border-koenig-blue/40 hover:border-koenig-blue/70 hover:bg-koenig-blue/5"}`}
+                      className={`flex w-full items-center justify-between rounded-xl border-[1.5px] px-3 py-2.5 sm:py-3 text-sm font-bold transition ${oneOnOneTZChosen ? "border-[#00b4d8] bg-[#f0fbfe] hover:border-[#00b4d8] hover:bg-[#f0fbfe]" : "border-koenig-blue/40 hover:border-koenig-blue/70 hover:bg-koenig-blue/5"}`}
                       style={oneOnOneTZChosen ? undefined : { background: "rgba(6,148,209,0.06)" }}
                     >
                       <span className={`font-bold ${oneOnOneTZChosen ? "text-[#0077a8]" : "text-koenig-dark"}`}>{oneOnOneTZ} ({TIMEZONE_OFFSETS[oneOnOneTZ]})</span>
@@ -1851,6 +1849,8 @@ export function CourseScheduler({ initialBatches, courseTitle = "AZ-104: Microso
                     </button>
                   </div>
                 </div>
+
+                <span className="mb-1 block text-[12px] font-bold uppercase tracking-widest text-koenig-blue px-1">Select start date</span>
 
                 {/* Calendar — mobile: dropdown button + 1-month popup | desktop: two-month inline */}
                 {(() => {
@@ -2075,7 +2075,7 @@ export function CourseScheduler({ initialBatches, courseTitle = "AZ-104: Microso
                 {oneOnOneTimeOpen && (
                   <div className="fixed inset-0 z-50 flex items-center justify-center" onClick={() => setOneOnOneTimeOpen(false)}>
                     <div className="absolute inset-0 bg-black/20 backdrop-blur-[1px]" />
-                    <div className="relative w-72 rounded-2xl border border-koenig-blue/20 bg-white shadow-2xl overflow-hidden" onClick={(e) => e.stopPropagation()}>
+                    <div className="relative w-72 max-w-[calc(100vw-2rem)] rounded-2xl border border-koenig-blue/20 bg-white shadow-2xl overflow-hidden" onClick={(e) => e.stopPropagation()}>
                       <div className="flex items-center justify-between border-b border-koenig-blue/10 bg-koenig-blue/8 px-4 py-3">
                         <span className="text-[11px] font-bold uppercase tracking-wide text-koenig-blue">Select Time</span>
                         <button onClick={() => setOneOnOneTimeOpen(false)} className="flex h-5 w-5 items-center justify-center rounded-full bg-koenig-blue/10 text-koenig-blue hover:bg-koenig-blue/20 transition text-xs font-bold">✕</button>
@@ -2098,7 +2098,7 @@ export function CourseScheduler({ initialBatches, courseTitle = "AZ-104: Microso
                 {oneOnOneTZOpen && (
                   <div className="fixed inset-0 z-50 flex items-center justify-center" onClick={() => setOneOnOneTZOpen(false)}>
                     <div className="absolute inset-0 bg-black/20 backdrop-blur-[1px]" />
-                    <div className="relative w-80 rounded-2xl border border-koenig-blue/20 bg-white shadow-2xl overflow-hidden" onClick={(e) => e.stopPropagation()}>
+                    <div className="relative w-80 max-w-[calc(100vw-2rem)] rounded-2xl border border-koenig-blue/20 bg-white shadow-2xl overflow-hidden" onClick={(e) => e.stopPropagation()}>
                       <div className="flex items-center justify-between border-b border-koenig-blue/10 bg-koenig-blue/8 px-4 py-3">
                         <span className="text-[11px] font-bold uppercase tracking-wide text-koenig-blue">Select Timezone</span>
                         <button onClick={() => setOneOnOneTZOpen(false)} className="flex h-5 w-5 items-center justify-center rounded-full bg-koenig-blue/10 text-koenig-blue hover:bg-koenig-blue/20 transition text-xs font-bold">✕</button>
@@ -2142,7 +2142,7 @@ export function CourseScheduler({ initialBatches, courseTitle = "AZ-104: Microso
                     <div className="text-base font-bold text-koenig-dark">Enrollment summary</div>
                   </div>
                   {/* Plan + price + batch dates */}
-                  <div className="px-4 pb-1 flex items-start justify-between gap-2">
+                  <div className="px-4 pb-3 flex items-start justify-between gap-2">
                     <div>
                       <div className="text-sm font-bold text-koenig-dark">1-on-1 Training</div>
                       {oneOnOneDate && oo1EndDate && (
@@ -2151,9 +2151,11 @@ export function CourseScheduler({ initialBatches, courseTitle = "AZ-104: Microso
                         </div>
                       )}
                     </div>
-                    <div className="text-base font-bold text-koenig-dark whitespace-nowrap">{formatCurrency(oo1Price, "INR")}</div>
+                    <div className="flex items-baseline gap-1.5 whitespace-nowrap">
+                      <span className="text-base font-bold text-koenig-dark">{formatCurrency(oo1Price, "INR")}</span>
+                      <span className="text-xs font-medium text-koenig-muted">+ 18% GST</span>
+                    </div>
                   </div>
-                  <div className="px-4 pb-3 text-[10px] text-koenig-muted">* Exclusive of 18% GST (calculated at checkout)</div>
                   {/* Add Certification — small nested card */}
                   <div className={`mx-4 mb-3 rounded-lg border px-3 py-2.5 flex items-center justify-between gap-2 transition-colors ${oneOnOneCert ? "border-koenig-blue bg-koenig-blue/10" : "border-koenig-border bg-koenig-light hover:border-koenig-blue/40 hover:bg-koenig-blue/5"}`}>
                     <label className="flex cursor-pointer items-center gap-2">
@@ -2181,27 +2183,16 @@ export function CourseScheduler({ initialBatches, courseTitle = "AZ-104: Microso
                       <span className="text-sm font-semibold text-koenig-blue">+{formatCurrency(EXAM_FEE_INR, "INR")}</span>
                     </div>
                   </div>
-                  <div className="mx-4 border-t border-koenig-border" />
-                  {/* Total payable */}
-                  <div className="px-4 pt-4 pb-3 flex items-center justify-between">
-                    <div>
-                      <span className="text-sm text-koenig-dark">Total payable</span>
-                      <div className="text-[10px] text-koenig-muted">{formatCurrency(oo1Subtotal, "INR")} + 18% GST</div>
-                    </div>
-                    <span className="text-xl font-extrabold text-koenig-dark">{formatCurrency(oo1Total, "INR")}</span>
-                  </div>
+                  <div className="mx-4 mt-1 border-t border-koenig-border" />
                   {/* BOOK CTA */}
-                  <div className="px-4 pb-3">
+                  <div className="px-4 pt-3 pb-3">
                     <button className="group w-full rounded-lg bg-gradient-to-r from-koenig-blue to-cyan-500 py-3 text-sm font-bold text-white shadow-md shadow-koenig-blue/25 hover:shadow-lg hover:shadow-koenig-blue/40 hover:brightness-105 transition-all active:scale-95 flex items-center justify-center gap-2 overflow-hidden">
                       <span>Enroll for training</span>
                       <svg className="h-4 w-4 transition-transform duration-300 group-hover:translate-x-1" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
                         <path d="M5 12h14M13 6l6 6-6 6"/>
                       </svg>
                     </button>
-                    <button className="group mt-2 w-full rounded-lg border-2 border-koenig-blue bg-white py-[10px] text-sm font-bold text-koenig-blue transition-all hover:bg-koenig-blue/5 active:scale-95 flex items-center justify-center gap-2">
-                      <span>Enroll using CLCs</span>
-                    </button>
-                    <p className="mt-2 text-center text-[10px] text-koenig-muted">Secure checkout. Multi-language support available for 1-on-1 sessions.</p>
+                    <p className="mt-2 text-center text-[10px] text-koenig-muted">GST and total shown at checkout.</p>
                   </div>
                   {/* Detailed fee breakdown — opens the Fees Breakdown popup */}
                   <button onClick={() => setOneOnOneBreakdownOpen(v => !v)} className="flex items-center justify-between border-t border-koenig-border px-4 py-3 text-left transition hover:bg-koenig-light/60">
@@ -2291,6 +2282,23 @@ export function CourseScheduler({ initialBatches, courseTitle = "AZ-104: Microso
                       <span style={{ fontWeight: 700, color: '#071e2e' }}>Total (INR)</span>
                       <span style={{ fontWeight: 700, color: '#071e2e' }}>INR {oo1Total.toLocaleString("en-IN")}</span>
                     </div>
+                  </div>
+                  {/* What's Included / Also Included */}
+                  <div style={{ maxHeight: 220, overflowY: 'auto', padding: '4px 0 10px' }}>
+                    <div style={{ padding: '10px 16px 4px', fontSize: 11, fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.06em', color: '#8a9db5' }}>What&apos;s Included</div>
+                    {["Official Courseware", "24x7 Lab Access", "Exam Voucher", "MCQs (Qubits)", "Recording"].map((item) => (
+                      <div key={item} style={{ display: 'flex', alignItems: 'center', gap: 8, padding: '6px 16px', fontSize: 13.5, color: '#071e2e' }}>
+                        <span style={{ color: '#16a34a', fontWeight: 700 }}>✓</span>
+                        {item}
+                      </div>
+                    ))}
+                    <div style={{ padding: '12px 16px 4px', fontSize: 11, fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.06em', color: '#8a9db5' }}>Also Included</div>
+                    {["Free Prerequisite Training", "Prep Class before certification (1 exam)", "Multilingual Translation of Coursebooks, PPT & Recordings", "Customization", "Flexible dates and timings"].map((item) => (
+                      <div key={item} style={{ display: 'flex', alignItems: 'center', gap: 8, padding: '6px 16px', fontSize: 13.5, color: '#4a6a8a' }}>
+                        <span style={{ color: '#0694D1', fontWeight: 700 }}>+</span>
+                        {item}
+                      </div>
+                    ))}
                   </div>
                   {/* Hide link */}
                   <div style={{ textAlign: 'center', padding: '10px 16px 14px', borderTop: '1px solid #e8f4fa' }}>
@@ -2391,7 +2399,7 @@ export function CourseScheduler({ initialBatches, courseTitle = "AZ-104: Microso
 
                 {/* Month Picker Popup */}
                 {pickerOpen && (
-                  <div className="absolute left-1/2 top-full z-20 mt-2 w-72 -translate-x-1/2 rounded-xl border border-koenig-border bg-white p-4 shadow-xl">
+                  <div className="absolute left-1/2 top-full z-20 mt-2 w-72 max-w-[calc(100vw-2rem)] -translate-x-1/2 rounded-xl border border-koenig-border bg-white p-4 shadow-xl">
                     {/* Month nav */}
                     <div className="flex items-center justify-between mb-3">
                       <button
@@ -2826,7 +2834,7 @@ export function CourseScheduler({ initialBatches, courseTitle = "AZ-104: Microso
                 {totalPages > 1 && (
                   <>
                     {/* Mobile: compact prev / page-x-of-y / next */}
-                    <div className="flex sm:hidden items-center gap-2 w-full">
+                    <div className="flex md:hidden items-center gap-2 w-full">
                       <button onClick={() => setListPage(p => Math.max(0, p - 1))} disabled={listPage === 0}
                         className="flex h-9 w-9 flex-shrink-0 items-center justify-center rounded-lg border border-koenig-border bg-white text-koenig-muted transition hover:border-koenig-blue hover:text-koenig-blue disabled:opacity-40">
                         <svg className="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}><path strokeLinecap="round" strokeLinejoin="round" d="M15 19l-7-7 7-7" /></svg>
@@ -3007,6 +3015,23 @@ export function CourseScheduler({ initialBatches, courseTitle = "AZ-104: Microso
                         <span style={{ fontWeight: 700, color: '#071e2e' }}>INR {selTotal.toLocaleString("en-IN")}</span>
                       </div>
                     </div>
+                    {/* What's Included / Also Included */}
+                    <div style={{ maxHeight: 220, overflowY: 'auto', padding: '4px 0 10px' }}>
+                      <div style={{ padding: '10px 16px 4px', fontSize: 11, fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.06em', color: '#8a9db5' }}>What&apos;s Included</div>
+                      {["Official Courseware", "24x7 Lab Access", "Exam Voucher", "MCQs (Qubits)", "Recording"].map((item) => (
+                        <div key={item} style={{ display: 'flex', alignItems: 'center', gap: 8, padding: '6px 16px', fontSize: 13.5, color: '#071e2e' }}>
+                          <span style={{ color: '#16a34a', fontWeight: 700 }}>✓</span>
+                          {item}
+                        </div>
+                      ))}
+                      <div style={{ padding: '12px 16px 4px', fontSize: 11, fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.06em', color: '#8a9db5' }}>Also Included</div>
+                      {["Free Prerequisite Training", "Prep Class before certification (1 exam)", "Multilingual Translation of Coursebooks, PPT & Recordings", "Customization", "Flexible dates and timings"].map((item) => (
+                        <div key={item} style={{ display: 'flex', alignItems: 'center', gap: 8, padding: '6px 16px', fontSize: 13.5, color: '#4a6a8a' }}>
+                          <span style={{ color: '#0694D1', fontWeight: 700 }}>+</span>
+                          {item}
+                        </div>
+                      ))}
+                    </div>
                     <div style={{ textAlign: 'center', padding: '10px 16px 14px', borderTop: '1px solid #e8f4fa' }}>
                       <button onClick={() => setPubBreakdownOpen(false)} style={{ background: 'none', border: 'none', fontSize: 13, fontWeight: 600, color: '#0694D1', textDecoration: 'underline', cursor: 'pointer' }}>Hide Breakdown</button>
                     </div>
@@ -3033,7 +3058,7 @@ export function CourseScheduler({ initialBatches, courseTitle = "AZ-104: Microso
                     <div className="text-base font-bold text-koenig-dark">Enrollment summary</div>
                   </div>
                   {/* Plan + price + batch dates */}
-                  <div className="px-4 pb-1 flex items-start justify-between gap-2">
+                  <div className="px-4 pb-3 flex items-start justify-between gap-2">
                     <div>
                       <div className="text-sm font-bold text-koenig-dark">Public Training</div>
                       {selBatch && (
@@ -3046,10 +3071,12 @@ export function CourseScheduler({ initialBatches, courseTitle = "AZ-104: Microso
                       {selDiscountApplies && (
                         <div className="text-xs font-semibold text-koenig-muted line-through">{formatCurrency(selCourseFee, selBatch?.currency ?? "INR")}</div>
                       )}
-                      <div className="text-base font-bold text-koenig-dark">{selFeeOnRequest ? "On Request" : formatCurrency(selCourseFeeDiscounted, selBatch?.currency ?? "INR")}</div>
+                      <div className="flex items-baseline gap-1.5">
+                        <span className="text-base font-bold text-koenig-dark">{selFeeOnRequest ? "On Request" : formatCurrency(selCourseFeeDiscounted, selBatch?.currency ?? "INR")}</span>
+                        {!selFeeOnRequest && <span className="text-xs font-medium text-koenig-muted">+ 18% GST</span>}
+                      </div>
                     </div>
                   </div>
-                  {!selFeeOnRequest && <div className="px-4 pb-3 text-[10px] text-koenig-muted">* Exclusive of 18% GST (calculated at checkout)</div>}
                   {/* Add Certification — small nested card */}
                   <div className={`mx-4 mb-3 rounded-lg border px-3 py-2.5 flex items-center justify-between gap-2 transition-colors ${hasCertSel ? "border-koenig-blue bg-koenig-blue/10" : "border-koenig-border bg-koenig-light hover:border-koenig-blue/40 hover:bg-koenig-blue/5"}`}>
                     <label className="flex cursor-pointer items-center gap-2">
@@ -3080,23 +3107,15 @@ export function CourseScheduler({ initialBatches, courseTitle = "AZ-104: Microso
                       <span className="text-sm font-semibold text-koenig-blue">+{formatCurrency(EXAM_FEE_INR, "INR")}</span>
                     </div>
                   </div>
-                  <div className="mx-4 border-t border-koenig-border" />
-                  {selFeeOnRequest ? (
-                    <div className="mx-4 mt-4 mb-3 rounded-lg bg-koenig-light px-3 py-2.5 text-center">
+                  <div className="mx-4 mt-1 border-t border-koenig-border" />
+                  {selFeeOnRequest && (
+                    <div className="mx-4 mt-3 mb-3 rounded-lg bg-koenig-light px-3 py-2.5 text-center">
                       <div className="text-sm font-semibold text-koenig-dark">Fee on request</div>
                       <div className="mt-1 text-[10px] text-koenig-muted">Our team will get back to you shortly</div>
                     </div>
-                  ) : (
-                    <div className="px-4 pt-4 pb-3 flex items-center justify-between">
-                      <div>
-                        <span className="text-sm text-koenig-dark">Total payable</span>
-                        <div className="text-[10px] text-koenig-muted">{formatCurrency(selSubtotal, selBatch?.currency ?? "INR")} + 18% GST</div>
-                      </div>
-                      <span className="text-xl font-extrabold text-koenig-dark">{formatCurrency(selTotal, selBatch?.currency ?? "INR")}</span>
-                    </div>
                   )}
                   {/* Enroll Now / Request More Info */}
-                  <div className="px-4 pb-3">
+                  <div className="px-4 pt-3 pb-3">
                     <button onClick={() => {
                       if (selDiscountApplies) trackDiscountEvent("discount_enquiry_click", { course_id: courseId, course_name: courseTitle, cta: "enroll", discount_pct: 5 });
                       openBookingIfClassroom(selBatch); goToOnlineCheckout(selBatch);
@@ -3106,15 +3125,8 @@ export function CourseScheduler({ initialBatches, courseTitle = "AZ-104: Microso
                         <path d="M5 12h14M13 6l6 6-6 6"/>
                       </svg>
                     </button>
-                    {!selFeeOnRequest && (
-                      <button onClick={() => {
-                        if (selDiscountApplies) trackDiscountEvent("discount_enquiry_click", { course_id: courseId, course_name: courseTitle, cta: "enroll_clc", discount_pct: 5 });
-                        openBookingIfClassroom(selBatch); goToOnlineCheckout(selBatch);
-                      }} className="group mt-2 w-full rounded-lg border-2 border-koenig-blue bg-white py-[10px] text-sm font-bold text-koenig-blue transition-all hover:bg-koenig-blue/5 active:scale-95 flex items-center justify-center gap-2">
-                        <span>Enroll using CLCs</span>
-                      </button>
-                    )}
-                    <p className="mt-2 text-center text-[10px] text-koenig-muted">{selFeeOnRequest ? "Our team will get back to you shortly" : "Secure checkout. Multi-language support available."}</p>
+                    {!selFeeOnRequest && <p className="mt-2 text-center text-[10px] text-koenig-muted">GST and total shown at checkout.</p>}
+                    {selFeeOnRequest && <p className="mt-1 text-center text-[10px] text-koenig-muted">Our team will get back to you shortly</p>}
                   </div>
                   {!selFeeOnRequest && (
                     <button onClick={() => setPubBreakdownOpen(v => !v)} className="flex items-center justify-between border-t border-koenig-border px-4 py-3 text-left transition hover:bg-koenig-light/60">

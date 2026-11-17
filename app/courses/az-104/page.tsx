@@ -1,7 +1,9 @@
 import { Nav } from "./components/nav";
 import { Footer } from "./components/footer";
 import { CourseScheduler } from "./components/course-scheduler";
-import { TrainingFormatsCard } from "./components/training-formats-card";
+import { TrainingFormatsCard, JumpToFormatButton } from "./components/training-formats-card";
+import { TrainerCarousel } from "./components/trainer-carousel";
+import { ExpandableList } from "./components/expandable-list";
 import { StickyInfoTabs } from "./components/sticky-info-tabs";
 import { StickyCourseNav } from "./components/sticky-course-nav";
 import { CourseFaq } from "./components/course-faq";
@@ -12,8 +14,6 @@ import { DownloadSyllabusModal } from "./components/download-syllabus-modal";
 import { WhatsIncludedCarousel } from "./components/whats-included-carousel";
 import { ReadMore } from "./components/read-more";
 import { CourseTestimonials } from "./components/course-testimonials";
-import { RelatedCourses } from "./components/related-courses";
-import { CertificationPath } from "./components/certification-path";
 import { BannerReadMore } from "./components/banner-read-more";
 import { ScrollToTop } from "./components/scroll-to-top";
 import { BreadcrumbTechDropdown } from "./components/breadcrumb-tech-dropdown";
@@ -56,21 +56,13 @@ const course = {
     { date: "Any date", format: "Online / In-person", mode: "1-on-1", seats: 1, price: "$1,995" },
     { date: "Start anytime", format: "Recorded Sessions", mode: "Self-Paced", seats: 999, price: "$495" },
   ],
-  objectives: [
-    "Manage Azure identities and governance",
-    "Implement and manage storage solutions",
-    "Deploy and manage Azure compute resources",
-    "Configure and manage virtual networking",
-    "Monitor and maintain Azure resources",
-    "Implement backup and recovery solutions",
-  ],
   prerequisites: [
-    "Experience working with data in Microsoft Excel, including pivot tables and formulas, as part of preparing for the Microsoft Power BI certification (PL-300T00).",
-    "Basic understanding of relational database concepts such as tables, keys, and relationships, essential for designing effective Power BI solutions.",
-    "Familiarity with data modeling principles including star schema and dimensional modeling, crucial for creating optimized Power BI reports.",
-    "Ability to write basic DAX (Data Analysis Expressions) for calculated columns and measures, a key skill for mastering the Microsoft Power BI certification (PL-300T00).",
-    "Understanding of Power BI Desktop interface and components (e.g., report view, data view, model view), vital for managing analytics solutions using Power BI.",
-    "Experience connecting to data sources using Power Query in Power BI or Excel, which enhances your ability to design and manage analytics solutions using Power BI.",
+    "Basic knowledge of on-premises virtualization technologies such as virtual machines, virtual networking, and virtual hard disks is essential for mastering the AZ-104T00-A: Microsoft Azure Administrator course.",
+    "A solid understanding of network configurations, including TCP/IP, DNS, VPNs, firewalls, and encryption, will help you manage Azure network security effectively.",
+    "Familiarity with Active Directory concepts like user management, groups, and role-based access control is crucial for Azure identity management.",
+    "Knowledge of resilience strategies and disaster recovery, including backup and restore procedures, ensures business continuity in Azure environments.",
+    "Hands-on experience managing Azure subscriptions and resources through the Azure portal is highly recommended before taking the AZ-104T00-A course.",
+    "Basic skills in PowerShell or CLI scripting for automating Azure tasks will accelerate your learning and operational efficiency.",
   ],
   syllabus: [
     {
@@ -152,16 +144,9 @@ const course = {
 
 const tabs = ["Overview", "Schedule", "Curriculum", "Instructor", "Reviews", "FAQs", "Related"];
 
-const skills = [
-  "Power BI Data Modeling", "Power BI DAX", "Power BI Data Transformation", "Power BI Data Analysis", "Power BI Visualizations",
-  "Power BI Report Design", "Power BI Dashboards", "Power BI Workspaces", "Power BI Security", "Power BI Row-Level Security",
-  "Power BI Data Sources", "Power BI DirectQuery", "Power BI Import Mode", "Power BI Gateway", "Power BI Sensitivity Labels",
-  "Power BI Performance Optimization", "Power BI Copilot",
-];
-
 const curriculumTopics = [
-  "PL-300", "Power BI Desktop", "Power BI DAX", "Power BI Reports", "Power BI Semantic Model",
-  "Power BI Data Modeling", "Power BI Dashboard", "Power BI Visual Calculations", "Power BI Row Level Security", "Copilot for Power BI",
+  "Manage Azure Identities and Governance", "Implement and Manage Storage", "Deploy and Manage Azure Compute Resources",
+  "Implement and Manage Virtual Networking", "Monitor and Maintain Azure Resources", "Implement Backup and Recovery",
 ];
 
 const labs = [
@@ -365,24 +350,27 @@ export default function CoursePageDesign() {
                   icon: <User size={16} />,
                   badge: "Fastest",
                   badgeColor: "bg-sky-500/15 text-sky-300 border border-sky-500/25",
-                  points: ["Dedicated instructor", "Flexible schedule · Fastest path"],
+                  points: ["Dedicated instructor, your schedule", "Available in all languages"],
+                  cta: "Start this week",
+                  targetFormat: "one-on-one",
                 },
                 {
                   mode: "Public Batch",
                   icon: <Users size={16} />,
                   badge: "Most Popular",
                   badgeColor: "bg-koenig-blue/20 text-koenig-blue border border-koenig-blue/30",
-                  points: [
-                    "Group class · GTR assured",
-                    `Next batch: ${formatNextBatchDate(course.nextDates.find((d) => d.mode === "Public Batch")!.date)}`,
-                  ],
+                  points: ["Group class, fixed schedule", "Available in all languages"],
+                  cta: `Next batch: ${formatNextBatchDate(course.nextDates.find((d) => d.mode === "Public Batch")!.date)} · Limited seats`,
+                  targetFormat: "public",
                 },
                 {
                   mode: "Self-Paced",
                   icon: <Clock size={16} />,
                   badge: "Best Value",
                   badgeColor: "bg-cyan-500/15 text-cyan-300 border border-cyan-500/25",
-                  points: ["Recorded sessions", "Start anytime · Learn at your pace"],
+                  points: ["Recorded sessions, learn anytime", "Available in all languages — delivered within 24 hours"],
+                  cta: "Start anytime",
+                  targetFormat: "self-paced",
                 },
               ]}
             />
@@ -412,76 +400,54 @@ export default function CoursePageDesign() {
             </h2>
             <ReadMore lines={3}><div className="space-y-4 text-sm leading-relaxed text-koenig-gray">
               <p>
-                This course teaches IT Professionals how to manage their Azure subscriptions, secure
-                identities, administer the infrastructure, configure virtual networking, connect Azure
-                and on-premises sites, manage network traffic, implement storage solutions, and create
-                and scale virtual machines. It is designed for Azure Administrators who are responsible
-                for implementing, managing, and monitoring identity, governance, storage, compute, and
-                virtual networks in a cloud environment.
+                The AZ-104T00-A: Microsoft Azure Administrator course by Microsoft is designed for IT
+                professionals preparing for the Microsoft Certified: Azure Administrator Associate
+                certification (Exam AZ-104). This intermediate-level training targets Azure
+                Administrators, Cloud Engineers, and Systems Administrators responsible for managing
+                cloud infrastructure in Microsoft Azure. These roles involve implementing, managing, and
+                monitoring identity, governance, storage, compute, and virtual networks. With Azure
+                powering over 80% of Fortune 500 companies, demand for certified administrators remains
+                strong, representing approximately 10% of all cloud infrastructure job postings in the
+                U.S. market.
               </p>
               <p>
-                Throughout the course, students will learn to use the Azure portal, Azure Cloud Shell,
-                Azure PowerShell, CLI, and ARM templates. The hands-on labs reinforce the concepts
-                covered in class and directly prepare you for the AZ-104 certification exam. Each module
-                includes practical exercises that mirror real-world administration tasks you will encounter
-                on the job.
+                Participants engage with core Azure services including Microsoft Entra ID, Azure Virtual
+                Networks, Azure Storage, Azure App Service, Azure Monitor, and Azure Resource Manager
+                (ARM) templates. The course features hands-on labs delivered through the Azure Portal and
+                Azure Cloud Shell, where students build real-world solutions such as configuring virtual
+                networks with subnets and network security groups, deploying virtual machines,
+                implementing web apps, and setting up backup and monitoring with Azure Backup and Azure
+                Monitor. A key lab scenario involves creating a virtual network to support organizational
+                growth, configuring DNS zones, and implementing role-based access control (RBAC) to
+                secure access across subscriptions.
               </p>
               <p>
-                By the end of this course, you will have the confidence and skills to manage Azure
-                environments for organizations of any size. Whether you are transitioning from on-premises
-                infrastructure or expanding your cloud expertise, this course provides the foundation
-                needed to excel as an Azure Administrator and advance your career in cloud computing.
+                This course prepares candidates for the Microsoft Certified: Azure Administrator
+                Associate credential, widely recognized across enterprises for validating cloud
+                operations expertise. Certified professionals earn a median salary of $125,000 in the
+                U.S., with senior roles reaching $165,000. Koenig Solutions enhances preparation with
+                Guaranteed-to-Run batches, official Microsoft courseware, and 1-on-1 instructor support,
+                ensuring learners master both exam objectives and real-world administration tasks. Upon
+                completion, graduates are positioned to advance into cloud architecture, DevOps, or
+                security engineering roles, driving digital transformation in enterprise IT environments.
               </p>
             </div></ReadMore>
 
-            {/* What You'll Learn */}
-            <h3 className="mb-4 mt-8 text-lg font-bold text-koenig-dark">
-              What You&apos;ll Learn
-            </h3>
-            <div className="grid gap-3 sm:grid-cols-2">
-              {course.objectives.map((obj) => (
-                <div
-                  key={obj}
-                  className="flex items-start gap-3 rounded-lg border border-koenig-blue/20 bg-koenig-blue/5 p-4 shadow-sm backdrop-blur-sm"
-                >
-                  <span className="mt-0.5 flex h-5 w-5 flex-shrink-0 items-center justify-center rounded-full bg-koenig-blue text-xs font-bold text-white">
-                    &#10003;
-                  </span>
-                  <span className="text-sm text-koenig-gray">{obj}</span>
-                </div>
-              ))}
-            </div>
-
-            {/* Skills You'll Gain */}
-            <h3 className="mb-4 mt-8 text-lg font-bold text-koenig-dark">
-              Skills You&apos;ll Gain
-            </h3>
-            <div className="flex flex-wrap gap-2">
-              {skills.map((name) => (
-                <span
-                  key={name}
-                  className="inline-flex items-center gap-1.5 rounded-full border border-koenig-blue/20 bg-koenig-blue/5 px-3 py-1.5 text-xs font-medium text-koenig-accent"
-                >
-                  {name}
-                </span>
-              ))}
-            </div>
-
             {/* Topics Covered in This Course */}
             <h3 className="mb-1 mt-8 text-lg font-bold text-koenig-dark">
-              Topics <span className="bg-gradient-to-r from-koenig-blue to-cyan-400 bg-clip-text text-transparent">Covered</span> in This Course
+              Topics Covered in This Course
             </h3>
-            <p className="mb-4 text-sm text-koenig-muted">
+            <p className="mb-4 text-sm text-koenig-gray">
               Extracted directly from the full course curriculum &mdash; every topic below is actually taught, module by module.
             </p>
-            <div className="rounded-2xl border border-koenig-border bg-white p-5 shadow-sm">
+            <div className="rounded-2xl border border-koenig-blue/20 bg-white p-5 shadow-sm">
               <div className="flex flex-wrap gap-2">
                 {curriculumTopics.map((topic, idx) => (
                   <span
                     key={topic}
                     className="inline-flex items-center gap-2 rounded-full border border-koenig-border bg-koenig-light px-3.5 py-1.5 text-xs font-medium text-koenig-dark"
                   >
-                    <span className="flex h-5 w-5 flex-shrink-0 items-center justify-center rounded-full bg-[#0E7C99]/15 text-[10px] font-bold text-[#0E7C99]">
+                    <span className="flex h-5 w-5 flex-shrink-0 items-center justify-center rounded-full bg-koenig-blue text-[10px] font-bold text-white">
                       {idx + 1}
                     </span>
                     {topic}
@@ -491,29 +457,14 @@ export default function CoursePageDesign() {
             </div>
 
             {/* Prerequisites */}
-            <h3 className="mb-4 mt-8 text-lg font-bold text-koenig-dark">
+            <h3 className="mb-1 mt-8 text-lg font-bold text-koenig-dark">
               Prerequisites
             </h3>
-            <div className="relative overflow-hidden rounded-2xl border border-koenig-blue/30 bg-koenig-light p-6 shadow-sm">
-              {/* Top accent bar */}
-              <div className="absolute inset-x-0 top-0 h-[2px] rounded-t-2xl bg-gradient-to-r from-koenig-blue/60 via-cyan-400/80 to-koenig-blue/40" />
-
-              <p className="relative mb-5 flex items-center gap-2 text-xs font-bold uppercase tracking-widest text-koenig-blue">
-                <span className="flex h-6 w-6 items-center justify-center rounded-full bg-koenig-blue/15 ring-1 ring-koenig-blue/30">
-                  <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
-                </span>
-                Recommended knowledge before taking this course
-              </p>
-              <ul className="relative space-y-3">
-                {course.prerequisites.map((pre) => (
-                  <li key={pre} className="flex items-center gap-3 text-sm text-koenig-gray">
-                    <span className="flex h-5 w-5 flex-shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-koenig-blue/20 to-cyan-400/20 text-koenig-blue ring-1 ring-koenig-blue/20">
-                      <svg width="9" height="9" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
-                    </span>
-                    {pre}
-                  </li>
-                ))}
-              </ul>
+            <p className="mb-4 text-sm text-koenig-muted">
+              Recommended knowledge to get the most from this course.
+            </p>
+            <div className="rounded-2xl border border-koenig-border p-5">
+              <ExpandableList items={course.prerequisites} visibleCount={3} />
             </div>
           </div>
 
@@ -526,22 +477,36 @@ export default function CoursePageDesign() {
               </h4>
               <div className="space-y-3 text-sm">
                 {[
-                  ["Course Code", course.code],
+                  ["Course Code", "AZ-104T00"],
                   ["Duration", course.duration],
-                  ["Level", course.level],
                   ["Vendor", course.vendor],
                   ["Format", course.format],
-                  ["Certification", "Azure Administrator Associate"],
-                  ["Language", "English"],
-                  ["Lab Access", "30 days included"],
+                  ["Certification", "AZ-104T00-A: Microsoft Azure Administrator"],
+                  ["Language", "English, Arabic, French, German, Polish, Spanish"],
                   ["Exam Code", "AZ-104"],
-                  ["Passing Score", "700 / 1000"],
+                  ["Passing Score", "700 (out of 1000)"],
                 ].map(([label, value]) => (
-                  <div key={label} className="flex items-center justify-between border-b border-koenig-border/50 pb-2 last:border-0 last:pb-0">
-                    <span className="text-koenig-muted">{label}</span>
-                    <span className="font-medium text-koenig-dark">{value}</span>
+                  <div key={label} className="flex items-start justify-between gap-3 border-b border-koenig-border/50 pb-2 last:border-0 last:pb-0">
+                    <span className="flex-shrink-0 text-koenig-muted">{label}</span>
+                    <span className="text-right font-bold text-koenig-dark">{value}</span>
                   </div>
                 ))}
+              </div>
+
+              <div className="mt-5 border-t border-koenig-border/50 pt-5">
+                <JumpToFormatButton
+                  targetFormat="public"
+                  className="w-full rounded-lg bg-koenig-blue px-6 py-3.5 text-sm font-bold text-white shadow-lg shadow-koenig-blue/20 transition hover:bg-koenig-accent"
+                >
+                  Get price and dates
+                </JumpToFormatButton>
+                <div className="mt-3 flex justify-center">
+                  <DownloadSyllabusModal
+                    courseTitle={course.title}
+                    courseCode={course.code}
+                    triggerClassName="inline-flex items-center gap-1.5 text-sm font-medium text-koenig-blue transition hover:text-koenig-accent"
+                  />
+                </div>
               </div>
 
             </div>
@@ -603,6 +568,11 @@ export default function CoursePageDesign() {
       </section>
 
       {/* ============================================================ */}
+      {/* 7b. Individual vs Enterprise — benefit cards                 */}
+      {/* ============================================================ */}
+      <AudienceCards courseTitle={course.title} courseCode="AZ-104T00-A" />
+
+      {/* ============================================================ */}
       {/* 8. Schedule & Pricing — Interactive Scheduler                */}
       {/* ============================================================ */}
       <CourseScheduler courseTitle={course.title} courseId={course.code} />
@@ -613,88 +583,9 @@ export default function CoursePageDesign() {
       <RequestInfoForm courseTitle={course.title} courseCode="AZ-104T00-A" />
 
       {/* ============================================================ */}
-      {/* 8c. Individual vs Enterprise — benefit cards                 */}
+      {/* 8a2. Meet the Trainers                                        */}
       {/* ============================================================ */}
-      <AudienceCards courseTitle={course.title} courseCode="AZ-104T00-A" />
-
-      {/* ============================================================ */}
-      {/* 9. Detailed Curriculum                                       */}
-      {/* ============================================================ */}
-      <section id="curriculum" className="relative overflow-hidden border-t border-koenig-border bg-koenig-light px-[15px] sm:px-6 py-[15px] sm:py-10">
-        <div className="pointer-events-none absolute -right-20 -top-16 h-72 w-72 rounded-full" style={{ background: 'radial-gradient(circle, rgba(6,148,209,0.10) 0%, transparent 70%)' }} />
-        <div className="pointer-events-none absolute -left-16 bottom-0 h-60 w-60 rounded-full" style={{ background: 'radial-gradient(circle, rgba(77,191,239,0.08) 0%, transparent 70%)' }} />
-        <div className="relative mx-auto max-w-7xl">
-          <h2 className="mb-2 text-2xl font-bold text-koenig-dark">
-            Course <span className="bg-gradient-to-r from-koenig-blue to-cyan-400 bg-clip-text text-transparent">Curriculum</span>
-          </h2>
-          <p className="mb-4 text-sm text-koenig-muted">
-            4 days of structured learning with hands-on labs and real-world scenarios
-          </p>
-
-          {/* Timeline accordion */}
-          <div className="relative">
-            {/* Vertical connecting line — aligns under the inline dots (pl-6 + 7px = 31px) */}
-            <div className="absolute left-[27px] sm:left-[31px] top-3 bottom-3 w-px bg-koenig-blue/20" />
-
-            <div className="space-y-0">
-              {([
-                {
-                  open: true,
-                  title: "Day 1",
-                  subtitle: "Manage Azure Identities and Governance",
-                  topics: ["Azure AD", "RBAC", "Subscriptions", "Azure Policy", "Management Groups", "Resource Locks", "Custom Roles", "Conditional Access"],
-                },
-                {
-                  open: false,
-                  title: "Day 2",
-                  subtitle: "Implement and Manage Storage",
-                  topics: ["Storage Accounts", "Blob Storage", "Azure Files", "Storage Security", "SAS Tokens", "Lifecycle Management", "Storage Tiers", "File Sync"],
-                },
-                {
-                  open: false,
-                  title: "Day 3",
-                  subtitle: "Deploy and Manage Azure Compute Resources",
-                  topics: ["Virtual Machines", "App Services", "Containers", "Azure Kubernetes", "Availability Sets", "Scale Sets", "Azure Functions", "ARM Templates"],
-                },
-                {
-                  open: false,
-                  title: "Day 4",
-                  subtitle: "Configure and Manage Virtual Networking",
-                  topics: ["VNets", "NSGs", "Azure DNS", "Network Peering", "VPN Gateway", "Load Balancer", "Application Gateway", "Azure Firewall"],
-                },
-              ] as const).map((day, idx) => (
-                <details key={day.title} {...(day.open ? { open: true } : {})} className="group pl-6">
-                  <summary className="flex cursor-pointer list-none items-center justify-between py-4 pr-4">
-                    <div className="flex items-center gap-3">
-                      {/* Numbered circle — always beside the title */}
-                      <span className="relative z-10 flex h-6 w-6 flex-shrink-0 items-center justify-center rounded-full border-2 border-koenig-blue bg-white text-[10px] font-bold text-koenig-blue transition-all group-open:border-koenig-blue group-open:bg-gradient-to-br group-open:from-koenig-blue group-open:to-cyan-500 group-open:text-white group-open:shadow-md group-open:shadow-koenig-blue/30">
-                        {idx + 1}
-                      </span>
-                      <div>
-                        <span className="text-sm font-semibold text-koenig-dark">{day.title}</span>
-                        <span className="ml-2 text-sm text-koenig-muted">&mdash; {day.subtitle}</span>
-                      </div>
-                    </div>
-                    <svg className="h-4 w-4 flex-shrink-0 text-koenig-muted transition-transform group-open:rotate-180" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
-                      <path strokeLinecap="round" strokeLinejoin="round" d="M19 9l-7 7-7-7" />
-                    </svg>
-                  </summary>
-
-                  <div className="mb-2 ml-6 rounded-xl border border-koenig-blue/10 bg-koenig-blue/5 px-5 py-4">
-                    <div className="flex flex-wrap gap-2">
-                      {day.topics.map((topic) => (
-                        <span key={topic} className="rounded-full border border-koenig-blue/20 bg-white px-3.5 py-1 text-xs font-medium text-koenig-accent shadow-sm">
-                          {topic}
-                        </span>
-                      ))}
-                    </div>
-                  </div>
-                </details>
-              ))}
-            </div>
-          </div>
-        </div>
-      </section>
+      <TrainerCarousel />
 
       {/* ============================================================ */}
       {/* 10. What's Included in Your Training                         */}
@@ -740,63 +631,34 @@ export default function CoursePageDesign() {
       <CourseResources />
 
       {/* ============================================================ */}
-      {/* 18. Related Courses                                          */}
-      {/* ============================================================ */}
-      <section id="related" className="px-[15px] sm:px-6 py-[15px] sm:py-10">
-        <div className="mx-auto max-w-7xl">
-          <div className="mb-5 flex items-end justify-between">
-            <div>
-              <h2 className="text-2xl font-bold text-koenig-dark">Related <span className="bg-gradient-to-r from-koenig-blue to-cyan-400 bg-clip-text text-transparent">Courses</span></h2>
-              <p className="mt-1 text-sm text-koenig-muted">
-                Other {course.vendor} Azure courses to advance your cloud career
-              </p>
-            </div>
-            <button className="hidden text-sm font-medium text-koenig-blue hover:underline sm:block">
-              View All Microsoft Courses &rarr;
-            </button>
-          </div>
-
-          <RelatedCourses courses={relatedCourses} />
-        </div>
-      </section>
-
-      {/* ============================================================ */}
       {/* 19. Certification Path                                       */}
       {/* ============================================================ */}
-      <section className="relative overflow-hidden border-t border-koenig-border bg-koenig-light px-[15px] sm:px-6 py-[15px] sm:py-12">
+      <section className="relative overflow-hidden border-t border-koenig-border bg-white px-[15px] sm:px-6 py-[15px] sm:py-12">
         {/* Glow blobs */}
         <div className="pointer-events-none absolute -left-24 -top-24 h-[420px] w-[420px] rounded-full" style={{ background: "radial-gradient(circle, rgba(6,148,209,0.18) 0%, transparent 70%)" }} />
         <div className="pointer-events-none absolute -bottom-20 -right-20 h-[380px] w-[380px] rounded-full" style={{ background: "radial-gradient(circle, rgba(77,191,239,0.16) 0%, transparent 70%)" }} />
         <div className="pointer-events-none absolute left-1/2 top-1/2 h-[500px] w-[700px] -translate-x-1/2 -translate-y-1/2 rounded-full" style={{ background: "radial-gradient(ellipse, rgba(6,148,209,0.07) 0%, transparent 70%)" }} />
 
         <div className="relative mx-auto max-w-7xl">
-          {/* Heading */}
-          <div className="mb-[15px] sm:mb-10 text-center">
-            <span className="mb-3 inline-flex items-center gap-2 rounded-full border border-koenig-blue/20 bg-koenig-blue/8 px-4 py-1 text-xs font-semibold text-koenig-blue">
-              <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
-              Learning Path
-            </span>
-            <h2 className="mb-2 text-2xl font-bold text-koenig-dark">
-              What&apos;s Next After <span className="bg-gradient-to-r from-koenig-blue to-cyan-400 bg-clip-text text-transparent">AZ-104?</span>
-            </h2>
-            <p className="text-sm text-koenig-muted">Continue your Azure journey after AZ-104</p>
-          </div>
-
-          <CertificationPath certPath={certPath} />
+          <iframe
+            src="/course-roadmap.html?course=9055"
+            title="AZ-104 Learning Path Mind Map"
+            className="w-full border-0 h-[1700px] lg:h-[950px]"
+          />
         </div>
       </section>
 
       {/* ============================================================ */}
       {/* 21. Money-Back Guarantee                                     */}
       {/* ============================================================ */}
-      <section className="relative overflow-hidden px-[15px] sm:px-6 py-[15px] sm:py-14" style={{ background: "#EAF4FB" }}>
+      <section className="relative overflow-hidden px-[15px] sm:px-6 py-[15px] sm:py-14" style={{ background: "linear-gradient(135deg, #061018 0%, #0a1f2b 45%, #071826 100%)" }}>
         {/* Glow blobs */}
-        <div className="pointer-events-none absolute -left-20 -top-20 h-72 w-72 rounded-full" style={{ background: "radial-gradient(circle, rgba(34,197,94,0.16) 0%, transparent 70%)" }} />
-        <div className="pointer-events-none absolute -bottom-20 -right-20 h-80 w-80 rounded-full" style={{ background: "radial-gradient(circle, rgba(6,148,209,0.20) 0%, transparent 70%)" }} />
-        <div className="pointer-events-none absolute left-1/2 top-1/2 h-[400px] w-[600px] -translate-x-1/2 -translate-y-1/2 rounded-full" style={{ background: "radial-gradient(ellipse, rgba(6,148,209,0.10) 0%, transparent 70%)" }} />
+        <div className="pointer-events-none absolute -left-20 -top-20 h-72 w-72 rounded-full" style={{ background: "radial-gradient(circle, rgba(34,197,94,0.22) 0%, transparent 70%)" }} />
+        <div className="pointer-events-none absolute -bottom-20 -right-20 h-80 w-80 rounded-full" style={{ background: "radial-gradient(circle, rgba(6,148,209,0.28) 0%, transparent 70%)" }} />
+        <div className="pointer-events-none absolute left-1/2 top-1/2 h-[400px] w-[600px] -translate-x-1/2 -translate-y-1/2 rounded-full" style={{ background: "radial-gradient(ellipse, rgba(6,148,209,0.14) 0%, transparent 70%)" }} />
 
-        <div className="relative mx-auto max-w-5xl">
-          <div className="flex flex-col items-center gap-10 lg:flex-row lg:items-center lg:gap-16">
+        <div className="relative mx-auto max-w-7xl">
+          <div className="flex flex-col items-center gap-10 lg:flex-row lg:items-center lg:justify-between">
 
             {/* Left — icon + headline */}
             <div className="flex flex-col items-center text-center lg:items-start lg:text-left">
@@ -817,10 +679,10 @@ export default function CoursePageDesign() {
               <div className="mb-1 bg-gradient-to-r from-green-500 to-emerald-500 bg-clip-text text-5xl sm:text-6xl font-black text-transparent leading-none">
                 100%
               </div>
-              <h2 className="mb-3 text-2xl font-bold text-koenig-dark">
+              <h2 className="mb-3 text-2xl font-bold text-white">
                 Happiness <span className="bg-gradient-to-r from-green-500 to-emerald-500 bg-clip-text text-transparent">Guarantee</span>
               </h2>
-              <p className="max-w-sm text-sm leading-relaxed text-koenig-gray">
+              <p className="max-w-2xl text-sm leading-relaxed text-white/60">
                 We are so confident in the quality of our training that we offer a full money-back guarantee. Not satisfied? Contact us within 24 hours of your first session — we&apos;ll refund you completely, no questions asked.
               </p>
             </div>
@@ -836,7 +698,7 @@ export default function CoursePageDesign() {
                   ),
                   label: "Full Refund",
                   sub: "Within 24 hours",
-                  bubble: "bg-koenig-blue/10 text-koenig-blue/70",
+                  bubble: "bg-sky-500 text-white",
                   glow: "rgba(6,148,209,0.18)",
                 },
                 {
@@ -847,7 +709,7 @@ export default function CoursePageDesign() {
                   ),
                   label: "No Questions",
                   sub: "Asked ever",
-                  bubble: "bg-indigo-50 text-indigo-400",
+                  bubble: "bg-indigo-500 text-white",
                   glow: "rgba(99,102,241,0.18)",
                 },
                 {
@@ -858,7 +720,7 @@ export default function CoursePageDesign() {
                   ),
                   label: "Secure Payment",
                   sub: "Encrypted checkout",
-                  bubble: "bg-teal-50 text-teal-400",
+                  bubble: "bg-teal-500 text-white",
                   glow: "rgba(20,184,166,0.18)",
                 },
                 {
@@ -869,19 +731,19 @@ export default function CoursePageDesign() {
                   ),
                   label: "PCI DSS",
                   sub: "Compliant",
-                  bubble: "bg-sky-50 text-sky-400",
+                  bubble: "bg-sky-500 text-white",
                   glow: "rgba(14,165,233,0.18)",
                 },
               ].map((item) => (
                 <div
                   key={item.label}
-                  className="relative overflow-hidden rounded-2xl border border-koenig-border bg-white p-4 shadow-sm"
+                  className="relative overflow-hidden rounded-2xl border border-white/10 bg-white/5 p-4 shadow-sm backdrop-blur-sm"
                 >
                   <div className={`mb-3 flex h-9 w-9 items-center justify-center rounded-xl ${item.bubble}`}>
                     {item.icon}
                   </div>
-                  <div className="text-sm font-bold text-koenig-dark">{item.label}</div>
-                  <div className="text-[11px] text-koenig-muted">{item.sub}</div>
+                  <div className="text-sm font-bold text-white">{item.label}</div>
+                  <div className="text-[11px] text-white/50">{item.sub}</div>
                 </div>
               ))}
             </div>

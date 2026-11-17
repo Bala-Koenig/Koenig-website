@@ -7,6 +7,7 @@ interface DownloadSyllabusModalProps {
   courseTitle: string;
   courseCode: string;
   triggerClassName?: string;
+  triggerLabel?: string;
 }
 
 const countries = [
@@ -14,7 +15,7 @@ const countries = [
   "United Arab Emirates", "Singapore", "Germany", "Other",
 ];
 
-export function DownloadSyllabusModal({ courseTitle, courseCode, triggerClassName }: DownloadSyllabusModalProps) {
+export function DownloadSyllabusModal({ courseTitle, courseCode, triggerClassName, triggerLabel }: DownloadSyllabusModalProps) {
   const [open, setOpen] = useState(false);
   const [mounted, setMounted] = useState(false);
   const [submitted, setSubmitted] = useState(false);
@@ -182,7 +183,7 @@ export function DownloadSyllabusModal({ courseTitle, courseCode, triggerClassNam
           <polyline points="14 2 14 8 20 8" />
           <path d="M12 13v5m-2.5-2.5L12 18l2.5-2.5" />
         </svg>
-        Download Syllabus
+        {triggerLabel ?? "Download Course Outline"}
       </button>
       {modal}
     </>

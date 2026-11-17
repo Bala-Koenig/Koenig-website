@@ -1,7 +1,6 @@
 "use client";
 
 import { useEffect, useRef, useState, useCallback } from "react";
-import { ReadMore } from "./read-more";
 
 /* ------------------------------------------------------------------ */
 /*  Types                                                               */
@@ -47,15 +46,6 @@ const TABS = [
     icon: (
       <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
         <polyline points="23 6 13.5 15.5 8.5 10.5 1 18"/><polyline points="17 6 23 6 23 12"/>
-      </svg>
-    ),
-  },
-  {
-    id: "instructor",
-    label: "Meet Your Instructor",
-    icon: (
-      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-        <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2" /><circle cx="12" cy="7" r="4" />
       </svg>
     ),
   },
@@ -229,7 +219,6 @@ export function StickyInfoTabs(_props: StickyInfoTabsProps = {}) {
   const sectionRefs = useRef<Record<TabId, HTMLDivElement | null>>({
     career: null,
     lab: null,
-    instructor: null,
   });
   const tabBtnRefs = useRef<Record<string, HTMLButtonElement | null>>({});
 
@@ -479,78 +468,6 @@ export function StickyInfoTabs(_props: StickyInfoTabsProps = {}) {
                   cols="md:grid-cols-3"
                   renderCard={(card) => card}
                 />
-              </div>
-            </div>
-
-            {/* ── Section 3: Instructor ── */}
-            <div ref={(el) => { sectionRefs.current.instructor = el; }} id="tab-instructor">
-              <h2 className="mb-6 text-2xl font-bold text-koenig-dark">
-                Meet Your{" "}
-                <span className="bg-gradient-to-r from-koenig-blue to-cyan-400 bg-clip-text text-transparent">
-                  Instructor
-                </span>
-              </h2>
-
-              <div className="overflow-hidden rounded-2xl border border-koenig-blue/10 bg-white shadow-[0_4px_24px_rgba(6,148,209,0.07)]">
-                <div className="h-[2px] bg-gradient-to-r from-koenig-blue/60 via-cyan-400/80 to-koenig-blue/40" />
-
-                <div className="grid gap-6 p-5 sm:p-8 md:grid-cols-3">
-                  {/* Photo + Name */}
-                  <div className="flex flex-col items-center text-center">
-                    <div className="mb-4 flex h-28 w-28 items-center justify-center rounded-full bg-gradient-to-br from-koenig-blue/10 to-cyan-400/10 text-4xl ring-4 ring-koenig-blue/10">
-                      &#128100;
-                    </div>
-                    <h3 className="text-lg font-bold text-koenig-dark">Rajesh Kumar</h3>
-                    <p className="mt-1 text-xs text-koenig-muted">
-                      Microsoft Certified Trainer (MCT) | Azure Solutions Architect Expert
-                    </p>
-
-                    <div className="mt-5 grid w-full grid-cols-3 gap-2">
-                      {[
-                        { value: "12+", label: "Years Exp." },
-                        { value: "5,000+", label: "Students" },
-                        { value: "4.9", label: "Avg Rating" },
-                      ].map((s) => (
-                        <div key={s.label} className="rounded-xl bg-gradient-to-br from-koenig-light to-white p-2.5 ring-1 ring-koenig-blue/10">
-                          <div className="text-sm font-bold text-koenig-blue">{s.value}</div>
-                          <div className="text-[9px] text-koenig-muted">{s.label}</div>
-                        </div>
-                      ))}
-                    </div>
-                  </div>
-
-                  {/* Bio */}
-                  <div className="md:col-span-2">
-                    <ReadMore lines={6}>
-                    <p className="mb-4 text-sm leading-relaxed text-koenig-gray">
-                      Rajesh is a seasoned cloud architect and Microsoft Certified Trainer with over 12 years of
-                      experience helping organizations migrate to and optimize their Azure environments. He has
-                      trained over 5,000 IT professionals across 30+ countries and is known for his practical,
-                      real-world approach to teaching complex cloud concepts.
-                    </p>
-                    <p className="mb-2 text-sm leading-relaxed text-koenig-gray">
-                      His training sessions combine theoretical foundations with hands-on labs, ensuring that
-                      participants not only understand Azure services but can confidently implement and manage
-                      them in production environments. Rajesh regularly contributes to the Azure community
-                      through blogs, webinars, and speaking engagements at technology conferences.
-                    </p>
-                    </ReadMore>
-
-                    <h4 className="mb-3 mt-3 text-xs font-bold uppercase tracking-widest text-koenig-muted/70">
-                      Certifications
-                    </h4>
-                    <div className="flex flex-wrap gap-2">
-                      {["AZ-305", "AZ-104", "AZ-900", "MS-900"].map((cert) => (
-                        <span
-                          key={cert}
-                          className="rounded-full border border-koenig-blue/20 bg-koenig-blue/5 px-4 py-1.5 text-xs font-bold text-koenig-blue"
-                        >
-                          {cert}
-                        </span>
-                      ))}
-                    </div>
-                  </div>
-                </div>
               </div>
             </div>
 

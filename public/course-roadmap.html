@@ -7,7 +7,7 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;600;700&family=Fraunces:opsz,wght@9..144,600&display=swap">
 <style>
 *{box-sizing:border-box;margin:0;padding:0}
-body{font-family:'DM Sans',system-ui,sans-serif;background:#F5F1E8;color:#1C2B33;min-height:100vh;padding:28px 24px}
+body{font-family:'DM Sans',system-ui,sans-serif;background:transparent;color:#1C2B33;padding:28px 24px}
 h1{font-family:'Fraunces',Georgia,serif;font-size:36px;font-weight:600;margin-bottom:8px}
 .subtitle{text-align:center;color:#55626A;font-size:15px;line-height:1.4;margin:0 auto 20px;max-width:560px}
 
@@ -100,7 +100,7 @@ body{max-width:1380px;margin:0 auto;padding-left:16px;padding-right:16px}
 .col-after::before{background:linear-gradient(180deg,#EAF8F3,rgba(234,248,243,.25))}
 .col .section-label{position:static;width:auto;min-width:160px;padding:0 20px;flex:none}
 .label-before{background:#0694D1}.label-mid{background:#1C2B33}.label-after{background:#1E7F6B}
-.side-scroll{width:100%;max-height:720px;overflow-y:auto;overflow-x:hidden;padding:16px 14px 14px;scrollbar-gutter:stable;display:flex;flex-direction:column;align-items:center;justify-content:safe center;gap:14px;scrollbar-width:thin;scrollbar-color:#9EB3BE transparent}
+.side-scroll{width:100%;max-height:620px;overflow-y:auto;overflow-x:hidden;padding:16px 14px 14px;scrollbar-gutter:stable;display:flex;flex-direction:column;align-items:center;justify-content:safe center;gap:14px;scrollbar-width:thin;scrollbar-color:#9EB3BE transparent}
 .side-scroll::-webkit-scrollbar{width:6px}
 .side-scroll::-webkit-scrollbar-thumb{background:#9EB3BE;border-radius:99px}
 .side-scroll-wrap{position:relative;width:100%}
@@ -564,7 +564,7 @@ function renderMap(course, path) {
   sideExpanded.before = sideExpanded.after = false;
   applyCollapse('before'); applyCollapse('after');
 }
-const MOBILE_LIST_LIMIT = 4;
+const MOBILE_LIST_LIMIT = 2;
 let sideExpanded = {before: false, after: false};
 function applyCollapse(key) {
   const el = $(key + '-scroll'), wrap = el.closest('.side-scroll-wrap');
@@ -941,7 +941,11 @@ makeCombo($('tech-select'));
   const fromHash = m && LP.course(decodeURIComponent(m[1]));
   const wanted = (new URLSearchParams(location.search).get('course') || '').trim().toLowerCase();
   const hit = fromHash || (wanted && COURSES.find(c => String(c.id) === wanted || c.name.toLowerCase() === wanted));
-  if (hit) drawCourse(hit, null, 'replace'); else refresh();
+  if (hit) {
+    drawCourse(hit, null, 'replace');
+    const code = hit.name.split(':')[0].trim().replace(/-[A-Z]$/, '');
+    document.querySelector('h1').innerHTML = `Courses Related To <span style="color:#0694D1">${code}</span>`;
+  } else refresh();
 })();
 </script>
 </body>
