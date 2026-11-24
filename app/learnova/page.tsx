@@ -1,56 +1,58 @@
 'use client'
 import { useState, useRef } from 'react'
+import { Sparkles, Target, Gamepad2, ShieldCheck, Library, LifeBuoy, ClipboardCheck, Map, GraduationCap, BadgeCheck, LineChart } from 'lucide-react'
 import Navbar from '@/components/Navbar'
 import HeroParticles from '@/components/HeroParticles'
+import LearnovaPricingCards from './components/pricing-cards'
 
 /* ── Data (sourced from koenig-solutions.com/learnova — content unchanged) ── */
 const FEATURES = [
   {
-    title: 'A Living Library, Not a Static Shelf',
-    desc: 'Your organization\'s knowledge deserves better than folders and playlists. LearNova builds a living library — combining your internal content, official courses, and Koenig\'s expert-led videos. The system learns what\'s being watched, where people pause, and what gets skipped — and re-organizes itself accordingly.',
-    icon: <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.8} d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"/>,
+    title: 'AI-Powered Learning & Content',
+    desc: 'AI content creation, video generated straight from prompts and documents, an AI learner assistant, translation into 40+ languages, and AI-generated quizzes.',
+    Icon: Sparkles,
   },
   {
-    title: 'Dashboards That Think in Outcomes',
-    desc: 'Our dashboards don\'t just show completion rates — they show correlations. Which teams learn faster? Which skills drive performance? Koenig\'s analytics connect learning behavior to business success — turning "course finished" into "impact achieved."',
-    icon: <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.8} d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"/>,
+    title: 'Skills Gap to Job-Ready Outcomes',
+    desc: 'Pre-training skill assessments, role-based skill mapping, smart cohorting, and capstone assessments that prove learners are job-ready.',
+    Icon: Target,
   },
   {
-    title: 'AI-Shaped Learning Journeys',
-    desc: 'Every learner is different. Our AI-driven learning paths study preferences, speed, and performance to create adaptive learning maps that change in real time — like a GPS for skills. Learn slow or sprint ahead — the LMS bends around you.',
-    icon: <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.8} d="M9.663 17h4.673M12 3v1m6.364 1.636l-.707.707M21 12h-1M4 12H3m3.343-5.657l-.707-.707m2.828 9.9a5 5 0 117.072 0l-.548.547A3.374 3.374 0 0014 18.469V19a2 2 0 11-4 0v-.531c0-.895-.356-1.754-.988-2.386l-.548-.547z"/>,
+    title: 'Engaging & Connected Learning Experience',
+    desc: 'Game-style rewards, live progress dashboards, and every piece of content living in one connected place.',
+    Icon: Gamepad2,
   },
   {
-    title: 'Beyond Quizzes — Assessments that Understand',
-    desc: 'Multiple choice? Sure. But also multi-line answers, reflections, and scenario responses that reveal thinking, not guessing. Our evaluation tools help leaders see how employees think, not just what they know.',
-    icon: <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.8} d="M9 12l2 2 4-4M7.835 4.697a3.42 3.42 0 001.946-.806 3.42 3.42 0 014.438 0 3.42 3.42 0 001.946.806 3.42 3.42 0 013.138 3.138 3.42 3.42 0 00.806 1.946 3.42 3.42 0 010 4.438 3.42 3.42 0 00-.806 1.946 3.42 3.42 0 01-3.138 3.138 3.42 3.42 0 00-1.946.806 3.42 3.42 0 01-4.438 0 3.42 3.42 0 00-1.946-.806 3.42 3.42 0 01-3.138-3.138 3.42 3.42 0 00-.806-1.946 3.42 3.42 0 010-4.438 3.42 3.42 0 00.806-1.946 3.42 3.42 0 013.138-3.138z"/>,
+    title: 'Enterprise-Ready Platform & Security',
+    desc: 'Role and permission management, enterprise-grade data security, custom branding and white-labelling, and full audit logs.',
+    Icon: ShieldCheck,
   },
   {
-    title: 'Microsoft Learning Inside',
-    desc: 'Plug into Microsoft\'s official learning universe. Access certifications, resources, and labs — all from within your LMS. One sign-on. One unified experience.',
-    icon: <><rect x="1" y="1" width="9" height="9"/><rect x="14" y="1" width="9" height="9"/><rect x="1" y="14" width="9" height="9"/><rect x="14" y="14" width="9" height="9"/></>,
+    title: 'Extensive Learning Content Library',
+    desc: 'Ready-to-launch courses spanning compliance, soft skills, IT, and cloud — so teams can start learning on day one.',
+    Icon: Library,
   },
   {
-    title: 'Optional, Human Touch',
-    desc: 'Prefer a guided experience? Assign a personal coach to every learner — a real Koenig expert who reviews progress, sets challenges, and inspires completion. Human mentorship, algorithmically matched.',
-    icon: <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.8} d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"/>,
-  },
-  {
-    title: 'Built for the Connected Ecosystem',
-    desc: 'AICC. SCORM. xAPI. LTI. All built in — so your LMS isn\'t an island but a hub in your digital learning network.',
-    icon: <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.8} d="M8.684 13.342a4 4 0 010-5.684m6.632 5.684a4 4 0 000-5.684m-8.79 8.79a8 8 0 010-11.896m10.948 11.896a8 8 0 000-11.896M12 12h.01"/>,
-  },
-  {
-    title: 'AI-Translation That Brings the World Closer',
-    desc: 'Train in any language, anywhere. Our auto-translation engine converts videos, transcripts, and subtitles — breaking language barriers so learning travels as fast as your teams do.',
-    icon: <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.8} d="M3 5h12M9 3v2m1.048 9.5A18.022 18.022 0 016.412 9m6.088 9h7M11 21l5-10 5 10M12.5 5.5c-1.667 4.667-4.5 9-8.5 12.5"/>,
+    title: 'End-to-End Customer Success',
+    desc: 'A dedicated success manager from setup through scale, hands-on admin training, and ongoing support after go-live.',
+    Icon: LifeBuoy,
   },
 ]
 
 const STATS = [
-  { value: '33+', label: 'Years of Excellence' },
-  { value: 'Global', label: 'Workforce Training' },
-  { value: '1', label: 'Adaptive Platform' },
+  { value: '33+', label: 'Years of workforce training experience' },
+  { value: 'Global', label: 'Training delivery across distributed teams' },
+  { value: 'AI + Human', label: 'Custom content creation when you need it' },
+  { value: 'Dedicated', label: 'Customer Success support from onboarding onward' },
+]
+
+/* ── Skills-First Learning lifecycle ── */
+const CYCLE_STEPS = [
+  { label: 'Assess', sub: 'Establish Readiness', Icon: ClipboardCheck },
+  { label: 'Map', sub: 'Connect Skills to Roles', Icon: Map },
+  { label: 'Learn', sub: 'Personalize the Journey', Icon: GraduationCap },
+  { label: 'Validate', sub: 'Prove Application', Icon: BadgeCheck },
+  { label: 'Measure', sub: 'See Remaining Gaps', Icon: LineChart },
 ]
 
 const LEARNOVA_TOPICS = [
@@ -156,26 +158,25 @@ export default function LearnovaPage() {
                 }
                 .lv-glow-text { animation: lvGlowPulse 4s ease-in-out infinite; }
               `}</style>
-              <h1 className="lv-glow-text font-bold leading-tight mb-1"
-                style={{ fontSize: 36, background: 'linear-gradient(90deg,#0694D1,#22d3ee)', WebkitBackgroundClip: 'text', WebkitTextFillColor: 'transparent', backgroundClip: 'text' }}>
-                LearNova
+              <span className="inline-block font-bold mb-2" style={{ fontSize: 13, letterSpacing: '0.12em', color: '#38bdf8' }}>
+                LEARNOVA BY KOENIG
+              </span>
+              <h1 className="lv-glow-text font-bold leading-tight mb-4"
+                style={{ fontSize: 34, background: 'linear-gradient(90deg,#0694D1,#22d3ee)', WebkitBackgroundClip: 'text', WebkitTextFillColor: 'transparent', backgroundClip: 'text' }}>
+                Enterprise Learning, Built Around Every Learner
               </h1>
-              <p className="lv-glow-text font-semibold mb-1"
-                style={{ fontSize: 28, background: 'linear-gradient(90deg,#0694D1,#22d3ee)', WebkitBackgroundClip: 'text', WebkitTextFillColor: 'transparent', backgroundClip: 'text', animationDelay: '0.3s' }}>
-                Enterprise LMS from Koenig
-              </p>
-              <p className="font-semibold mb-3" style={{ fontSize: 18, color: '#0694D1' }}>
-                When Learning Learns You
-              </p>
               <p className="text-sm sm:text-base mb-6" style={{ color: 'rgba(255,255,255,0.60)', lineHeight: 1.7, maxWidth: 560 }}>
-                In a world of rigid training portals and one-size-fits-all courses, Koenig redefines learning. LearNova doesn&apos;t just deliver content — it evolves with your people.
+                Assess skills before training, personalize the journey for every learner, and measure what changes afterward — all in one enterprise LMS.
               </p>
 
               <div className="lv-hero-btns flex flex-wrap gap-3">
                 <a href="#request" className="lv-hero-btn"
                   style={{ display: 'inline-flex', alignItems: 'center', gap: 8, background: 'linear-gradient(135deg,#0694D1,#076D9D)', color: '#fff', borderRadius: 10, padding: '12px 24px', fontWeight: 700, fontSize: 14, textDecoration: 'none', boxShadow: '0 0 24px rgba(6,148,209,0.45)' }}>
-                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2}><path strokeLinecap="round" strokeLinejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z"/></svg>
-                  Request More Information
+                  Book a Free Demo <span aria-hidden="true">→</span>
+                </a>
+                <a href="#different" className="lv-hero-btn"
+                  style={{ display: 'inline-flex', alignItems: 'center', gap: 8, background: 'rgba(255,255,255,0.06)', color: '#fff', borderRadius: 10, padding: '12px 24px', fontWeight: 700, fontSize: 14, textDecoration: 'none', border: '1px solid rgba(255,255,255,0.18)' }}>
+                  Explore Capabilities <span aria-hidden="true">↓</span>
                 </a>
               </div>
             </div>
@@ -191,7 +192,7 @@ export default function LearnovaPage() {
               <p style={{ fontSize: 14, color: 'rgba(255,255,255,0.55)', lineHeight: 1.75, margin: '0 0 20px' }}>
                 AI-driven learning paths study preferences, speed, and performance to create <span style={{ color: '#38bdf8', fontWeight: 600 }}>adaptive learning maps</span> that change in real time — like a GPS for skills.
               </p>
-              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: 10 }}>
+              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, 1fr)', gap: 10 }}>
                 {STATS.map((s, i) => (
                   <div key={i} style={{ background: 'rgba(255,255,255,0.05)', border: '1px solid rgba(255,255,255,0.10)', borderRadius: 10, padding: '12px 8px', textAlign: 'center' }}>
                     <div style={{ fontSize: 16, fontWeight: 800, color: '#38bdf8' }}>{s.value}</div>
@@ -216,8 +217,43 @@ export default function LearnovaPage() {
         </div>
       </section>
 
+      {/* ── SKILLS-FIRST LEARNING (ONE CONNECTED CYCLE) ──────────── */}
+      <section className="lv-section" style={{ background: '#ffffff', padding: '48px 24px' }}>
+        <div className="mx-auto max-w-7xl">
+          <div className="text-center" style={{ marginBottom: 32 }}>
+            <h2 className="font-bold text-[20px] sm:text-[32px]" style={{ color: '#0d1b2a' }}>
+              Skills-First <span style={{ background: 'linear-gradient(135deg,#0694D1,#38bdf8)', WebkitBackgroundClip: 'text', WebkitTextFillColor: 'transparent', backgroundClip: 'text' }}>Learning</span>
+            </h2>
+            <p className="text-sm sm:text-base mt-2" style={{ color: '#4a6580' }}>One connected cycle — from readiness to results.</p>
+          </div>
+
+          <div className="lv-cycle flex flex-col sm:flex-row items-stretch sm:items-center gap-3">
+            {CYCLE_STEPS.map((step, i) => (
+              <div key={step.label} className="flex items-center gap-3 flex-1">
+                <div className="flex flex-1 flex-col items-center text-center rounded-2xl p-5" style={{ background: '#f8fcff', border: '1px solid #8FCBEF' }}>
+                  <div style={{ width: 48, height: 48, borderRadius: 14, background: 'rgba(6,148,209,0.10)', display: 'flex', alignItems: 'center', justifyContent: 'center', marginBottom: 12 }}>
+                    <step.Icon size={24} color="#0694D1" strokeWidth={1.8} />
+                  </div>
+                  <h3 style={{ fontSize: 15, fontWeight: 700, color: '#0694D1', margin: 0 }}>{step.label}</h3>
+                  <p style={{ fontSize: 12.5, color: '#4a6580', margin: '4px 0 0' }}>{step.sub}</p>
+                </div>
+                {i < CYCLE_STEPS.length - 1 && (
+                  <svg className="lv-cycle-arrow flex-shrink-0 hidden sm:block" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#9FD3F0" strokeWidth={2.5} strokeLinecap="round" strokeLinejoin="round"><path d="M9 5l7 7-7 7"/></svg>
+                )}
+              </div>
+            ))}
+          </div>
+          <style>{`
+            @media (max-width: 639px) {
+              .lv-cycle { gap: 10px; }
+              .lv-cycle > div { flex-direction: column; }
+            }
+          `}</style>
+        </div>
+      </section>
+
       {/* ── WHAT MAKES IT DIFFERENT ──────────────────────────────── */}
-      <section className="lv-section" style={{ background: '#f8fcff', padding: '48px 24px' }}>
+      <section id="different" className="lv-section" style={{ background: '#f8fcff', padding: '48px 24px' }}>
         <div className="mx-auto max-w-7xl">
           <div className="text-center" style={{ marginBottom: 15 }}>
             <h2 className="font-bold text-[20px] sm:text-[32px]" style={{ color: '#0d1b2a' }}>
@@ -239,7 +275,7 @@ export default function LearnovaPage() {
                 <div key={i} className="lv-feat-card rounded-2xl p-5" style={{ background: '#fff', border: '1px solid #8FCBEF', boxShadow: '0 6px 20px rgba(6,148,209,0.18)' }}>
                   <div style={{ display: 'flex', alignItems: 'center', gap: 14, marginBottom: 12 }}>
                     <div className="lv-feat-icon" style={{ width: 48, height: 48, borderRadius: 14, background: 'rgba(6,148,209,0.10)', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>
-                      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#0694D1">{f.icon}</svg>
+                      <f.Icon size={24} color="#0694D1" strokeWidth={1.8} />
                     </div>
                     <h3 style={{ fontSize: 15, fontWeight: 700, color: '#0694D1', lineHeight: 1.3, margin: 0 }}>{f.title}</h3>
                   </div>
@@ -265,7 +301,7 @@ export default function LearnovaPage() {
               <div key={i} className="lv-feat-card rounded-2xl p-5" style={{ background: '#fff', border: '1px solid #8FCBEF', boxShadow: '0 6px 20px rgba(6,148,209,0.18)' }}>
                 <div style={{ display: 'flex', alignItems: 'center', gap: 14, marginBottom: 12 }}>
                   <div className="lv-feat-icon" style={{ width: 48, height: 48, borderRadius: 14, background: 'rgba(6,148,209,0.10)', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>
-                    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#0694D1">{f.icon}</svg>
+                    <f.Icon size={24} color="#0694D1" strokeWidth={1.8} />
                   </div>
                   <h3 style={{ fontSize: 16, fontWeight: 700, color: '#0694D1', lineHeight: 1.3, margin: 0 }}>{f.title}</h3>
                 </div>
@@ -281,6 +317,9 @@ export default function LearnovaPage() {
           `}</style>
         </div>
       </section>
+
+      {/* ── FROM RUNNING TRAINING TO PROVING IT WORKED (PLANS) ───── */}
+      <LearnovaPricingCards />
 
       {/* ── WHY ENTERPRISES CHOOSE KOENIG ────────────────────────── */}
       <section className="lv-section lv-why-section" style={{ background: 'linear-gradient(90deg,#eef8fd 0%,#dbeffa 40%,#a8d8f0 75%,#6ec1e8 100%)', padding: '56px 24px', position: 'relative', overflow: 'hidden' }}>
@@ -298,7 +337,7 @@ export default function LearnovaPage() {
           <p className="text-sm sm:text-base mb-2" style={{ color: '#1e3a52' }}>Because every learner is different. And flexibility is the future of learning.</p>
           <p className="text-sm sm:text-base mb-[15px] sm:mb-10" style={{ color: '#4a6580' }}>Koenig&apos;s LMS turns that philosophy into a platform — one that listens, learns, and adapts.</p>
 
-          {/* Mobile: all 3 stats in a single card */}
+          {/* Mobile: all 4 stats in a single card */}
           <div className="sm:hidden rounded-2xl overflow-hidden" style={{ maxWidth: 420, margin: '0 auto', background: '#fff', border: '1px solid rgba(6,148,209,0.25)', boxShadow: '0 4px 20px rgba(6,148,209,0.12)' }}>
             {STATS.map((s, i) => (
               <div key={i} className="py-6 px-6 text-center" style={i < STATS.length - 1 ? { borderBottom: '1px solid #CAEFFF' } : undefined}>
@@ -308,8 +347,8 @@ export default function LearnovaPage() {
             ))}
           </div>
 
-          {/* Desktop: 3 separate cards */}
-          <div className="hidden sm:grid sm:grid-cols-3 gap-5" style={{ maxWidth: 760, margin: '0 auto' }}>
+          {/* Desktop: 4 separate cards */}
+          <div className="hidden sm:grid sm:grid-cols-2 lg:grid-cols-4 gap-5" style={{ maxWidth: 940, margin: '0 auto' }}>
             {STATS.map((s, i) => (
               <div key={i} className="rounded-2xl p-6" style={{ background: '#fff', border: '1px solid rgba(6,148,209,0.25)', boxShadow: '0 4px 20px rgba(6,148,209,0.12)' }}>
                 <div className="text-2xl sm:text-3xl font-extrabold" style={{ color: '#0694D1' }}>{s.value}</div>
