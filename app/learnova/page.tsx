@@ -1,5 +1,4 @@
 'use client'
-import { useState } from 'react'
 import Navbar from '@/components/Navbar'
 import LearnovaPricingCards from './components/pricing-cards'
 
@@ -46,49 +45,26 @@ const CYCLE_NODES = [
   { key: 'n5', icon: 'lv-i-chart', label: 'Measure', sub: 'See Remaining Gaps' },
 ]
 
-const LEARNOVA_TOPICS = [
-  'Microsoft Certifications', 'Cloud & DevOps', 'Cybersecurity', 'Project Management',
-  'Data & AI', 'Soft Skills & Leadership', 'Custom Enterprise Programme',
-]
-
-const HEAR_OPTIONS = [
-  'Organic Search (Google/Bing/Yahoo)', 'Paid Search Ads (Google Ads, Bing Ads)',
-  'Webinars', 'Email Outreach', 'LinkedIn', 'Social Media (Facebook, Instagram, X)',
-  'YouTube', 'Trustpilot', 'Word of Mouth', 'Existing customer referral',
-  'Press release', 'Other',
-]
-
-/* ── Request-info form, restyled to the live site's white form card ── */
-function InquiryForm({ formType, setFormType }: { formType: 'individual' | 'enterprise'; setFormType: (t: 'individual' | 'enterprise') => void }) {
+/* ── Request-info form, matching the live demo-request form ── */
+function InquiryForm() {
   const inputCls = 'w-full rounded-[9px] px-3 text-sm outline-none placeholder:text-[#8aa0ab] transition-colors'
   const inputSty = { background: '#fbfdfe', border: '1px solid #d9e5eb', color: '#213e4d', height: 44 }
   const labelCls = 'block text-[11.5px] font-extrabold mb-1.5'
   const labelSty = { color: '#2c4958' }
-  const optSty = { color: '#213e4d' }
   return (
     <>
-      <div className="grid grid-cols-2 gap-1 rounded-[10px] p-[3px] mb-4" style={{ background: '#f2f6f8', border: '1px solid #e2eaee' }}>
-        {(['individual', 'enterprise'] as const).map(t => (
-          <button key={t} type="button" onClick={() => setFormType(t)}
-            className="flex items-center justify-center gap-2 rounded-[7px] h-9 text-sm font-bold transition-all"
-            style={formType === t ? { background: '#fff', color: '#113347', boxShadow: '0 2px 7px rgba(17,51,71,.08)' } : { color: '#738793', background: 'transparent' }}>
-            {t === 'individual'
-              ? <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 20c0-4 3.6-7 8-7s8 3 8 7"/></svg>
-              : <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><rect x="2" y="7" width="20" height="14" rx="2"/><path d="M16 7V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v2"/></svg>}
-            {t === 'individual' ? 'Individual' : 'Enterprise'}
-          </button>
-        ))}
-      </div>
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 mb-3">
         <div><label className={labelCls} style={labelSty}>Full Name <span style={{ color: '#dc2626' }}>*</span></label><input className={inputCls} style={inputSty} placeholder="John Smith" /></div>
-        <div><label className={labelCls} style={labelSty}>{formType === 'enterprise' ? 'Business Email' : 'Email'} <span style={{ color: '#dc2626' }}>*</span></label><input className={inputCls} style={inputSty} type="email" placeholder={formType === 'enterprise' ? 'john@company.com' : 'john@example.com'} /></div>
+        <div><label className={labelCls} style={labelSty}>Business Email <span style={{ color: '#dc2626' }}>*</span></label><input className={inputCls} style={inputSty} type="email" placeholder="john@company.com" /></div>
       </div>
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 mb-3">
+        <div><label className={labelCls} style={labelSty}>Company Name</label><input className={inputCls} style={inputSty} placeholder="e.g. Acme Corp" /></div>
         <div><label className={labelCls} style={labelSty}>Phone</label><input className={inputCls} style={inputSty} type="tel" placeholder="+1 (555) 000-0000" /></div>
-        <div>{formType === 'enterprise' ? (<><label className={labelCls} style={labelSty}>Number of Trainees</label><input className={inputCls} style={inputSty} placeholder="e.g. 500" /></>) : (<><label className={labelCls} style={labelSty}>Select Course Name</label><select className={inputCls} style={inputSty}><option value="" style={optSty}>Select Course Name</option>{LEARNOVA_TOPICS.map(o => <option key={o} style={optSty}>{o}</option>)}</select></>)}</div>
       </div>
-      <div className="mb-3"><label className={labelCls} style={labelSty}>How did you hear about us?</label><select className={inputCls} style={inputSty}><option value="" style={optSty}>Select Option</option>{HEAR_OPTIONS.map(o => <option key={o} style={optSty}>{o}</option>)}</select></div>
-      <div className="mb-4"><label className={labelCls} style={labelSty}>Tell us more about your Training Request</label><textarea className={`${inputCls} resize-none`} style={{ ...inputSty, height: 78, padding: '11px 12px' }} rows={4} placeholder="e.g. We need an LMS to onboard and certify 500 engineers across 4 regions..." /></div>
+      <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 mb-3">
+        <div><label className={labelCls} style={labelSty}>Number of Trainees</label><input className={inputCls} style={inputSty} placeholder="e.g. 500" /></div>
+      </div>
+      <div className="mb-4"><label className={labelCls} style={labelSty}>Tell us about your learners and what you want the LMS to do</label><textarea className={`${inputCls} resize-none`} style={{ ...inputSty, height: 78, padding: '11px 12px' }} rows={4} defaultValue="I'd like a free demo of LearNova." /></div>
       <div className="flex justify-center mb-4">
         <div className="inline-flex items-center gap-3 rounded-xl px-5 py-3" style={{ background: '#f7fbfd', border: '1px solid #e2eaee' }}>
           <input type="checkbox" className="w-4 h-4" style={{ accentColor: '#0694D1' }} />
@@ -96,7 +72,7 @@ function InquiryForm({ formType, setFormType }: { formType: 'individual' | 'ente
           <div className="ml-4 text-right"><p className="text-[9px] font-bold" style={{ color: '#0694D1' }}>reCAPTCHA</p><p className="text-[8px]" style={{ color: '#8aa0ab' }}>Privacy · Terms</p></div>
         </div>
       </div>
-      <button type="button" className="block mx-auto rounded-[10px] text-[14.5px] font-extrabold text-white transition-transform hover:-translate-y-0.5" style={{ width: 'min(320px,100%)', height: 46, background: '#0694D1', boxShadow: '0 10px 24px rgba(6,148,209,.2)' }}>Submit</button>
+      <button type="button" className="block w-full rounded-[10px] text-[14.5px] font-extrabold text-white transition-transform hover:-translate-y-0.5" style={{ height: 50, background: '#0694D1', boxShadow: '0 10px 24px rgba(6,148,209,.2)' }}>Submit</button>
     </>
   )
 }
@@ -121,8 +97,6 @@ function IconSprite() {
 
 /* ── Page ────────────────────────────────────────────────────── */
 export default function LearnovaPage() {
-  const [formType, setFormType] = useState<'individual' | 'enterprise'>('individual')
-
   return (
     <div className="lv-page">
       <Navbar />
@@ -370,7 +344,7 @@ export default function LearnovaPage() {
                 Email us
               </a>
             </div>
-            <InquiryForm formType={formType} setFormType={setFormType} />
+            <InquiryForm />
           </div>
         </div>
       </section>

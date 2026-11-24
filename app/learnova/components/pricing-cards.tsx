@@ -234,13 +234,25 @@ export default function LearnovaPricingCards() {
         .ln-pricing{color:#13293D;background:#F4F8FB;padding:64px 24px 88px}
         .ln-pricing *{box-sizing:border-box}
         .ln-heading{max-width:1200px;margin:0 auto 32px;text-align:center}
-        .ln-grid{max-width:1200px;margin:0 auto;display:grid;grid-template-columns:repeat(auto-fit,minmax(310px,1fr));gap:24px;align-items:start}
+        .ln-grid{max-width:1200px;margin:0 auto;display:grid;grid-template-columns:repeat(3,1fr);gap:24px;align-items:start}
 
         .ln-card{background:#FFFFFF;border-radius:18px;border:1px solid #DCE6EE;box-shadow:0 10px 30px rgba(15,53,80,.08);overflow:hidden;display:flex;flex-direction:column}
         .ln-card--featured{border:2px solid #0A5A84}
 
         .ln-head{color:#0B72A9;border-bottom:1px solid #E3EBF1;padding:14px 16px;display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center;gap:8px}
         .ln-head__left{justify-self:start;display:flex}
+
+        @media (max-width:1023px){
+          .ln-grid{grid-template-columns:1fr;max-width:480px}
+        }
+        @media (max-width:767px){
+          .ln-pricing{padding:32px 16px 48px}
+          .ln-heading{margin-bottom:20px}
+        }
+        @media (max-width:380px){
+          .ln-head{grid-template-columns:1fr;justify-items:center;gap:6px;text-align:center;padding:16px}
+          .ln-head__left{justify-self:center}
+        }
         .ln-badge{font-size:11px;font-weight:700;background:#E2F1FA;color:#0A5A84;padding:4px 8px;border-radius:999px;white-space:nowrap}
         .ln-head__name{font-size:14px;font-weight:800;letter-spacing:.12em;text-align:center}
         .ln-head__billing{justify-self:end;font-size:12px;font-weight:700;color:#0A5A84;background:#E3F3FC;padding:6px 10px;border-radius:6px;white-space:nowrap}
