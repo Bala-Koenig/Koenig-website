@@ -445,7 +445,7 @@ export default function LearnovaPricingCards() {
         .ln-head__left{justify-self:start;display:flex;min-width:0;overflow:hidden}
         .ln-top-badge-slot{min-height:26px;margin-top:-22px;margin-bottom:6px;text-align:center}
 
-        @media (max-width:1399px){
+        @media (max-width:1099px){
           .ln-grid-shell{max-width:900px}
           .ln-grid{grid-template-columns:repeat(2,1fr)}
           /* 2x2: corners at 1(top-left),2(top-right),3(bottom-left),4(bottom-right) */

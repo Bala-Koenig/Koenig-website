@@ -46,9 +46,11 @@
     section itself uses the same left/right padding as the rest of the
     page's nav-aligned sections (16px base, 50px at >=1024px), so the
     shell's left/right edges line up with the navbar.
-  - Responsive: 4 columns at >=1400px, 2x2 from 1024-1399px, 1 centered
-    column (capped at 480px wide) below 1024px — so a card never gets
-    orphaned in an awkward row. The card header's left badge and
+  - Responsive: 4 columns at >=1100px (covers common widths like 1280/
+    1366/1440 since the shell is capped at 1280px anyway), 2x2 from
+    1024-1099px, 1 centered column (capped at 480px wide) below 1024px
+    — so a card never gets orphaned in an awkward row. The card header's
+    left badge and
     "Billed yearly" badge keep their fixed left/right corner positions
     at every width (not centered/stacked), even on the narrower ~280px
     cards at the 4-column desktop width.
@@ -173,7 +175,7 @@
 .ln-check input:focus-visible + .ln-check__box{outline:3px solid #9FD3F0;outline-offset:1px}
 
 /* Responsive: 4 cols desktop, 2x2 on laptop, 1 centered column on tablet/mobile */
-@media (max-width:1399px){
+@media (max-width:1099px){
   .ln-grid-shell{max-width:900px}
   .ln-grid{grid-template-columns:repeat(2,1fr)}
   /* 2x2: corners at 1(top-left),2(top-right),3(bottom-left),4(bottom-right) */
