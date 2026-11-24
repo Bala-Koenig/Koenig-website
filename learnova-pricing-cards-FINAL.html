@@ -19,9 +19,9 @@
     checkbox the visitor can tick, with a live "N features selected"
     counter, and a "Contact Sales for Price" CTA instead of a price.
   - "What's included" feature lists per card are now accordions (icon +
-    title + chevron, click to expand/collapse): Platform Features and
-    AI Capabilities are expanded by default, Pre-Training Readiness and
-    Post-Training Outcomes start collapsed. Same behavior on all 4 cards.
+    title + chevron, click to expand/collapse): Platform features and
+    AI features are expanded by default, Pre-Training Features and
+    Post-Training Features start collapsed. Same behavior on all 4 cards.
   - "Buy Now" / "Contact Sales for Price" both link to #request (the
     page's existing request-info section).
   - Prices and the setup fee are placeholders in the PLANS array below —
@@ -228,7 +228,7 @@
   ];
 
   var CUSTOM_FEATURE_GROUPS = [
-    { title: 'Platform Features', items: [
+    { title: 'Platform features', items: [
       'Content hosting and import — SCORM, xAPI, video, PDF',
       'Course builder, enrolment and attendance tracking',
       'Quizzes and completion certificates',
@@ -239,21 +239,21 @@
       'Dedicated Success Manager',
       'SSO / SAML single sign-on'
     ]},
-    { title: 'AI Capabilities', items: [
+    { title: 'AI features', items: [
       'AI content creation + translation',
       'AI quizzes',
       'Skills gap analysis',
       'AI learning paths',
       'AI tutor'
     ]},
-    { title: 'Pre-Training Readiness', items: [
+    { title: 'Pre-Training Features', items: [
       'Pre-training assessment, 15–20 minutes',
       'Role-mapped skill map per learner',
       'Automatic cohort segmentation by level and department',
       'Automated learner and manager email sequences',
       'Department-level gap dashboard and sponsor report'
     ]},
-    { title: 'Post-Training Outcomes', items: [
+    { title: 'Post-Training Features', items: [
       'Capstone project upload and submission workflow',
       'SME-scored rubric and capability evidence pack',
       '60-day ROI report and executive readout'
@@ -328,7 +328,7 @@
         '</div>' +
       '</div>' +
       '<div class="ln-features">' +
-        group('Platform Features', [
+        group('Platform features', [
           item('Content hosting and import — SCORM, xAPI, video, PDF', true),
           item('Course builder, enrolment and attendance tracking', true),
           item('Quizzes and completion certificates', true),
@@ -339,21 +339,21 @@
           item('Dedicated Success Manager', true),
           item('SSO / SAML single sign-on', p.sso)
         ], 0) +
-        group('AI Capabilities', [
+        group('AI features', [
           item('AI content creation + translation', true, 'usage billed separately'),
           item('AI quizzes', true),
           item('Skills gap analysis', p.aiAdvanced),
           item('AI learning paths', p.aiAdvanced),
           item('AI tutor', p.aiTutor, p.aiTutor ? 'usage billed separately' : null)
         ], 1) +
-        group('Pre-Training Readiness', [
+        group('Pre-Training Features', [
           item('Pre-training assessment, 15–20 minutes', p.before),
           item('Role-mapped skill map per learner', p.before),
           item('Automatic cohort segmentation by level and department', p.before),
           item('Automated learner and manager email sequences', p.before),
           item('Department-level gap dashboard and sponsor report', p.before)
         ], 2) +
-        group('Post-Training Outcomes', [
+        group('Post-Training Features', [
           item('Capstone project upload and submission workflow', p.after),
           item('SME-scored rubric and capability evidence pack', p.after),
           item('60-day ROI report and executive readout', p.after)
@@ -431,7 +431,7 @@
     });
   });
 
-  /* Accordion toggle (Platform Features / AI Capabilities / Pre-Training / Post-Training) */
+  /* Accordion toggle (Platform features / AI features / Pre-Training Features / Post-Training Features) */
   grid.addEventListener('click', function (e) {
     var btn = e.target.closest ? e.target.closest('.ln-group__toggle') : null;
     if (!btn) return;

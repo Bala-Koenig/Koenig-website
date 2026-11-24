@@ -59,7 +59,7 @@ const PLANS: Plan[] = [
 
 const CUSTOM_FEATURE_GROUPS: { title: string; items: string[] }[] = [
   {
-    title: 'Platform Features',
+    title: 'Platform features',
     items: [
       'Content hosting and import — SCORM, xAPI, video, PDF',
       'Course builder, enrolment and attendance tracking',
@@ -73,7 +73,7 @@ const CUSTOM_FEATURE_GROUPS: { title: string; items: string[] }[] = [
     ],
   },
   {
-    title: 'AI Capabilities',
+    title: 'AI features',
     items: [
       'AI content creation + translation',
       'AI quizzes',
@@ -83,7 +83,7 @@ const CUSTOM_FEATURE_GROUPS: { title: string; items: string[] }[] = [
     ],
   },
   {
-    title: 'Pre-Training Readiness',
+    title: 'Pre-Training Features',
     items: [
       'Pre-training assessment, 15–20 minutes',
       'Role-mapped skill map per learner',
@@ -93,7 +93,7 @@ const CUSTOM_FEATURE_GROUPS: { title: string; items: string[] }[] = [
     ],
   },
   {
-    title: 'Post-Training Outcomes',
+    title: 'Post-Training Features',
     items: [
       'Capstone project upload and submission workflow',
       'SME-scored rubric and capability evidence pack',
@@ -315,7 +315,7 @@ function PricingCard({ plan, index }: { plan: Plan; index: number }) {
       </div>
 
       <div className="ln-features">
-        <FeatureGroup title="Platform Features" icon={GROUP_ICONS[0]} defaultOpen={GROUP_DEFAULT_OPEN[0]} items={[
+        <FeatureGroup title="Platform features" icon={GROUP_ICONS[0]} defaultOpen={GROUP_DEFAULT_OPEN[0]} items={[
           { text: 'Content hosting and import — SCORM, xAPI, video, PDF', on: true },
           { text: 'Course builder, enrolment and attendance tracking', on: true },
           { text: 'Quizzes and completion certificates', on: true },
@@ -326,21 +326,21 @@ function PricingCard({ plan, index }: { plan: Plan; index: number }) {
           { text: 'Dedicated Success Manager', on: true },
           { text: 'SSO / SAML single sign-on', on: plan.sso },
         ]} />
-        <FeatureGroup title="AI Capabilities" icon={GROUP_ICONS[1]} defaultOpen={GROUP_DEFAULT_OPEN[1]} items={[
+        <FeatureGroup title="AI features" icon={GROUP_ICONS[1]} defaultOpen={GROUP_DEFAULT_OPEN[1]} items={[
           { text: 'AI content creation + translation', on: true, note: 'usage billed separately' },
           { text: 'AI quizzes', on: true },
           { text: 'Skills gap analysis', on: plan.aiAdvanced },
           { text: 'AI learning paths', on: plan.aiAdvanced },
           { text: 'AI tutor', on: plan.aiTutor, note: plan.aiTutor ? 'usage billed separately' : undefined },
         ]} />
-        <FeatureGroup title="Pre-Training Readiness" icon={GROUP_ICONS[2]} defaultOpen={GROUP_DEFAULT_OPEN[2]} items={[
+        <FeatureGroup title="Pre-Training Features" icon={GROUP_ICONS[2]} defaultOpen={GROUP_DEFAULT_OPEN[2]} items={[
           { text: 'Pre-training assessment, 15–20 minutes', on: plan.before },
           { text: 'Role-mapped skill map per learner', on: plan.before },
           { text: 'Automatic cohort segmentation by level and department', on: plan.before },
           { text: 'Automated learner and manager email sequences', on: plan.before },
           { text: 'Department-level gap dashboard and sponsor report', on: plan.before },
         ]} />
-        <FeatureGroup title="Post-Training Outcomes" icon={GROUP_ICONS[3]} defaultOpen={GROUP_DEFAULT_OPEN[3]} items={[
+        <FeatureGroup title="Post-Training Features" icon={GROUP_ICONS[3]} defaultOpen={GROUP_DEFAULT_OPEN[3]} items={[
           { text: 'Capstone project upload and submission workflow', on: plan.after },
           { text: 'SME-scored rubric and capability evidence pack', on: plan.after },
           { text: '60-day ROI report and executive readout', on: plan.after },
