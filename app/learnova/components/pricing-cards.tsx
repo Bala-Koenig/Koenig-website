@@ -262,12 +262,12 @@ export default function LearnovaPricingCards() {
         .ln-desc{margin:8px 0 0;font-size:15px;line-height:1.6;color:#44596B;min-height:72px}
 
         .ln-dd{position:relative}
-        .ln-dd__btn{width:100%;height:50px;border:1.5px solid #C9D8E4;border-radius:10px;padding:0 44px 0 16px;background:#FFFFFF;font-family:inherit;font-size:15px;font-weight:600;color:#13293D;cursor:pointer;text-align:left}
+        .ln-dd__btn{width:100%;min-height:50px;display:flex;align-items:center;border:1.5px solid #C9D8E4;border-radius:10px;padding:10px 44px 10px 16px;background:#FFFFFF;font-family:inherit;font-size:15px;font-weight:600;color:#13293D;cursor:pointer;text-align:left;line-height:1.3}
         .ln-dd__btn:hover{border-color:#0B72A9}
         .ln-dd__btn:focus-visible{outline:3px solid #9FD3F0;outline-offset:1px;border-color:#0B72A9}
-        .ln-dd__chev{position:absolute;right:16px;top:16px;pointer-events:none;transition:transform .15s}
-        .ln-dd.is-open .ln-dd__chev{transform:rotate(180deg)}
-        .ln-dd__list{position:absolute;top:56px;left:0;right:0;z-index:10;margin:0;padding:6px;list-style:none;background:#FFFFFF;border:1px solid #C9D8E4;border-radius:10px;box-shadow:0 12px 28px rgba(15,53,80,.16);display:none;flex-direction:column;gap:2px}
+        .ln-dd__chev{position:absolute;right:16px;top:50%;transform:translateY(-50%);pointer-events:none;transition:transform .15s}
+        .ln-dd.is-open .ln-dd__chev{transform:translateY(-50%) rotate(180deg)}
+        .ln-dd__list{position:absolute;top:calc(100% + 6px);left:0;right:0;z-index:10;margin:0;padding:6px;list-style:none;background:#FFFFFF;border:1px solid #C9D8E4;border-radius:10px;box-shadow:0 12px 28px rgba(15,53,80,.16);display:none;flex-direction:column;gap:2px}
         .ln-dd.is-open .ln-dd__list{display:flex}
         .ln-dd__opt{width:100%;min-height:40px;padding:0 12px;border:0;border-radius:7px;background:#FFFFFF;color:#13293D;font-family:inherit;font-size:15px;font-weight:500;text-align:left;cursor:pointer}
         .ln-dd__opt:hover,.ln-dd__opt:focus-visible{background:#F0F8FD;outline:none}
