@@ -107,13 +107,12 @@ export default function LearnovaPage() {
         .lv-page *,.lv-page *:before,.lv-page *:after{box-sizing:border-box}
         .lv-page section{scroll-margin-top:70px}
         .lv-page svg.lv-i{stroke:currentColor;fill:none;stroke-width:1.8}
-        .lv-page .container{max-width:1200px;margin:0 auto;padding:0 24px}
 
         /* Hero */
         .lv-hero{position:relative;overflow:hidden;background:var(--lv-navy);color:#fff;padding:70px 0}
         .lv-hero:before{content:"";position:absolute;inset:0;background:radial-gradient(circle at 74% 48%,rgba(6,148,209,.15),transparent 28%),radial-gradient(circle at 15% 75%,rgba(6,148,209,.08),transparent 33%),linear-gradient(115deg,#071c2a 0%,#082435 55%,#071b29 100%);pointer-events:none}
         .lv-hero:after{content:"";position:absolute;inset:0;opacity:.2;background-image:linear-gradient(rgba(118,190,220,.12) 1px,transparent 1px),linear-gradient(90deg,rgba(118,190,220,.12) 1px,transparent 1px);background-size:48px 48px;-webkit-mask-image:linear-gradient(to right,transparent 0,#000 52%,#000 100%);mask-image:linear-gradient(to right,transparent 0,#000 52%,#000 100%);pointer-events:none}
-        .lv-hero > .container{position:relative;z-index:1;display:grid;grid-template-columns:1fr 1fr;align-items:center;gap:40px}
+        .lv-hero .container{position:relative;z-index:1;display:grid;grid-template-columns:1fr 1fr;align-items:center;gap:40px}
         .lv-hero-content{max-width:720px}
         .lv-eyebrow{display:inline-flex;align-items:center;gap:10px;color:#75c9eb;font-size:13px;font-weight:700;letter-spacing:.08em}
         .lv-eyebrow:before{content:"";width:28px;height:1px;background:#75c9eb}
@@ -129,7 +128,7 @@ export default function LearnovaPage() {
         .lv-cta:hover .lv-cta-arrow{transform:translateX(3px)}
 
         /* Skill-cycle illustration (conceptual, not a product UI) */
-        .lv-hero-visual{display:grid;place-items:center;position:relative}
+        .lv-hero-visual{display:grid;align-items:center;justify-items:end;position:relative}
         .lv-orbit{position:relative;width:min(470px,100%);aspect-ratio:1}
         .lv-orbit-svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
         .lv-orbit-ring{fill:none;stroke:rgba(144,205,229,.2);stroke-width:1}
@@ -188,7 +187,6 @@ export default function LearnovaPage() {
         /* Enquiry */
         .lv-contact{background:var(--lv-navy);padding:66px 0 70px;position:relative;overflow:hidden}
         .lv-contact:before{content:"";position:absolute;inset:0;background:radial-gradient(circle at 50% 0,rgba(6,148,209,.12),transparent 34%);pointer-events:none}
-        .lv-contact .container{position:relative;max-width:760px}
         .lv-contact-head{text-align:center;color:#fff;margin-bottom:26px}
         .lv-contact-kicker{font-size:11px;letter-spacing:.12em;color:#70c9ec;font-weight:800;margin-bottom:10px;text-transform:uppercase}
         .lv-contact-head h2{font-size:38px;font-weight:700;letter-spacing:-.035em;margin:0;color:#fff;line-height:1.2}
@@ -201,18 +199,17 @@ export default function LearnovaPage() {
         .lv-contact-action:hover{border-color:#b9dbe8;background:#f7fbfd}
 
         @media (max-width:991px){
-          .lv-hero > .container{grid-template-columns:1fr}
+          .lv-hero .container{grid-template-columns:1fr}
           .lv-hero-content{text-align:center;margin:0 auto}
           .lv-eyebrow{justify-content:center}
           .lv-hero-copy{margin-left:auto;margin-right:auto}
           .lv-hero-ctas{justify-content:center}
-          .lv-hero-visual{margin-top:32px}
+          .lv-hero-visual{margin-top:32px;justify-items:center}
           .lv-orbit{width:min(420px,100%)}
           .lv-features-grid{grid-template-columns:repeat(2,1fr)}
           .lv-proof-grid{grid-template-columns:repeat(2,1fr)}
         }
         @media (max-width:767px){
-          .lv-page .container{padding-left:16px;padding-right:16px}
           .lv-section-head h2{font-size:25px}
           .lv-hero{padding:30px 0 20px}
           .lv-features{padding:30px 0 20px}
@@ -244,7 +241,8 @@ export default function LearnovaPage() {
 
       {/* ── HERO ─────────────────────────────────────────────────── */}
       <section className="lv-hero">
-        <div className="container">
+       <div className="px-4 lg:px-[50px]">
+        <div className="container mx-auto max-w-7xl">
           <div className="lv-hero-content">
             <div className="lv-eyebrow">LearNova by Koenig</div>
             <h1 className="lv-hero-h1">Enterprise Learning, Built Around Every Learner</h1>
@@ -278,11 +276,13 @@ export default function LearnovaPage() {
             </div>
           </div>
         </div>
+       </div>
       </section>
 
       {/* ── WHAT MAKES IT DIFFERENT ──────────────────────────────── */}
       <section className="lv-features" id="different">
-        <div className="container">
+       <div className="px-4 lg:px-[50px]">
+        <div className="container mx-auto max-w-7xl">
           <div className="lv-features-top">
             <div className="lv-section-head">
               <h2>What Makes It Different</h2>
@@ -301,6 +301,7 @@ export default function LearnovaPage() {
             ))}
           </div>
         </div>
+       </div>
       </section>
 
       {/* ── PLANS (approved pricing-card design, not the live price-less table) ── */}
@@ -308,7 +309,8 @@ export default function LearnovaPage() {
 
       {/* ── WHY ENTERPRISES CHOOSE KOENIG ────────────────────────── */}
       <section className="lv-proof" id="why">
-        <div className="container">
+       <div className="px-4 lg:px-[50px]">
+        <div className="container mx-auto max-w-7xl">
           <div className="lv-section-head lv-proof-head">
             <h2>Why Enterprises Choose Koenig</h2>
             <p>LearNova combines enterprise learning technology with Koenig&apos;s global training experience and dedicated support.</p>
@@ -322,11 +324,13 @@ export default function LearnovaPage() {
             ))}
           </div>
         </div>
+       </div>
       </section>
 
       {/* ── REQUEST INFO FORM ────────────────────────────────────── */}
       <section className="lv-contact" id="request">
-        <div className="container">
+       <div className="px-4 lg:px-[50px]">
+        <div className="container relative mx-auto max-w-[760px]">
           <div className="lv-contact-head">
             <div className="lv-contact-kicker">Let&apos;s Talk</div>
             <h2>Enterprise LMS From <span className="lv-contact-hl">Koenig</span></h2>
@@ -347,6 +351,7 @@ export default function LearnovaPage() {
             <InquiryForm />
           </div>
         </div>
+       </div>
       </section>
     </div>
   )

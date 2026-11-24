@@ -1,0 +1,444 @@
+<!doctype html>
+<!--
+  LearNova pricing cards — final, developer-ready version.
+
+  WHERE THIS GOES ON THE LIVE PAGE
+  ---------------------------------
+  On koenig-solutions.com/learnova, inside <section class="lv-plans" id="plans">,
+  there's a <div class="lv-plan-shell"> that wraps the current price-less
+  comparison <table class="lv-plan-table">. Replace that one <div class="lv-plan-shell">
+  (and only that div) with the <div class="ln-pricing">...</div> block below.
+  Leave the section's own heading ("From Running Training to Proving It
+  Worked...") exactly as it is — this file does not repeat it.
+
+  WHAT'S INCLUDED
+  ----------------
+  - 3 fixed plan cards (Essentials / Advantage / Impact), each with its own
+    learner-band dropdown that updates that card's price live.
+  - A 4th "Custom" card: every feature across all 4 groups is listed as a
+    checkbox the visitor can tick, with a live "N features selected"
+    counter, and a "Contact Sales for Price" CTA instead of a price.
+  - "What's included" feature lists per card are now accordions (icon +
+    title + chevron, click to expand/collapse): Platform Features and
+    AI Capabilities are expanded by default, Pre-Training Readiness and
+    Post-Training Outcomes start collapsed. Same behavior on all 4 cards.
+  - "Buy Now" / "Contact Sales for Price" both link to #request (the
+    page's existing request-info section).
+  - Prices and the setup fee are placeholders in the PLANS array below —
+    confirm real numbers before this goes live.
+
+  INTEGRATION NOTES FOR THE DEVELOPER
+  -------------------------------------
+  - All classes are prefixed "ln-" so they won't collide with the page's
+    existing "lv-" classes.
+  - Below is everything wrapped in <div class="ln-pricing">...</div> plus a
+    single <style> and a single <script> tag. Move the <style> block into
+    the site's existing learnova stylesheet (or keep it inline, either
+    works) and the <script> block into learnova-inline.js, or leave it
+    as an inline <script> right after the markup — it's self-contained
+    and only touches elements inside .ln-pricing.
+  - Font: this version uses 'GTWalsheimPro' (the same family already
+    loaded site-wide and used by the rest of the .lv-page styles), not
+    Plus Jakarta Sans, so it matches the surrounding page without pulling
+    in a second webfont. If Plus Jakarta Sans is actually wanted here,
+    swap the font-family on .ln-pricing and add the Google Fonts <link>.
+  - The shell (.ln-grid-shell) is capped at max-width:1280px, and the
+    section itself uses the same left/right padding as the rest of the
+    page's nav-aligned sections (16px base, 50px at >=1024px), so the
+    shell's left/right edges line up with the navbar.
+  - Responsive: 4 columns at >=1400px, 2x2 from 1024-1399px, 1 centered
+    column (capped at 480px wide) below 1024px — so a card never gets
+    orphaned in an awkward row. The card header's left badge and
+    "Billed yearly" badge keep their fixed left/right corner positions
+    at every width (not centered/stacked), even on the narrower ~280px
+    cards at the 4-column desktop width.
+  - The plan title is forced to a single line (ellipsis if it would
+    otherwise be too long for the card) so every card's price/CTA/
+    Best-For row lines up on the same line regardless of title length.
+  - The Custom card's checkbox selections are visual only (no backend) —
+    "N features selected" is just a live count, nothing is submitted
+    anywhere. Wire it up to the enquiry form if you want the selection
+    passed along with the "Contact Sales" request.
+  - Each card's top section (header, title, price/dropdown, CTA, Best
+    For) is wrapped in .ln-card-top — not sticky (was tried, but it ate
+    too much of the screen above the feature list, so it just scrolls
+    normally with the rest of the card like everything else).
+  - All 4 cards are now merged into one bordered/shadowed shell
+    (.ln-grid-shell) with hairline dividers between columns instead of
+    each card having its own border/shadow/rounded corners. The divider
+    lines are just the grid's own 1px gap showing the shell's background
+    color (#DCE6EE) through. Every card's .ln-card-top (top corners) and
+    .ln-features (bottom corners) get the same 28px radius unconditionally
+    — simpler and more robust than only rounding the outer cards, and it
+    still reads as one merged shell since adjacent rounded corners meet
+    at the hairline divider.
+  - The featured (Impact) card no longer has its own full border —
+    it gets a thin colored top accent bar (inset box-shadow on
+    .ln-card-top) and a faint tinted .ln-features background instead.
+    Custom's old dashed border was also removed; it's plain white like
+    Essentials/Advantage, no replacement tint.
+-->
+<div class="ln-pricing" aria-label="LearNova pricing plans">
+  <div class="ln-grid-shell">
+    <div class="ln-grid" id="ln-grid"></div>
+  </div>
+</div>
+
+<style>
+/* ===== LearNova pricing cards ===== */
+.ln-pricing{font-family:'GTWalsheimPro','GT Walsheim Pro',Arial,sans-serif;color:#13293D;background:#F4F8FB;padding:64px 16px 88px}
+.ln-pricing *{box-sizing:border-box}
+@media (min-width:1024px){.ln-pricing{padding-left:50px;padding-right:50px}}
+.ln-grid-shell{max-width:1280px;margin:0 auto;border:1px solid #DCE6EE;border-radius:28px;box-shadow:0 10px 30px rgba(15,53,80,.08);background:#DCE6EE}
+.ln-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:1px;align-items:stretch}
+
+.ln-card{background:#FFFFFF;display:flex;flex-direction:column}
+.ln-card-top{background:#FFFFFF}
+.ln-card--featured .ln-card-top{box-shadow:inset 0 3px 0 #0A5A84}
+.ln-card--featured .ln-features{background:rgba(10,90,132,.04)}
+
+/* Only the shell's 4 true outer corners are rounded; middle cards stay square */
+.ln-card:first-child .ln-card-top{border-top-left-radius:28px}
+.ln-card:first-child .ln-features{border-bottom-left-radius:28px}
+.ln-card:last-child .ln-card-top{border-top-right-radius:28px}
+.ln-card:last-child .ln-features{border-bottom-right-radius:28px}
+
+.ln-head{color:#0B72A9;border-bottom:1px solid #E3EBF1;padding:12px 14px;display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center;gap:6px}
+.ln-head__left{justify-self:start;display:flex;min-width:0;overflow:hidden}
+.ln-top-badge-slot{min-height:26px;margin-top:-22px;margin-bottom:6px;text-align:center}
+.ln-badge{display:inline-block;max-width:100%;font-size:11px;font-weight:700;background:#D3EAFB;color:#075A8A;padding:4px 8px;border-radius:999px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;vertical-align:middle}
+.ln-head__name{font-size:13px;font-weight:800;letter-spacing:.08em;text-align:center}
+.ln-head__billing{justify-self:end;min-width:0;max-width:100%;font-size:11px;font-weight:700;color:#0A5A84;background:#E3F3FC;padding:4px 8px;border-radius:6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+
+.ln-body{padding:28px 28px 0;display:flex;flex-direction:column;gap:16px}
+.ln-title{margin:0;font-size:18px;font-weight:800;letter-spacing:-.01em;line-height:1.2;color:#0F3550;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ln-desc{margin:8px 0 0;font-size:13px;line-height:1.5;color:#44596B;min-height:58px;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+
+/* Dropdown */
+.ln-dd{position:relative}
+.ln-dd__btn{width:100%;min-height:50px;display:flex;align-items:center;border:1.5px solid #C9D8E4;border-radius:10px;padding:10px 44px 10px 16px;background:#FFFFFF;font-family:inherit;font-size:15px;font-weight:600;color:#13293D;cursor:pointer;text-align:left;line-height:1.3}
+.ln-dd__btn:hover{border-color:#0B72A9}
+.ln-dd__btn:focus-visible{outline:3px solid #9FD3F0;outline-offset:1px;border-color:#0B72A9}
+.ln-dd__chev{position:absolute;right:16px;top:50%;transform:translateY(-50%);pointer-events:none;transition:transform .15s}
+.ln-dd.is-open .ln-dd__chev{transform:translateY(-50%) rotate(180deg)}
+.ln-dd__list{position:absolute;top:calc(100% + 6px);left:0;right:0;z-index:10;margin:0;padding:6px;list-style:none;background:#FFFFFF;border:1px solid #C9D8E4;border-radius:10px;box-shadow:0 12px 28px rgba(15,53,80,.16);display:none;flex-direction:column;gap:2px}
+.ln-dd.is-open .ln-dd__list{display:flex}
+.ln-dd__opt{width:100%;min-height:40px;padding:0 12px;border:0;border-radius:7px;background:#FFFFFF;color:#13293D;font-family:inherit;font-size:15px;font-weight:500;text-align:left;cursor:pointer}
+.ln-dd__opt:hover,.ln-dd__opt:focus-visible{background:#F0F8FD;outline:none}
+.ln-dd__opt[aria-selected="true"]{background:#E3F3FC;color:#0A5A84;font-weight:700}
+
+/* Price */
+.ln-price{display:flex;flex-direction:column;align-items:center;text-align:center;gap:8px}
+.ln-price__row{display:flex;align-items:baseline;justify-content:center;gap:6px}
+.ln-price__cur{font-size:26px;font-weight:600;color:#0B72A9}
+.ln-price__amt{font-size:48px;font-weight:800;letter-spacing:-.03em;color:#0F3550;line-height:1}
+.ln-price__unit{font-size:14px;font-weight:600;color:#44596B}
+.ln-price__setup{font-size:15px;font-weight:500;color:#44596B}
+.ln-price__setup strong{font-weight:800;color:#0B72A9}
+
+.ln-cta{margin-top:4px;display:flex;align-items:center;justify-content:center;height:54px;border-radius:10px;background:#0B96D4;color:#FFFFFF;font-size:19px;font-weight:700;text-decoration:none}
+.ln-cta:hover{background:#0880BE;color:#FFFFFF}
+.ln-cta:focus-visible{outline:3px solid #9FD3F0;outline-offset:2px}
+.ln-bestfor{margin:0;text-align:center;font-size:14px;line-height:1.5;color:#44596B;min-height:63px;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.ln-bestfor strong{font-weight:700;color:#13293D}
+
+/* Features */
+.ln-features{border-top:1px solid #E3EBF1;padding:24px 28px 30px;display:flex;flex-direction:column;gap:24px;background:#FFFFFF;flex:1}
+.ln-group{display:flex;flex-direction:column}
+.ln-group__toggle{display:flex;align-items:center;justify-content:space-between;gap:8px;width:100%;background:none;border:0;border-bottom:1px solid #E3EBF1;padding:0 0 10px;margin:0;cursor:pointer;text-align:left;font:inherit;color:inherit}
+.ln-group__label{display:flex;align-items:center;gap:8px;min-width:0}
+.ln-group__icon{flex:none;display:flex;color:#0B72A9}
+.ln-group__title{margin:0;font-size:12px;font-weight:800;letter-spacing:.12em;text-transform:uppercase;color:#0B72A9;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ln-group__chev{flex:none;color:#7C93A0;transition:transform .2s ease}
+.ln-group__chev.is-open{transform:rotate(180deg)}
+.ln-group__wrap{display:grid;grid-template-rows:0fr;transition:grid-template-rows .25s ease}
+.ln-group__wrap.is-open{grid-template-rows:1fr}
+.ln-group__inner{overflow:hidden}
+.ln-group__wrap.is-open .ln-group__inner{padding-top:10px}
+.ln-list{margin:0;padding:0;list-style:none;display:flex;flex-direction:column;gap:9px}
+.ln-item{display:flex;gap:10px;align-items:flex-start;font-size:14px;line-height:1.45;color:#13293D}
+.ln-item svg{flex:none;margin-top:1px}
+.ln-item--off{color:#6A7D8D}
+.ln-item-note{color:#8094A0;font-weight:500}
+.ln-sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+
+/* Custom card */
+.ln-custom-count{min-height:140px;display:flex;align-items:center;justify-content:center;text-align:center;font-size:13px;font-weight:700;color:#0B72A9;background:#EAF6FC;border-radius:8px;padding:8px 10px}
+.ln-check{display:flex;align-items:flex-start;gap:10px;width:100%;cursor:pointer;font-size:14px;line-height:1.45;color:#13293D}
+.ln-check input{position:absolute;opacity:0;width:1px;height:1px;pointer-events:none}
+.ln-check__box{flex:none;width:18px;height:18px;margin-top:1px;border-radius:5px;border:1.5px solid #C9D8E4;background:#FFFFFF;display:flex;align-items:center;justify-content:center;transition:background .15s ease,border-color .15s ease}
+.ln-check__box svg{opacity:0;transition:opacity .1s ease}
+.ln-check input:checked + .ln-check__box{background:#0B96D4;border-color:#0B96D4}
+.ln-check input:checked + .ln-check__box svg{opacity:1}
+.ln-check input:focus-visible + .ln-check__box{outline:3px solid #9FD3F0;outline-offset:1px}
+
+/* Responsive: 4 cols desktop, 2x2 on laptop, 1 centered column on tablet/mobile */
+@media (max-width:1399px){
+  .ln-grid-shell{max-width:900px}
+  .ln-grid{grid-template-columns:repeat(2,1fr)}
+  /* 2x2: corners at 1(top-left),2(top-right),3(bottom-left),4(bottom-right) */
+  .ln-card:first-child .ln-features{border-bottom-left-radius:0}
+  .ln-card:last-child .ln-card-top{border-top-right-radius:0}
+  .ln-card:nth-child(2) .ln-card-top{border-top-right-radius:28px}
+  .ln-card:nth-child(3) .ln-features{border-bottom-left-radius:28px}
+}
+@media (max-width:1023px){
+  .ln-grid-shell{max-width:480px}
+  .ln-grid{grid-template-columns:1fr}
+  /* 1 column stacked: 1st card owns both top corners, last card owns both bottom corners */
+  .ln-card:first-child .ln-card-top{border-top-right-radius:28px}
+  .ln-card:first-child .ln-features{border-bottom-left-radius:0}
+  .ln-card:last-child .ln-card-top{border-top-right-radius:0}
+  .ln-card:last-child .ln-features{border-bottom-left-radius:28px}
+}
+@media (max-width:767px){
+  .ln-pricing{padding:32px 16px 48px}
+}
+</style>
+
+<script>
+(function () {
+  /* ===== Edit content here ===== */
+  var BUY_URL = '#request';
+
+  var BANDS = ['Under 50 learners', '50–199 learners', '200–499 learners', '500–999 learners',
+               '1,000–2,499 learners', '2,500–9,999 learners', '10,000–49,999 learners', '50,000+ learners'];
+
+  var PLANS = [
+    { name: 'ESSENTIALS', title: 'Run The Training',
+      desc: 'Host content, enrol learners, track attendance and completion, and issue certificates.',
+      bestFor: 'Teams that already know who needs training.',
+      prices: [60, 40, 17, 10, 7, 6, 5, 4], setup: 1200,
+      admin: 'Admin seats: 3', storage: 'Storage included: 50 GB',
+      sso: false, aiAdvanced: false, aiTutor: false, before: false, after: false, featured: false },
+    { name: 'ADVANTAGE', title: 'Know Who Needs What',
+      desc: 'Assess skills before training, map learners to role requirements, and automatically group them by level and department.',
+      bestFor: 'Teams training people with different skill levels.',
+      prices: [78, 52, 22, 13, 10, 8, 6, 5], setup: 2000,
+      admin: 'Admin seats: 10', storage: 'Storage included: 100 GB',
+      sso: false, aiAdvanced: true, aiTutor: true, before: true, after: false, featured: false },
+    { name: 'IMPACT', title: 'Prove It Worked',
+      desc: 'Validate capability with post-training capstones, SME scoring, and a 60-day ROI report.',
+      bestFor: 'Organizations that need evidence of learning impact.',
+      prices: [96, 64, 27, 16, 12, 9, 8, 6], setup: 3500,
+      admin: 'Admin seats: Unlimited', storage: 'Storage included: 250 GB',
+      sso: true, aiAdvanced: true, aiTutor: true, before: true, after: true, featured: true }
+  ];
+
+  var CUSTOM_FEATURE_GROUPS = [
+    { title: 'Platform Features', items: [
+      'Content hosting and import — SCORM, xAPI, video, PDF',
+      'Course builder, enrolment and attendance tracking',
+      'Quizzes and completion certificates',
+      'Learner mobile access',
+      'Completion and progress reporting',
+      'Admin seats',
+      'Storage',
+      'Dedicated Success Manager',
+      'SSO / SAML single sign-on'
+    ]},
+    { title: 'AI Capabilities', items: [
+      'AI content creation + translation',
+      'AI quizzes',
+      'Skills gap analysis',
+      'AI learning paths',
+      'AI tutor'
+    ]},
+    { title: 'Pre-Training Readiness', items: [
+      'Pre-training assessment, 15–20 minutes',
+      'Role-mapped skill map per learner',
+      'Automatic cohort segmentation by level and department',
+      'Automated learner and manager email sequences',
+      'Department-level gap dashboard and sponsor report'
+    ]},
+    { title: 'Post-Training Outcomes', items: [
+      'Capstone project upload and submission workflow',
+      'SME-scored rubric and capability evidence pack',
+      '60-day ROI report and executive readout'
+    ]}
+  ];
+  /* ============================= */
+
+  var TICK = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#1E9E4A" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
+  var DASH = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#8FA2B2" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M7 12h10"/></svg>';
+  var CHEV = '<svg class="ln-dd__chev" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#2B4257" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>';
+
+  /* Accordion icons + default-open state, shared order: Platform, AI, Pre-Training, Post-Training */
+  var GROUP_ICONS = [
+    '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m12 3 9 5-9 5-9-5 9-5zM3 12l9 5 9-5M3 16l9 5 9-5"/></svg>',
+    '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l1.2 4.2L17 9l-3.8 1.8L12 15l-1.2-4.2L7 9l3.8-1.8L12 3z"/><path d="M5 15l.8 2.2L8 18l-2.2.8L5 21l-.8-2.2L2 18l2.2-.8L5 15z"/></svg>',
+    '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4h6M9 11l2 2 4-4"/></svg>',
+    '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20V10h4v10M10 20V4h4v16M16 20v-7h4v7"/></svg>'
+  ];
+  var GROUP_DEFAULT_OPEN = [true, true, false, false];
+
+  function fmt(n) { return Number(n).toLocaleString('en-US'); }
+  function item(text, on, note) {
+    return '<li class="ln-item' + (on ? '' : ' ln-item--off') + '">' + (on ? TICK : DASH) +
+           '<span>' + (on ? '' : '<span class="ln-sr">Not included: </span>') + text +
+           (on && note ? '<span class="ln-item-note"> (' + note + ')</span>' : '') + '</span></li>';
+  }
+  function group(title, items, gi) {
+    var open = GROUP_DEFAULT_OPEN[gi];
+    return '<div class="ln-group">' +
+      '<button type="button" class="ln-group__toggle" aria-expanded="' + open + '">' +
+        '<span class="ln-group__label"><span class="ln-group__icon">' + GROUP_ICONS[gi] + '</span><span class="ln-group__title">' + title + '</span></span>' +
+        '<svg class="ln-group__chev' + (open ? ' is-open' : '') + '" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>' +
+      '</button>' +
+      '<div class="ln-group__wrap' + (open ? ' is-open' : '') + '"><div class="ln-group__inner"><ul class="ln-list">' + items.join('') + '</ul></div></div>' +
+    '</div>';
+  }
+  var CHECK = '<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
+  function checkItem(text, id) {
+    return '<li class="ln-item"><label class="ln-check" for="' + id + '"><input id="' + id + '" type="checkbox"><span class="ln-check__box" aria-hidden="true">' + CHECK + '</span><span>' + text + '</span></label></li>';
+  }
+
+  var grid = document.getElementById('ln-grid');
+
+  PLANS.forEach(function (p, k) {
+    var id = 'ln-dd-' + k;
+    var label = 'Number of learners for ' + p.name.charAt(0) + p.name.slice(1).toLowerCase();
+    var opts = BANDS.map(function (b, j) {
+      return '<li role="none"><button type="button" role="option" class="ln-dd__opt" data-band="' + j + '" aria-selected="' + (j === 0) + '">' + b + '</button></li>';
+    }).join('');
+
+    var card = document.createElement('article');
+    card.className = 'ln-card' + (p.featured ? ' ln-card--featured' : '');
+    card.innerHTML =
+      '<div class="ln-card-top">' +
+        '<div class="ln-head">' +
+          '<span class="ln-head__left"></span>' +
+          '<span class="ln-head__name">' + p.name + '</span>' +
+          '<span class="ln-head__billing">Billed yearly</span>' +
+        '</div>' +
+        '<div class="ln-body">' +
+          '<div><div class="ln-top-badge-slot">' + (p.featured ? '<span class="ln-badge">Everything included</span>' : '') + '</div><h2 class="ln-title">' + p.title + '</h2><p class="ln-desc">' + p.desc + '</p></div>' +
+          '<div class="ln-dd">' +
+            '<button type="button" class="ln-dd__btn" aria-haspopup="listbox" aria-expanded="false" aria-controls="' + id + '" aria-label="' + label + '">' + BANDS[0] + '</button>' +
+            '<ul class="ln-dd__list" role="listbox" id="' + id + '" aria-label="' + label + '">' + opts + '</ul>' + CHEV +
+          '</div>' +
+          '<div class="ln-price">' +
+            '<div class="ln-price__row"><span class="ln-price__cur">$</span><span class="ln-price__amt">' + fmt(p.prices[0]) + '</span><span class="ln-price__unit">/learner/year</span></div>' +
+            '<span class="ln-price__setup">One-time setup fee <strong>$' + fmt(p.setup) + '</strong></span>' +
+          '</div>' +
+          '<a class="ln-cta" href="' + BUY_URL + '">Buy Now</a>' +
+          '<p class="ln-bestfor"><strong>Best For:</strong> ' + p.bestFor + '</p>' +
+        '</div>' +
+      '</div>' +
+      '<div class="ln-features">' +
+        group('Platform Features', [
+          item('Content hosting and import — SCORM, xAPI, video, PDF', true),
+          item('Course builder, enrolment and attendance tracking', true),
+          item('Quizzes and completion certificates', true),
+          item('Learner mobile access', true),
+          item('Completion and progress reporting', true),
+          item(p.admin, true),
+          item(p.storage, true),
+          item('Dedicated Success Manager', true),
+          item('SSO / SAML single sign-on', p.sso)
+        ], 0) +
+        group('AI Capabilities', [
+          item('AI content creation + translation', true, 'usage billed separately'),
+          item('AI quizzes', true),
+          item('Skills gap analysis', p.aiAdvanced),
+          item('AI learning paths', p.aiAdvanced),
+          item('AI tutor', p.aiTutor, p.aiTutor ? 'usage billed separately' : null)
+        ], 1) +
+        group('Pre-Training Readiness', [
+          item('Pre-training assessment, 15–20 minutes', p.before),
+          item('Role-mapped skill map per learner', p.before),
+          item('Automatic cohort segmentation by level and department', p.before),
+          item('Automated learner and manager email sequences', p.before),
+          item('Department-level gap dashboard and sponsor report', p.before)
+        ], 2) +
+        group('Post-Training Outcomes', [
+          item('Capstone project upload and submission workflow', p.after),
+          item('SME-scored rubric and capability evidence pack', p.after),
+          item('60-day ROI report and executive readout', p.after)
+        ], 3) +
+      '</div>';
+    grid.appendChild(card);
+
+    /* Dropdown behaviour */
+    var dd = card.querySelector('.ln-dd');
+    var btn = dd.querySelector('.ln-dd__btn');
+    var amt = card.querySelector('.ln-price__amt');
+    var options = dd.querySelectorAll('.ln-dd__opt');
+
+    function setOpen(open) {
+      dd.classList.toggle('is-open', open);
+      btn.setAttribute('aria-expanded', String(open));
+      if (open) { var sel = dd.querySelector('[aria-selected="true"]'); if (sel) sel.focus(); }
+    }
+    btn.addEventListener('click', function () { setOpen(!dd.classList.contains('is-open')); });
+    options.forEach(function (o) {
+      o.addEventListener('click', function () {
+        var j = Number(o.getAttribute('data-band'));
+        options.forEach(function (x) { x.setAttribute('aria-selected', String(x === o)); });
+        btn.textContent = BANDS[j];
+        amt.textContent = fmt(p.prices[j]);
+        setOpen(false);
+        btn.focus();
+      });
+    });
+    dd.addEventListener('keydown', function (e) {
+      if (!dd.classList.contains('is-open')) return;
+      var list = Array.prototype.slice.call(options);
+      var i = list.indexOf(document.activeElement);
+      if (e.key === 'Escape') { setOpen(false); btn.focus(); }
+      else if (e.key === 'ArrowDown') { e.preventDefault(); list[Math.min(i + 1, list.length - 1)].focus(); }
+      else if (e.key === 'ArrowUp') { e.preventDefault(); list[Math.max(i - 1, 0)].focus(); }
+    });
+    dd.addEventListener('focusout', function (e) { if (!dd.contains(e.relatedTarget)) setOpen(false); });
+  });
+
+  /* Custom ("build your own") card */
+  var customCard = document.createElement('article');
+  customCard.className = 'ln-card ln-card--custom';
+  var customGroupsHtml = CUSTOM_FEATURE_GROUPS.map(function (g, gi) {
+    var items = g.items.map(function (text, ii) { return checkItem(text, 'ln-chk-' + gi + '-' + ii); });
+    return group(g.title, items, gi);
+  }).join('');
+  customCard.innerHTML =
+    '<div class="ln-card-top">' +
+      '<div class="ln-head">' +
+        '<span class="ln-head__left"></span>' +
+        '<span class="ln-head__name">CUSTOM</span>' +
+        '<span class="ln-head__billing">Custom pricing</span>' +
+      '</div>' +
+      '<div class="ln-body">' +
+        '<div><div class="ln-top-badge-slot"><span class="ln-badge">Build your own</span></div><h2 class="ln-title">Build Your Own Plan</h2><p class="ln-desc">Select exactly the features your organization needs — we\'ll price it for you.</p></div>' +
+        '<div class="ln-custom-count" aria-live="polite">0 features selected</div>' +
+        '<a class="ln-cta" href="' + BUY_URL + '">Contact Sales for Price</a>' +
+        '<p class="ln-bestfor"><strong>Best For:</strong> Organizations with unique requirements that don\'t fit a fixed plan.</p>' +
+      '</div>' +
+    '</div>' +
+    '<div class="ln-features">' + customGroupsHtml + '</div>';
+  grid.appendChild(customCard);
+
+  var customCount = customCard.querySelector('.ln-custom-count');
+  customCard.addEventListener('change', function (e) {
+    if (e.target.type !== 'checkbox') return;
+    var n = customCard.querySelectorAll('.ln-features input[type="checkbox"]:checked').length;
+    customCount.textContent = n + (n === 1 ? ' feature selected' : ' features selected');
+  });
+
+  document.addEventListener('click', function (e) {
+    document.querySelectorAll('.ln-dd.is-open').forEach(function (dd) {
+      if (!dd.contains(e.target)) { dd.classList.remove('is-open'); dd.querySelector('.ln-dd__btn').setAttribute('aria-expanded', 'false'); }
+    });
+  });
+
+  /* Accordion toggle (Platform Features / AI Capabilities / Pre-Training / Post-Training) */
+  grid.addEventListener('click', function (e) {
+    var btn = e.target.closest ? e.target.closest('.ln-group__toggle') : null;
+    if (!btn) return;
+    var wrap = btn.nextElementSibling;
+    var chev = btn.querySelector('.ln-group__chev');
+    var open = !wrap.classList.contains('is-open');
+    wrap.classList.toggle('is-open', open);
+    if (chev) chev.classList.toggle('is-open', open);
+    btn.setAttribute('aria-expanded', String(open));
+  });
+})();
+</script>
