@@ -28,6 +28,7 @@ const LEARNING_LINKS: { label: string; href: string }[] = [
   { label: 'Qubits',                       href: '/qubits' },
   { label: 'Upcoming Webinars',            href: '/upcoming-webinars' },
   { label: 'Learnova',                     href: '/learnova' },
+  { label: 'AI Learning Pathways',         href: '/ai-learning-pathways' },
 ]
 
 const MEGA_MENU_VENDORS = [

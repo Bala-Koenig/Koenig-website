@@ -1,0 +1,1528 @@
+'use client'
+import { useState, useRef, useEffect, Suspense, type ReactNode } from 'react'
+import { useSearchParams, useRouter } from 'next/navigation'
+import Navbar from '@/components/Navbar'
+import SiteFooter from '@/components/SiteFooter'
+
+const EXT = 'https://www.koenig-solutions.com'
+
+/* ── Data (role-based pathways, built from real Koenig Solutions courses) ── */
+
+type Step = { code?: string; title: string; level?: string; duration: string; price?: string; priceNote?: string; trained?: string; popular?: boolean; href: string; vendor?: string }
+type SubCategory = { key: string; label: string; count: number; steps: Step[] }
+type Tab = { key: string; audience: string; icon: ReactNode; subcategories: SubCategory[] }
+
+const ICONS = {
+  leaders: <path strokeLinecap="round" strokeLinejoin="round" d="M3 18h18M5 18V9l3 2 4-5 4 5 3-2v9M5 18a2 2 0 002 2h10a2 2 0 002-2" />,
+  everyone: <path strokeLinecap="round" strokeLinejoin="round" d="M17 20h5v-2a4 4 0 00-3-3.87M9 20H4v-2a4 4 0 013-3.87m5-2.13a4 4 0 100-8 4 4 0 000 8zm6 1.13a4 4 0 100-8" />,
+  governance: <path strokeLinecap="round" strokeLinejoin="round" d="M12 3l8 3v6c0 4.5-3.4 8.3-8 9-4.6-.7-8-4.5-8-9V6l8-3zM9.5 12.5l1.8 1.8 3.2-3.6" />,
+  technical: <path strokeLinecap="round" strokeLinejoin="round" d="M9.5 8L5 12l4.5 4M14.5 8L19 12l-4.5 4" />,
+  dataScience: <><path strokeLinecap="round" strokeLinejoin="round" d="M5 20V12M12 20V6M19 20v-8" /><path strokeLinecap="round" d="M3 20h18" /></>,
+  bizFunctions: <path strokeLinecap="round" strokeLinejoin="round" d="M4 7h16a1 1 0 011 1v10a1 1 0 01-1 1H4a1 1 0 01-1-1V8a1 1 0 011-1zM8 7V5a2 2 0 012-2h4a2 2 0 012 2v2M3 12h18" />,
+  industries: <path strokeLinecap="round" strokeLinejoin="round" d="M3 21V11l5 3v-3l5 3v-3l5 3v7H3zM7 21v-4M12 21v-4M17 21v-4" />,
+  security: <><path strokeLinecap="round" strokeLinejoin="round" d="M12 3l8 3v6c0 4.5-3.4 8.3-8 9-4.6-.7-8-4.5-8-9V6l8-3z" /><rect x="9.5" y="11" width="5" height="4" rx="1" /><path strokeLinecap="round" d="M10.5 11V9.5a1.5 1.5 0 013 0V11" /></>,
+  specialist: <><rect x="7" y="7" width="10" height="10" rx="1.5" /><path strokeLinecap="round" d="M9 3v3M12 3v3M15 3v3M9 18v3M12 18v3M15 18v3M3 9h3M3 12h3M3 15h3M18 9h3M18 12h3M18 15h3" /></>,
+}
+
+/* Dummy placeholder courses — real course data to be supplied directly by the dev team per sub-category */
+function dummySteps(label: string, count: number): Step[] {
+  const shown = Math.min(count, 13)
+  const levels = ['Beginner', 'Intermediate', 'Advanced', 'Foundation']
+  const durations = ['1 Day · 8 Hrs', '2 Days · 16 Hrs', '3 Days · 24 Hrs', '1 Day · 4 Hrs']
+  const prices = ['INR 30,000', 'INR 40,000', 'INR 50,000', 'INR 60,000']
+  const trainedCounts = ['250+', '180+', '95+', '60+']
+  const vendors = ['Microsoft', 'AWS', 'Google Cloud', 'IBM']
+  return Array.from({ length: shown }, (_, i) => ({
+    code: `XX-${100 + i}`,
+    title: `${label} — Course ${i + 1}`,
+    level: levels[i % levels.length],
+    duration: durations[i % durations.length],
+    price: prices[i % prices.length],
+    priceNote: 'Public Batch',
+    trained: trainedCounts[i % trainedCounts.length],
+    popular: i === 0,
+    href: '#',
+    vendor: vendors[i % vendors.length],
+  }))
+}
+function sub(key: string, label: string, count: number): SubCategory {
+  return { key, label, count, steps: dummySteps(label, count) }
+}
+
+const TRUST_LOGOS = [
+  { name: 'Google', img: 'google.png' },
+  { name: 'Microsoft', img: 'ms.png' },
+  { name: 'Adobe', img: 'adobe.png' },
+  { name: 'Dell', img: 'dell.png' },
+  { name: 'HP', img: 'hp.png' },
+  { name: 'Infosys', img: 'infosys.png' },
+  { name: 'TCS', img: 'TCS.png' },
+  { name: 'Wipro', img: 'wipro.png' },
+  { name: 'HCL Technologies', img: 'hcl-technologies.png' },
+  { name: 'Cognizant', img: 'cts.png' },
+  { name: 'EY', img: 'EY.png' },
+  { name: 'PwC', img: 'pwc.png' },
+  { name: 'McKinsey & Company', img: 'mcKinsey-and-company.png' },
+  { name: 'Bain & Company', img: 'Bain-and-Company.png' },
+  { name: 'HSBC', img: 'hsbc.png' },
+  { name: 'Shell', img: 'shell 1.png' },
+  { name: 'Chevron', img: 'chevron.png' },
+  { name: 'Saudi Aramco', img: 'aramco.png' },
+  { name: 'Bharat Petroleum', img: 'Bharat-Petroleum.png' },
+  { name: 'GE', img: 'ge.png' },
+  { name: 'Fujifilm', img: 'fuji.png' },
+  { name: 'DHL', img: 'dhl.png' },
+  { name: 'Emirates', img: 'Emirates.png' },
+  { name: 'NTT', img: 'NTT.png' },
+  { name: 'NHS', img: 'NHS.png' },
+  { name: 'United Nations', img: 'united-nations.png' },
+  { name: 'Capgemini', img: 'capeg.png' },
+]
+
+const LEVELS = ['Beginner', 'Intermediate', 'Advanced', 'Foundation']
+const DURATION_OPTS = [
+  { key: '4', label: '4 hrs', sub: '½ day' },
+  { key: '8', label: '8 hrs', sub: '1 day' },
+  { key: '16', label: '16 hrs', sub: '2 days' },
+  { key: '24', label: '24 hrs', sub: '3 days' },
+  { key: '32', label: '32 hrs', sub: '4 days' },
+  { key: 'more', label: 'More', sub: '5+ days' },
+]
+function durationBucket(duration: string): string {
+  const m = duration.match(/(\d+)\s*Hrs/i)
+  const hrs = m ? parseInt(m[1], 10) : 0
+  if (hrs <= 4) return '4'
+  if (hrs <= 8) return '8'
+  if (hrs <= 16) return '16'
+  if (hrs <= 24) return '24'
+  if (hrs <= 32) return '32'
+  return 'more'
+}
+
+const TABS: Tab[] = [
+  {
+    key: 'leaders',
+    audience: 'Leaders',
+    icon: ICONS.leaders,
+    subcategories: [
+      sub('transformation', 'AI Transformation & Strategy', 13),
+      sub('pmo', 'Project, Programme & PMO Leadership', 10),
+      sub('genai-leaders', 'GenAI for Leaders & Managers', 8),
+      sub('csuite', 'C-Suite & Executive AI Briefing', 6),
+      sub('product-mgmt', 'AI Product Management', 4),
+      sub('agile-delivery', 'Agile & Delivery Leadership', 3),
+    ],
+  },
+  {
+    key: 'everyone',
+    audience: 'Everyone',
+    icon: ICONS.everyone,
+    subcategories: [
+      sub('prompting', 'Prompting & AI Tools', 25),
+      sub('foundations', 'AI Foundations', 23),
+      sub('students', 'Students & Career Starters', 2),
+    ],
+  },
+  {
+    key: 'governance',
+    audience: 'Governance & Risk',
+    icon: ICONS.governance,
+    subcategories: [
+      sub('standards', 'Standards & Compliance', 15),
+      sub('ethics', 'Ethics & Responsible AI', 10),
+    ],
+  },
+  {
+    key: 'technical',
+    audience: 'Technical Roles',
+    icon: ICONS.technical,
+    subcategories: [
+      sub('genai-dev', 'GenAI & LLM Development', 62),
+      sub('agentic', 'Agentic AI', 61),
+      sub('mlops', 'MLOps & LLMOps', 26),
+      sub('automation-copilot', 'AI Automation & Copilot Builders', 21),
+      sub('cloud-platforms', 'Cloud AI Platforms', 20),
+      sub('dev-tools', 'AI-Assisted Coding & Developer Tools', 18),
+    ],
+  },
+  {
+    key: 'data-science',
+    audience: 'Data Science & ML',
+    icon: ICONS.dataScience,
+    subcategories: [
+      sub('ml-foundations', 'ML Foundations & Statistics', 43),
+      sub('deep-learning', 'Deep Learning, Vision & NLP', 27),
+      sub('data-eng', 'Data Engineering & AI Databases', 20),
+      sub('data-analytics', 'Data Analytics & BI', 8),
+      sub('toolkits', 'Python, R, Julia & MATLAB Toolkits', 2),
+    ],
+  },
+  {
+    key: 'business-functions',
+    audience: 'AI for Business Functions',
+    icon: ICONS.bizFunctions,
+    subcategories: [
+      sub('ops-analysis', 'Operations & Business Analysis', 23),
+      sub('finance-audit', 'Finance & Audit', 12),
+      sub('marketing-sales', 'Marketing, Sales & Customer Service', 8),
+      sub('hr-learning', 'HR & Learning', 6),
+      sub('legal-procurement', 'Legal & Procurement', 4),
+    ],
+  },
+  {
+    key: 'industries',
+    audience: 'AI for Industries',
+    icon: ICONS.industries,
+    subcategories: [
+      sub('manufacturing', 'Manufacturing, Energy & Infrastructure', 19),
+      sub('media-creative', 'Media & Creative', 16),
+      sub('banking', 'Banking, Finance & Insurance', 13),
+      sub('healthcare', 'Healthcare & Life Sciences', 8),
+      sub('education', 'Education', 5),
+      sub('government', 'Government & Public Sector', 3),
+      sub('telecom', 'Telecom & Networking', 1),
+    ],
+  },
+  {
+    key: 'security-testing',
+    audience: 'AI Security & Testing',
+    icon: ICONS.security,
+    subcategories: [
+      sub('ai-security', 'AI & LLM Security', 20),
+      sub('ai-testing', 'AI Testing & Evaluation', 4),
+      sub('qa', 'AI Testing & QA', 1),
+    ],
+  },
+  {
+    key: 'specialist',
+    audience: 'Specialist Platforms, Edge & Robotics AI',
+    icon: ICONS.specialist,
+    subcategories: [
+      sub('edge-robotics', 'Edge, Embedded & Robotics', 9),
+      sub('enterprise-platforms', 'Enterprise Platforms', 7),
+    ],
+  },
+]
+
+function StepCard({ step, bonus }: { step: Step; index: number; bonus?: boolean }) {
+  const external = step.href.startsWith('http')
+  const enquireHref = external ? '/contact' : step.href
+  const titleRef = useRef<HTMLParagraphElement>(null)
+  const [showTip, setShowTip] = useState(false)
+  return (
+    <div
+      style={{
+        background: '#fff',
+        border: bonus ? '1.5px solid rgba(251,191,36,0.35)' : '1.5px solid rgba(6,148,209,0.12)',
+        borderRadius: 14,
+        padding: '16px 16px 14px',
+        display: 'flex',
+        flexDirection: 'column',
+        position: 'relative',
+        overflow: 'visible',
+        minHeight: 250,
+        boxShadow: '0 2px 10px rgba(6,148,209,0.07)',
+        transition: 'box-shadow 0.25s ease, transform 0.2s ease',
+      }}
+      onMouseEnter={e => {
+        const el = e.currentTarget as HTMLElement
+        el.style.boxShadow = '0 8px 32px rgba(6,148,209,0.18), 0 2px 8px rgba(0,0,0,0.06)'
+      }}
+      onMouseLeave={e => {
+        const el = e.currentTarget as HTMLElement
+        el.style.boxShadow = '0 2px 10px rgba(6,148,209,0.07)'
+      }}
+    >
+      {/* Popular — top-right corner ribbon */}
+      {step.popular && (
+        <span style={{ position: 'absolute', top: 0, right: 0, display: 'inline-flex', alignItems: 'center', gap: 4, height: 20, fontSize: 9, fontWeight: 800, letterSpacing: '0.5px', textTransform: 'uppercase', padding: '0 10px 0 8px', borderRadius: '0 14px 0 10px', background: bonus ? '#fff7ed' : 'rgba(6,148,209,0.08)', border: bonus ? '1px solid #fbbf24' : '1px solid rgba(6,148,209,0.3)', color: bonus ? '#b45309' : '#0694D1', zIndex: 2 }}>
+          <svg aria-hidden="true" focusable="false" width="9" height="9" viewBox="0 0 24 24" fill="currentColor" stroke="none"><path d="M12 2c0 0-5.5 6-5.5 10.5a5.5 5.5 0 0 0 11 0C17.5 8 12 2 12 2zm0 14a3 3 0 0 1-3-3c0-2.5 3-6 3-6s3 3.5 3 6a3 3 0 0 1-3 3z" /></svg>
+          Popular
+        </span>
+      )}
+
+      {/* Level — floating pill */}
+      {step.level && (
+        <div style={{ display: 'flex', marginTop: -8, marginBottom: 6 }}>
+          <span style={{ display: 'inline-flex', alignItems: 'center', gap: 4, fontSize: 9, fontWeight: 800, letterSpacing: '0.6px', textTransform: 'uppercase', padding: '4px 10px', borderRadius: 20, background: '#F1F4F8', border: '1px solid #E1E7EE', color: '#4a5568' }}>
+            <svg aria-hidden="true" focusable="false" width="9" height="9" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2.5} strokeLinecap="round" strokeLinejoin="round"><path d="M22 10L12 5 2 10l10 5 10-5z" /><path d="M6 12v5c0 1.5 2.7 3 6 3s6-1.5 6-3v-5" /></svg>
+            {step.level}
+          </span>
+        </div>
+      )}
+
+      {/* Title — with hover tooltip showing the full name when truncated */}
+      <div
+        style={{ position: 'relative' }}
+        onMouseEnter={() => {
+          const el = titleRef.current
+          if (el && el.scrollHeight > el.clientHeight) setShowTip(true)
+        }}
+        onMouseLeave={() => setShowTip(false)}
+      >
+        <p
+          ref={titleRef}
+          style={{ fontSize: 14, fontWeight: 800, color: '#071e2e', lineHeight: 1.4, letterSpacing: '-0.01em', marginTop: 10, marginBottom: 8, display: '-webkit-box', WebkitLineClamp: 3, WebkitBoxOrient: 'vertical', overflow: 'hidden', minHeight: 59 }}
+        >
+          {step.title}
+        </p>
+        {showTip && (
+          <div
+            role="tooltip"
+            style={{ position: 'absolute', bottom: 'calc(100% + 8px)', left: 0, zIndex: 100, background: '#071e2e', color: '#fff', fontSize: 12, fontWeight: 600, lineHeight: 1.5, padding: '8px 12px', borderRadius: 8, border: '1px solid rgba(6,148,209,0.35)', boxShadow: '0 8px 24px rgba(0,0,0,0.3)', maxWidth: 260, whiteSpace: 'normal', pointerEvents: 'none' }}
+          >
+            {step.title}
+            <span style={{ position: 'absolute', top: '100%', left: 16, width: 0, height: 0, border: '5px solid transparent', borderTopColor: '#071e2e' }} />
+          </div>
+        )}
+      </div>
+
+      {/* Download course outline */}
+      <a
+        href={step.href}
+        target={external ? '_blank' : undefined}
+        rel={external ? 'noopener noreferrer' : undefined}
+        className="hover:underline"
+        style={{ alignSelf: 'flex-start', display: 'inline-flex', alignItems: 'center', gap: 5, fontSize: 12, fontWeight: 700, color: '#0694D1', marginBottom: 10 }}
+      >
+        <svg aria-hidden="true" focusable="false" width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2.5} strokeLinecap="round" strokeLinejoin="round"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4" /><polyline points="7 10 12 15 17 10" /><line x1="12" y1="15" x2="12" y2="3" /></svg>
+        Download Course Outline
+      </a>
+
+      {/* Code + duration */}
+      <div style={{ display: 'flex', alignItems: 'center', gap: 5, marginBottom: 10, flexWrap: 'wrap' }}>
+        {step.code && (
+          <span style={{ display: 'inline-block', fontSize: 12, fontFamily: 'monospace', color: '#4a6275', background: '#f0f4f8', border: '1px solid #dde8f0', padding: '3px 8px', borderRadius: 6, fontWeight: 600 }}>
+            {step.code}
+          </span>
+        )}
+        <span style={{ display: 'inline-flex', alignItems: 'center', gap: 4, fontSize: 12, fontWeight: 500, color: '#7a93a8' }}>
+          <svg aria-hidden="true" focusable="false" width="9" height="9" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2.5} strokeLinecap="round" strokeLinejoin="round"><circle cx="12" cy="12" r="10" /><polyline points="12 6 12 12 16 14" /></svg>
+          {step.duration}
+        </span>
+      </div>
+
+      <div style={{ flex: 1 }} />
+
+      {/* Divider */}
+      <div style={{ height: 1, background: '#eef2f6' }} />
+
+      {/* Enrolled + rating + price */}
+      <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', margin: '10px 0 12px' }}>
+        <span style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
+          {step.trained && (
+            <>
+              <span style={{ display: 'flex', alignItems: 'center', gap: 4, fontSize: 10, fontWeight: 600, color: '#4a6375' }}>
+                <svg aria-hidden="true" focusable="false" width="9" height="9" viewBox="0 0 24 24" fill="none" stroke="#0694D1" strokeWidth={2.5}><path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2" /><circle cx="9" cy="7" r="4" /><path d="M23 21v-2a4 4 0 00-3-3.87" /><path d="M16 3.13a4 4 0 010 7.75" /></svg>
+                {step.trained}
+              </span>
+              <span style={{ display: 'flex', alignItems: 'center', gap: 3, fontSize: 10, fontWeight: 700, color: '#d97706' }}>
+                <span style={{ fontSize: 10 }}>★</span>4.8
+              </span>
+            </>
+          )}
+        </span>
+        {step.price && <span style={{ marginLeft: 'auto', fontSize: 16, fontWeight: 800, color: '#071e2e', letterSpacing: '-0.2px', whiteSpace: 'nowrap' }}>{step.price}</span>}
+      </div>
+
+      {/* Actions */}
+      <div style={{ display: 'flex', gap: 7 }}>
+        <a
+          href={step.href}
+          target={external ? '_blank' : undefined}
+          rel={external ? 'noopener noreferrer' : undefined}
+          className="hover:bg-[rgba(9,49,72,0.06)]"
+          style={{ flex: 1, textAlign: 'center', padding: '6px 8px', borderRadius: 8, fontSize: 10.5, fontWeight: 700, border: '1.5px solid #093148', color: '#093148', background: '#fff', whiteSpace: 'nowrap' }}
+        >
+          View Course
+        </a>
+        <a
+          href={enquireHref}
+          className="hover:brightness-125"
+          style={{ flex: 1, textAlign: 'center', padding: '6px 8px', borderRadius: 8, fontSize: 10.5, fontWeight: 700, color: '#fff', background: 'linear-gradient(135deg, #093148 0%, #0d5280 100%)', boxShadow: '0 2px 8px rgba(9,49,72,0.3)', whiteSpace: 'nowrap' }}
+        >
+          Enquire now
+        </a>
+      </div>
+    </div>
+  )
+}
+
+/* Hub-and-spoke graphic for the hero: central AI node connected to each of the 9 tabs, matching the reference mockup */
+function HubSpokeGraphic() {
+  const NODES: { key: string; label: string; icon: ReactNode }[] = [
+    { key: 'leaders', label: 'Leaders', icon: ICONS.leaders },
+    { key: 'everyone', label: 'Everyone', icon: ICONS.everyone },
+    { key: 'governance', label: 'Governance', icon: ICONS.governance },
+    { key: 'technical', label: 'Technical', icon: ICONS.technical },
+    { key: 'data-science', label: 'Data Science', icon: ICONS.dataScience },
+    { key: 'business-functions', label: 'Business', icon: ICONS.bizFunctions },
+    { key: 'industries', label: 'Industries', icon: ICONS.industries },
+    { key: 'security-testing', label: 'Security', icon: ICONS.security },
+    { key: 'specialist', label: 'Specialist', icon: ICONS.specialist },
+  ]
+  const CX = 240
+  const CY = 240
+  const RN = 168
+  const NODE_R = 25
+  const positions = NODES.map((n, i) => {
+    const angle = ((-90 + i * (360 / NODES.length)) * Math.PI) / 180
+    return { ...n, x: CX + RN * Math.cos(angle), y: CY + RN * Math.sin(angle) }
+  })
+  return (
+    <div className="relative mx-auto lg:mx-0 lg:ml-auto" style={{ maxWidth: 360, width: '100%' }}>
+        <style>{`
+          @keyframes aiLpHubBreathe { 0%, 100% { opacity: 0.55; transform: scale(1); } 50% { opacity: 0.9; transform: scale(1.1); } }
+          @keyframes aiLpHubRing { 0% { r: 54; opacity: 0.5; } 100% { r: 100; opacity: 0; } }
+          @keyframes aiLpDotPulse { 0%, 100% { opacity: 0.55; transform: scale(1); } 50% { opacity: 1; transform: scale(1.7); } }
+          .ai-lp-hub-glow { transform-box: fill-box; transform-origin: center; animation: aiLpHubBreathe 3.2s ease-in-out infinite; }
+          .ai-lp-hub-ring { transform-box: fill-box; transform-origin: center; animation: aiLpHubRing 2.4s ease-out infinite; }
+          .ai-lp-spoke-dot { transform-box: fill-box; transform-origin: center; animation: aiLpDotPulse 1.8s ease-in-out infinite; }
+        `}</style>
+        <svg viewBox="0 0 480 480" style={{ width: '100%', height: 'auto', position: 'relative', zIndex: 1, display: 'block' }}>
+          <defs>
+            <radialGradient id="hubGlow" cx="50%" cy="50%" r="50%">
+              <stop offset="0%" stopColor="rgba(6,148,209,0.55)" />
+              <stop offset="100%" stopColor="rgba(6,148,209,0)" />
+            </radialGradient>
+            <linearGradient id="hubCenterFill" x1="0%" y1="0%" x2="100%" y2="100%">
+              <stop offset="0%" stopColor="#0ea5c4" />
+              <stop offset="100%" stopColor="#0694D1" />
+            </linearGradient>
+          </defs>
+          <circle className="ai-lp-hub-glow" cx={CX} cy={CY} r={110} fill="url(#hubGlow)" />
+          <circle className="ai-lp-hub-ring" cx={CX} cy={CY} r={54} fill="none" stroke="#38bdf8" strokeWidth={1.5} />
+          {positions.map((p, i) => {
+            const midX = CX + (p.x - CX) * 0.55
+            const midY = CY + (p.y - CY) * 0.55
+            return (
+              <g key={`line-${p.key}`}>
+                <line x1={CX} y1={CY} x2={p.x} y2={p.y} stroke="#0694D1" strokeWidth={1.5} strokeOpacity={0.55} />
+                <circle className="ai-lp-spoke-dot" cx={midX} cy={midY} r={3.5} fill="#38bdf8" style={{ animationDelay: `${i * 0.15}s` }} />
+              </g>
+            )
+          })}
+          <circle cx={CX} cy={CY} r={54} fill="url(#hubCenterFill)" stroke="#fff" strokeOpacity={0.25} strokeWidth={2} />
+          <rect x={CX - 20} y={CY - 20} width={40} height={40} rx={8} fill="#fff" />
+          <text x={CX} y={CY + 7} textAnchor="middle" fontSize={15} fontWeight={800} fill="#0694D1" fontFamily="monospace">AI</text>
+          {[-13, 0, 13].map((off) => (
+            <g key={`pins-${off}`}>
+              <line x1={CX + off} y1={CY - 26} x2={CX + off} y2={CY - 20} stroke="#fff" strokeWidth={2} />
+              <line x1={CX + off} y1={CY + 20} x2={CX + off} y2={CY + 26} stroke="#fff" strokeWidth={2} />
+              <line x1={CX - 26} y1={CY + off} x2={CX - 20} y2={CY + off} stroke="#fff" strokeWidth={2} />
+              <line x1={CX + 20} y1={CY + off} x2={CX + 26} y2={CY + off} stroke="#fff" strokeWidth={2} />
+            </g>
+          ))}
+          {positions.map((p) => (
+            <g key={`node-${p.key}`}>
+              <circle cx={p.x} cy={p.y} r={NODE_R} fill="#0b1b2e" stroke="#0694D1" strokeWidth={1.8} />
+              <svg x={p.x - 9} y={p.y - 9} width={18} height={18} viewBox="0 0 24 24" fill="none" stroke="#38bdf8" strokeWidth={1.8}>{p.icon}</svg>
+              <text x={p.x} y={p.y + NODE_R + 18} textAnchor="middle" fontSize={11.5} fontWeight={700} fill="rgba(255,255,255,0.88)">{p.label}</text>
+            </g>
+          ))}
+        </svg>
+    </div>
+  )
+}
+
+function AgentTerminalMini() {
+  return (
+    <div style={{ width: '100%', height: '100%', overflow: 'hidden', background: '#0b1220', borderBottom: '1px solid rgba(255,255,255,0.08)' }}>
+      <div style={{ display: 'flex', alignItems: 'center', gap: 6, padding: '8px 12px', background: '#111b2e', borderBottom: '1px solid rgba(255,255,255,0.06)' }}>
+        <span style={{ width: 8, height: 8, borderRadius: '50%', background: '#ff5f57', flexShrink: 0 }} />
+        <span style={{ width: 8, height: 8, borderRadius: '50%', background: '#febc2e', flexShrink: 0 }} />
+        <span style={{ width: 8, height: 8, borderRadius: '50%', background: '#28c840', flexShrink: 0 }} />
+        <span style={{ marginLeft: 6, fontSize: 10, color: 'rgba(255,255,255,0.4)', fontFamily: 'monospace' }}>koenig-agent-builder — bash</span>
+      </div>
+      <div style={{ padding: '12px 14px', fontFamily: "'Fira Code','SFMono-Regular',Consolas,monospace", fontSize: 11, lineHeight: 1.7 }}>
+        <div style={{ color: '#d4d4d4' }}><span style={{ color: '#c792ea' }}>import</span> Agent <span style={{ color: '#c792ea' }}>from</span> <span style={{ color: '#e5c07b' }}>&apos;koenig-core&apos;</span>;</div>
+        <div style={{ color: '#d4d4d4' }}><span style={{ color: '#c792ea' }}>const</span> myWorker = <span style={{ color: '#c792ea' }}>new</span> Agent({'{'}</div>
+        <div style={{ color: '#d4d4d4' }}>&nbsp;&nbsp;role: <span style={{ color: '#e5c07b' }}>&apos;Data Analyst&apos;</span></div>
+        <div style={{ color: '#d4d4d4' }}>{'});'}</div>
+        <div style={{ color: '#4ade80', fontWeight: 600, marginTop: 6 }}>
+          &gt; Status: LIVE <span style={{ display: 'inline-block', width: 6, height: 6, borderRadius: '50%', background: '#4ade80', marginLeft: 4 }} />
+        </div>
+      </div>
+    </div>
+  )
+}
+
+function DotGridPattern({ color, opacity = 0.55 }: { color: string; opacity?: number }) {
+  const id = `dotgrid-${color.replace('#', '')}`
+  return (
+    <svg aria-hidden="true" focusable="false" className="absolute inset-0" style={{ width: '100%', height: '100%', opacity, zIndex: 0 }}>
+      <defs>
+        <pattern id={id} width="15" height="15" patternUnits="userSpaceOnUse">
+          <circle cx="1.6" cy="1.6" r="1.3" fill={color} />
+        </pattern>
+        <radialGradient id={`${id}-fade`} cx="50%" cy="38%" r="70%">
+          <stop offset="0%" stopColor="#fff" stopOpacity="0" />
+          <stop offset="100%" stopColor="#fff" stopOpacity="1" />
+        </radialGradient>
+      </defs>
+      <rect width="100%" height="100%" fill={`url(#${id})`} />
+      <rect width="100%" height="100%" fill={`url(#${id}-fade)`} />
+    </svg>
+  )
+}
+
+function CareerCompassMini() {
+  const pct = 95
+  const r = 27
+  const c = 2 * Math.PI * r
+  return (
+    <div className="relative flex items-center justify-center gap-5 overflow-hidden" style={{ height: '100%', width: '100%', padding: '24px 18px' }}>
+      <DotGridPattern color="#f59e0b" />
+      <div className="relative flex flex-col items-center gap-2" style={{ zIndex: 1 }}>
+        <span className="relative flex items-center justify-center rounded-2xl" style={{ width: 46, height: 46, background: 'linear-gradient(145deg,#fef3e2,#fde0ad)', boxShadow: '0 4px 12px rgba(217,119,6,0.18)' }}>
+          <svg aria-hidden="true" focusable="false" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="#d97706" strokeWidth={2}><path strokeLinecap="round" strokeLinejoin="round" d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z" /><polyline points="14 2 14 8 20 8" /><line x1="9" y1="13" x2="15" y2="13" /><line x1="9" y1="17" x2="13" y2="17" /></svg>
+          <span className="absolute flex items-center justify-center rounded-full" style={{ width: 16, height: 16, bottom: -3, right: -3, background: '#f59e0b', border: '2px solid #fff' }}>
+            <svg aria-hidden="true" focusable="false" width="8" height="8" viewBox="0 0 24 24" fill="none" stroke="#fff" strokeWidth={3}><circle cx="11" cy="11" r="7" /><line x1="21" y1="21" x2="16.65" y2="16.65" /></svg>
+          </span>
+        </span>
+        <span className="text-[10px] font-bold" style={{ color: '#92650c' }}>Your CV</span>
+      </div>
+      <svg aria-hidden="true" focusable="false" width="30" height="16" viewBox="0 0 30 16" fill="none" style={{ zIndex: 1 }}>
+        <defs>
+          <linearGradient id="compassArrow" x1="0%" y1="0%" x2="100%" y2="0%">
+            <stop offset="0%" stopColor="#f0c27b" />
+            <stop offset="100%" stopColor="#f59e0b" />
+          </linearGradient>
+        </defs>
+        <path stroke="url(#compassArrow)" strokeWidth={2} strokeDasharray="3 3.5" strokeLinecap="round" d="M1 8h24" />
+        <path stroke="#f59e0b" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round" d="M20 2l8 6-8 6" />
+      </svg>
+      <div className="relative flex items-center justify-center" style={{ width: 68, height: 68, zIndex: 1 }}>
+        <span className="absolute rounded-full" style={{ inset: -8, background: 'radial-gradient(circle, rgba(34,197,94,0.4) 0%, rgba(34,197,94,0) 70%)', filter: 'blur(6px)' }} />
+        <svg width="68" height="68" viewBox="0 0 68 68" className="relative" style={{ transform: 'rotate(-90deg)' }}>
+          <defs>
+            <linearGradient id="compassGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+              <stop offset="0%" stopColor="#4ade80" />
+              <stop offset="100%" stopColor="#16a34a" />
+            </linearGradient>
+          </defs>
+          <circle cx="34" cy="34" r={r} fill="#fff" stroke="#dcfce7" strokeWidth={6} />
+          <circle cx="34" cy="34" r={r} fill="none" stroke="url(#compassGrad)" strokeWidth={6} strokeLinecap="round" strokeDasharray={`${(pct / 100) * c} ${c}`} />
+        </svg>
+        <span className="absolute flex flex-col items-center">
+          <span className="font-extrabold leading-none" style={{ fontSize: 15, color: '#15803d' }}>{pct}+%</span>
+          <span className="font-bold uppercase leading-none mt-0.5" style={{ fontSize: 7, color: '#16a34a', letterSpacing: '0.05em' }}>Match</span>
+        </span>
+      </div>
+    </div>
+  )
+}
+
+function AgenticCertNode({ label, icon, active }: { label: string; icon: ReactNode; active?: boolean }) {
+  return (
+    <div className="relative flex flex-col items-center gap-1.5" style={{ zIndex: 1 }}>
+      <span className="relative flex items-center justify-center rounded-xl" style={{ width: 40, height: 40 }}>
+        {active && (
+          <>
+            <span className="absolute inset-0 rounded-xl animate-ping" style={{ background: '#0891b2', opacity: 0.3 }} />
+            <span className="absolute rounded-full" style={{ inset: -6, background: 'radial-gradient(circle, rgba(8,145,178,0.35) 0%, rgba(8,145,178,0) 72%)', filter: 'blur(4px)' }} />
+          </>
+        )}
+        <span className="relative flex items-center justify-center rounded-xl" style={{ width: 40, height: 40, background: active ? 'linear-gradient(145deg,#0ea5c4,#0891b2)' : '#e5f4f7', border: active ? 'none' : '1px solid #cdeaf0', boxShadow: active ? '0 4px 14px rgba(8,145,178,0.4)' : 'none' }}>
+          <svg aria-hidden="true" focusable="false" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke={active ? '#fff' : '#0891b2'} strokeWidth={2}>{icon}</svg>
+        </span>
+      </span>
+      <span className="text-[9px] font-bold uppercase" style={{ color: active ? '#0891b2' : '#0e7490', letterSpacing: '0.04em' }}>{label}</span>
+    </div>
+  )
+}
+
+function AgenticCertMini() {
+  const Node = AgenticCertNode
+  const arrow = (
+    <svg aria-hidden="true" focusable="false" width="18" height="10" viewBox="0 0 18 10" fill="none" style={{ zIndex: 1 }}>
+      <defs>
+        <linearGradient id="agenticArrow" x1="0%" y1="0%" x2="100%" y2="0%">
+          <stop offset="0%" stopColor="#9fd6e0" />
+          <stop offset="100%" stopColor="#0891b2" />
+        </linearGradient>
+      </defs>
+      <path stroke="url(#agenticArrow)" strokeWidth={1.8} strokeLinecap="round" d="M1 5h12m-4-4l4 4-4 4" />
+    </svg>
+  )
+  return (
+    <div className="relative flex items-center justify-center gap-2.5 overflow-hidden" style={{ height: '100%', width: '100%', padding: '26px 16px' }}>
+      <DotGridPattern color="#0891b2" />
+      <Node label="Trigger" icon={<path strokeLinecap="round" strokeLinejoin="round" d="M13 2L3 14h7l-1 8 10-12h-7l1-8z" />} />
+      {arrow}
+      <Node label="Agent" icon={<><rect x="4" y="8" width="16" height="12" rx="2" /><path strokeLinecap="round" d="M9 8V5a3 3 0 016 0v3" /><circle cx="9" cy="14" r="1" /><circle cx="15" cy="14" r="1" /></>} active />
+      {arrow}
+      <Node label="Deploy" icon={<path strokeLinecap="round" strokeLinejoin="round" d="M12 2l3 7h7l-5.5 4.5L18.5 21 12 16.5 5.5 21l2-7.5L2 9h7z" />} />
+    </div>
+  )
+}
+
+const RELATED_PAGES = [
+  {
+    title: 'B.E.A.S.T. AI Skilling',
+    desc: 'Use-case based AI skilling, built around what your team actually does.',
+    href: '/beast-ai-skilling',
+    color: '#0694D1',
+    icon: <path strokeLinecap="round" strokeLinejoin="round" d="M17 20h5v-2a4 4 0 00-3-3.87M9 20H4v-2a4 4 0 013-3.87m5-2.13a4 4 0 100-8 4 4 0 000 8zm6 1.13a4 4 0 100-8" />,
+  },
+  {
+    title: 'Career Compass',
+    desc: 'Upload your CV or a job description to get an AI-skills fit score, plus a matched course for each skill gap.',
+    href: 'https://academy.koenig-solutions.com/home',
+    color: '#f59e0b',
+    icon: <><circle cx="12" cy="12" r="9" /><path strokeLinecap="round" strokeLinejoin="round" d="M15 9l-4 2-2 4 4-2 2-4z" /></>,
+  },
+  {
+    title: 'Agentic AI Foundations',
+    desc: 'A one-day, instructor-led AWS course on designing agentic AI systems with Amazon Bedrock AgentCore, Amazon Q, and Kiro.',
+    href: '/agentic-ai-certification',
+    color: '#0891b2',
+    icon: <><rect x="7" y="7" width="10" height="10" rx="1.5" /><path strokeLinecap="round" d="M9.5 3v2.5M14.5 3v2.5M9.5 18.5V21M14.5 18.5V21M3 9.5h2.5M3 14.5h2.5M18.5 9.5H21M18.5 14.5H21" /></>,
+  },
+  {
+    title: 'Build Your First AI Agent',
+    desc: 'A guided 4-week sprint where you build, deploy, and own a working AI agent — $499 one-time.',
+    href: '/build/ai-agent',
+    color: '#076D9D',
+    icon: <path strokeLinecap="round" strokeLinejoin="round" d="M14.7 6.3a1 1 0 000 1.4l1.6 1.6a1 1 0 001.4 0l3.77-3.77a6 6 0 01-7.94 7.94l-6.91 6.91a2.12 2.12 0 01-3-3l6.91-6.91a6 6 0 017.94-7.94l-3.76 3.76z" />,
+  },
+]
+
+const FAQS = [
+  { q: 'How are the courses on this page organized?', a: "Pick a tab for your role or focus area (e.g. Leaders, Technical Roles, Industries), then a category within it (e.g. GenAI Development, MLOps) to see just the courses that match — filter further by level or duration if you need to narrow it down." },
+  { q: 'Do I have to take every course in a category?', a: "No. Each category is a curated set of related courses, not a bundled package — browse the ones relevant to you and book only what you need." },
+  { q: 'Who is the "Governance & Risk" tab for?', a: 'Compliance officers, internal auditors, risk teams, and anyone responsible for standing up or certifying an AI management system — typically against ISO/IEC 42001, ISACA, or EC-Council frameworks.' },
+  { q: "What's the difference between this and a single AI course page?", a: "A single course page answers \"what does this course cover?\" This page answers \"which courses matter for someone in my role or industry, and how do they compare?\" — grouped so you don't have to scroll one long, undifferentiated catalog." },
+  { q: 'Can my team get a custom version of a pathway?', a: 'Yes — the B.E.A.S.T. program builds a role-based AI curriculum mapped to what your team actually does, with hands-on workshops and a live sandbox to practice in.' },
+]
+
+/* ── Page ────────────────────────────────────────────────────────── */
+export default function AiLearningPathwaysPage() {
+  return (
+    <Suspense fallback={null}>
+      <AiLearningPathwaysContent />
+    </Suspense>
+  )
+}
+
+const ADVICE_COURSE_OPTIONS = [
+  'Select Course / Pathway',
+  'AI Transformation & Strategy',
+  'GenAI for Leaders & Managers',
+  'Prompting & AI Tools',
+  'AI Foundations',
+  'GenAI & LLM Development',
+  'Agentic AI',
+  'MLOps & LLMOps',
+  'ML Foundations & Statistics',
+  'Deep Learning, Vision & NLP',
+  'AI & LLM Security',
+  'Standards & Compliance',
+  'Other AI Course',
+]
+const ADVICE_HEAR_OPTIONS = ['Select Option', 'Google Search', 'Social Media', 'LinkedIn', 'Colleague / Referral', 'Email Newsletter', 'Other']
+
+function AdviceLeadForm({ onClose }: { onClose: () => void }) {
+  const [tab, setTab] = useState<'individual' | 'enterprise'>('individual')
+  const [form, setForm] = useState({ name: '', email: '', phone: '', course: '', trainees: '', hear: '', message: '' })
+  const [submitted, setSubmitted] = useState(false)
+  const [captcha, setCaptcha] = useState(false)
+  const isEnt = tab === 'enterprise'
+
+  if (submitted) {
+    return (
+      <div style={{ textAlign: 'center', padding: '32px 0' }}>
+        <div style={{ display: 'inline-flex', alignItems: 'center', justifyContent: 'center', width: 56, height: 56, borderRadius: '50%', background: 'rgba(6,148,209,0.18)', border: '1px solid rgba(6,148,209,0.4)', marginBottom: 16 }}>
+          <svg aria-hidden="true" focusable="false" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#0694d1" strokeWidth={2.2} strokeLinecap="round" strokeLinejoin="round"><polyline points="20 6 9 17 4 12" /></svg>
+        </div>
+        <h3 style={{ color: '#fff', fontSize: 18, fontWeight: 700, marginBottom: 8 }}>Request Received!</h3>
+        <p style={{ color: 'rgba(255,255,255,0.55)', fontSize: 14, marginBottom: 24, lineHeight: 1.6 }}>
+          {isEnt ? 'Our enterprise team will reach out within 1 business day.' : 'Your learning advisor will be in touch within 2 hours.'}
+        </p>
+        <button onClick={onClose} style={{ background: 'rgba(6,148,209,0.25)', border: '1px solid rgba(6,148,209,0.4)', borderRadius: 12, padding: '8px 24px', fontSize: 13, fontWeight: 600, color: '#fff', cursor: 'pointer', fontFamily: 'inherit' }}>Close</button>
+      </div>
+    )
+  }
+
+  return (
+    <>
+      <style>{`
+        .ailp-clf-input { background: rgba(255,255,255,0.07); border: 1.5px solid rgba(255,255,255,0.14); border-radius: 10px; padding: 11px 16px; font-size: 13.5px; color: #fff; width: 100%; outline: none; font-family: inherit; transition: border-color .2s, box-shadow .2s; box-sizing: border-box; }
+        .ailp-clf-input:focus { border-color: #0694D1; box-shadow: 0 0 0 3px rgba(6,148,209,0.15); outline: none; }
+        .ailp-clf-input::placeholder { color: rgba(255,255,255,0.25); }
+        .ailp-clf-label { display: block; font-size: 12px; font-weight: 600; color: rgba(255,255,255,0.65); margin-bottom: 5px; }
+        .ailp-clf-row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+        @media (max-width: 480px) { .ailp-clf-row { grid-template-columns: 1fr; } }
+      `}</style>
+
+      <div style={{ textAlign: 'center', marginBottom: 12 }}>
+        <span style={{ display: 'inline-block', padding: '5px 18px', borderRadius: 999, border: '1.5px solid rgba(6,148,209,0.5)', fontSize: 11, fontWeight: 700, letterSpacing: '0.14em', color: '#4DBFEF', textTransform: 'uppercase' }}>
+          Let&apos;s Talk
+        </span>
+      </div>
+
+      <h2 style={{ color: '#fff', fontSize: 22, fontWeight: 800, textAlign: 'center', margin: '0 0 6px', lineHeight: 1.3 }}>
+        Request for more <span style={{ color: '#0694D1' }}>information</span>
+      </h2>
+      <p style={{ textAlign: 'center', color: 'rgba(255,255,255,0.45)', fontSize: 13, marginBottom: 16 }}>
+        AI Learning Pathways with Koenig Solutions
+      </p>
+
+      <div style={{ display: 'flex', background: 'rgba(255,255,255,0.05)', border: '1px solid rgba(255,255,255,0.10)', borderRadius: 10, padding: 4, gap: 4, marginBottom: 20 }}>
+        {(['individual', 'enterprise'] as const).map(t => (
+          <button key={t} type="button" onClick={() => setTab(t)} style={{
+            flex: 1, padding: '10px 0', border: 'none', borderRadius: 8, fontSize: 14, fontWeight: 600, cursor: 'pointer', fontFamily: 'inherit', transition: 'all .2s',
+            background: tab === t ? '#0694D1' : 'transparent',
+            color: tab === t ? '#fff' : 'rgba(255,255,255,0.45)',
+            display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 7,
+          }}>
+            {t === 'individual'
+              ? <><svg aria-hidden="true" focusable="false" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2" /><circle cx="12" cy="7" r="4" /></svg>Individual</>
+              : <><svg aria-hidden="true" focusable="false" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round"><rect x="2" y="7" width="20" height="14" rx="2" /><path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16" /></svg>Enterprise</>
+            }
+          </button>
+        ))}
+      </div>
+
+      <form onSubmit={e => { e.preventDefault(); setSubmitted(true) }} style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
+        <div className="ailp-clf-row">
+          <div>
+            <label className="ailp-clf-label">Full Name <span style={{ color: '#ef4444' }}>*</span></label>
+            <input required type="text" placeholder="John Smith" className="ailp-clf-input" value={form.name} onChange={e => setForm(p => ({ ...p, name: e.target.value }))} />
+          </div>
+          <div>
+            <label className="ailp-clf-label">{isEnt ? 'Business Email' : 'Email'} <span style={{ color: '#ef4444' }}>*</span></label>
+            <input required type="email" placeholder={isEnt ? 'john@company.com' : 'john@example.com'} className="ailp-clf-input" value={form.email} onChange={e => setForm(p => ({ ...p, email: e.target.value }))} />
+          </div>
+        </div>
+        <div className="ailp-clf-row">
+          <div>
+            <label className="ailp-clf-label">Phone</label>
+            <input type="tel" placeholder="+1 (555) 000-0000" className="ailp-clf-input" value={form.phone} onChange={e => setForm(p => ({ ...p, phone: e.target.value }))} />
+          </div>
+          <div>
+            {isEnt ? (
+              <>
+                <label className="ailp-clf-label">Number of Trainees</label>
+                <input type="number" min="1" placeholder="e.g. 25" className="ailp-clf-input" value={form.trainees} onChange={e => setForm(p => ({ ...p, trainees: e.target.value }))} />
+              </>
+            ) : (
+              <>
+                <label className="ailp-clf-label">Select Course / Pathway</label>
+                <select className="ailp-clf-input" style={{ color: form.course ? '#fff' : 'rgba(255,255,255,0.25)' }} value={form.course} onChange={e => setForm(p => ({ ...p, course: e.target.value }))}>
+                  {ADVICE_COURSE_OPTIONS.map(c => <option key={c} value={c === 'Select Course / Pathway' ? '' : c} style={{ background: '#0a2d45', color: '#fff' }}>{c}</option>)}
+                </select>
+              </>
+            )}
+          </div>
+        </div>
+        <div>
+          <label className="ailp-clf-label">How did you hear about us?</label>
+          <select className="ailp-clf-input" style={{ color: form.hear ? '#fff' : 'rgba(255,255,255,0.25)' }} value={form.hear} onChange={e => setForm(p => ({ ...p, hear: e.target.value }))}>
+            {ADVICE_HEAR_OPTIONS.map(o => <option key={o} value={o === 'Select Option' ? '' : o} style={{ background: '#0a2d45', color: '#fff' }}>{o}</option>)}
+          </select>
+        </div>
+        <div>
+          <label className="ailp-clf-label">Tell us more about your Training Request</label>
+          <textarea rows={3} placeholder="e.g. We need AI upskilling for 50 engineers across 3 teams..." className="ailp-clf-input" style={{ resize: 'vertical', minHeight: 80 }} value={form.message} onChange={e => setForm(p => ({ ...p, message: e.target.value }))} />
+        </div>
+        <div style={{ display: 'flex', justifyContent: 'center' }}>
+          <div onClick={() => setCaptcha(c => !c)} style={{ display: 'flex', alignItems: 'center', gap: 10, padding: '7px 10px', borderRadius: 4, border: '1.5px solid rgba(255,255,255,0.18)', background: 'rgba(255,255,255,0.04)', width: 220, height: 44, cursor: 'pointer' }}>
+            <div style={{ width: 18, height: 18, borderRadius: 3, border: `2px solid ${captcha ? '#0694D1' : 'rgba(255,255,255,0.55)'}`, background: captcha ? '#0694D1' : 'transparent', flexShrink: 0, display: 'flex', alignItems: 'center', justifyContent: 'center', transition: 'all .2s' }}>
+              {captcha && <svg aria-hidden="true" focusable="false" width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="#fff" strokeWidth={3.5} strokeLinecap="round" strokeLinejoin="round"><polyline points="20 6 9 17 4 12" /></svg>}
+            </div>
+            <span style={{ fontSize: 13, color: 'rgba(255,255,255,0.85)', fontWeight: 500, flex: 1 }}>I&apos;m not a robot</span>
+            <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 1, flexShrink: 0 }}>
+              <img decoding="async" loading="lazy" src="https://www.gstatic.com/recaptcha/api2/logo_48.png" width={24} height={24} alt="reCAPTCHA" style={{ display: 'block' }} />
+              <span style={{ fontSize: 7, color: 'rgba(255,255,255,0.4)', letterSpacing: '0.03em', lineHeight: 1 }}>reCAPTCHA</span>
+              <span style={{ fontSize: 6, color: 'rgba(255,255,255,0.25)', lineHeight: 1 }}>Privacy - Terms</span>
+            </div>
+          </div>
+        </div>
+        <button type="submit" style={{ width: '100%', padding: '14px 0', borderRadius: 12, fontSize: 14, fontWeight: 700, color: '#fff', background: 'linear-gradient(135deg,#0694D1,#076D9D)', border: 'none', cursor: 'pointer', fontFamily: 'inherit', boxShadow: '0 4px 20px rgba(6,148,209,0.40)' }}>
+          Submit — Get a Free Consultation
+        </button>
+        <p style={{ textAlign: 'center', fontSize: 12, color: 'rgba(255,255,255,0.30)', margin: 0 }}>
+          We&apos;ll respond within 1 business day · No spam, ever.
+        </p>
+      </form>
+    </>
+  )
+}
+
+function AiLearningPathwaysContent() {
+  const searchParams = useSearchParams()
+  const router = useRouter()
+  const roleParam = searchParams.get('role')
+  const catParam = searchParams.get('cat')
+  const initialTab = Math.max(0, TABS.findIndex(t => t.key === roleParam))
+  const [activeTab, setActiveTab] = useState(initialTab)
+  const [openFaq, setOpenFaq] = useState<number | null>(0)
+  const [adviceModalOpen, setAdviceModalOpen] = useState(false)
+  const tab = TABS[activeTab]
+  const initialSubs = catParam && catParam !== 'all'
+    ? new Set(catParam.split(',').map(k => tab.subcategories.findIndex(s => s.key === k)).filter(i => i >= 0))
+    : new Set<number>()
+  const [activeSubs, setActiveSubs] = useState<Set<number>>(initialSubs)
+  const [catSearch, setCatSearch] = useState('')
+  const [courseSearch, setCourseSearch] = useState('')
+  const [vendorFilter, setVendorFilter] = useState('')
+  const [sortBy, setSortBy] = useState('')
+  const [activeLevels, setActiveLevels] = useState<Set<string>>(new Set())
+  const [activeDurations, setActiveDurations] = useState<Set<string>>(new Set())
+  const selectedSubcats = Array.from(activeSubs).sort((a, b) => a - b).map(i => tab.subcategories[i])
+  const logosScrollRef = useRef<HTMLDivElement | null>(null)
+
+  const toggleLevel = (lv: string) => setActiveLevels(prev => {
+    const next = new Set(prev)
+    next.has(lv) ? next.delete(lv) : next.add(lv)
+    return next
+  })
+  const toggleDuration = (key: string) => setActiveDurations(prev => {
+    const next = new Set(prev)
+    next.has(key) ? next.delete(key) : next.add(key)
+    return next
+  })
+
+  const syncSubsUrl = (subs: Set<number>) => {
+    const cat = subs.size === 0 ? 'all' : Array.from(subs).sort((a, b) => a - b).map(i => tab.subcategories[i].key).join(',')
+    router.replace(`/ai-learning-pathways?role=${tab.key}&cat=${cat}`, { scroll: false })
+  }
+  const selectTab = (i: number) => {
+    setActiveTab(i)
+    setActiveSubs(new Set())
+    setCatSearch('')
+    setCourseSearch('')
+    setVendorFilter('')
+    setActiveLevels(new Set())
+    setActiveDurations(new Set())
+    router.replace(`/ai-learning-pathways?role=${TABS[i].key}&cat=all`, { scroll: false })
+  }
+  const selectSub = (i: number) => {
+    // -1 = "All" — clears every selected category
+    if (i === -1) {
+      setActiveSubs(new Set())
+      setCourseSearch('')
+      setVendorFilter('')
+      syncSubsUrl(new Set())
+      return
+    }
+    const next = new Set(activeSubs)
+    next.has(i) ? next.delete(i) : next.add(i)
+    setActiveSubs(next)
+    syncSubsUrl(next)
+    setCourseSearch('')
+    setVendorFilter('')
+  }
+
+  const totalCount = tab.subcategories.reduce((sum, s) => sum + s.count, 0)
+  const totalShown = tab.subcategories.reduce((sum, s) => sum + s.steps.length, 0)
+  const allSteps = tab.subcategories.flatMap(s => s.steps)
+  const baseSteps = selectedSubcats.length > 0 ? selectedSubcats.flatMap(s => s.steps) : allSteps
+  const levelCounts = LEVELS.map(lv => ({ key: lv, label: lv, count: allSteps.filter(s => s.level === lv).length }))
+  const facetsActive = activeLevels.size > 0 || activeDurations.size > 0
+  const vendorOptions = Array.from(new Set(baseSteps.map(s => s.vendor).filter((v): v is string => !!v)))
+  const searchedSteps = baseSteps
+    .filter(s => !courseSearch || s.title.toLowerCase().includes(courseSearch.toLowerCase()))
+    .filter(s => !vendorFilter || s.vendor === vendorFilter)
+    .filter(s => activeLevels.size === 0 || (s.level != null && activeLevels.has(s.level)))
+    .filter(s => activeDurations.size === 0 || activeDurations.has(durationBucket(s.duration)))
+  const priceNum = (p?: string) => {
+    const n = p ? parseInt(p.replace(/[^\d]/g, ''), 10) : NaN
+    return Number.isNaN(n) ? null : n
+  }
+  const sortedSteps = [...searchedSteps].sort((a, b) => {
+    if (sortBy === 'price-asc' || sortBy === 'price-desc') {
+      const na = priceNum(a.price)
+      const nb = priceNum(b.price)
+      if (na === null && nb === null) return 0
+      if (na === null) return 1
+      if (nb === null) return -1
+      return sortBy === 'price-asc' ? na - nb : nb - na
+    }
+    return (b.popular ? 1 : 0) - (a.popular ? 1 : 0)
+  })
+  const selectedCount = selectedSubcats.reduce((sum, s) => sum + s.count, 0)
+  const selectedShown = selectedSubcats.reduce((sum, s) => sum + s.steps.length, 0)
+  const remainingCount = selectedSubcats.length > 0 ? selectedCount - selectedShown : totalCount - totalShown
+  const catLabel = selectedSubcats.length === 0
+    ? `All ${tab.audience}`
+    : selectedSubcats.length === 1
+      ? selectedSubcats[0].label
+      : `${selectedSubcats.length} categories selected`
+  const catDesc = selectedSubcats.length === 0
+    ? `Browse all ${tab.audience} courses across every category`
+    : selectedSubcats.length === 1
+      ? `Browse ${selectedSubcats[0].label} courses in the ${tab.audience} track`
+      : `Browse ${selectedSubcats.map(s => s.label).join(', ')} courses in the ${tab.audience} track`
+  const showingCount = (courseSearch || facetsActive) ? sortedSteps.length : (selectedSubcats.length > 0 ? selectedCount : totalCount)
+  const filteredCats = tab.subcategories
+    .map((s, i) => ({ s, i }))
+    .filter(({ s }) => s.label.toLowerCase().includes(catSearch.toLowerCase()))
+
+  const CARDS_PER_PAGE = 9
+  const [page, setPage] = useState(0)
+  useEffect(() => { setPage(0) }, [activeTab, activeSubs, courseSearch, vendorFilter, sortBy, activeLevels, activeDurations])
+  const totalPages = Math.max(1, Math.ceil(sortedSteps.length / CARDS_PER_PAGE))
+  const pagedSteps = sortedSteps.slice(page * CARDS_PER_PAGE, page * CARDS_PER_PAGE + CARDS_PER_PAGE)
+  const isLastPage = page === totalPages - 1
+
+  return (
+    <div>
+      <Navbar />
+
+      {/* ── HERO ─────────────────────────────────────────────────── */}
+      <section className="px-4 lg:px-[50px]" style={{ background: 'radial-gradient(ellipse at 55% 40%, #0D3F5A 0%, #071B2E 45%, #040C18 100%)', position: 'relative', overflow: 'hidden' }}>
+        <div className="mx-auto max-w-7xl relative pt-[36px] pb-[36px] sm:pt-[48px] sm:pb-[48px] grid grid-cols-1 lg:grid-cols-2 gap-12 lg:gap-10 items-center">
+          <div className="text-center lg:text-left">
+            <div className="inline-flex items-center gap-1.5 mb-5 text-xs sm:text-sm font-bold uppercase" style={{ color: '#38bdf8', letterSpacing: '0.12em' }}>
+              <svg aria-hidden="true" focusable="false" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#38bdf8" strokeWidth={1.8}><circle cx="12" cy="12" r="9" /><path strokeLinecap="round" strokeLinejoin="round" d="M15 9l-4 2-2 4 4-2 2-4z" /></svg>
+              AI Learning Pathways
+            </div>
+            <h1 className="font-extrabold leading-[1.1] mb-6 mx-auto lg:mx-0" style={{ fontSize: 'clamp(28px, 4vw, 42px)', color: '#fff', maxWidth: 920 }}>
+              Find your AI path by role, not by browsing a course list.
+            </h1>
+            <p className="text-sm sm:text-base mb-9 mx-auto lg:mx-0" style={{ color: 'rgba(255,255,255,0.65)', lineHeight: 1.75, maxWidth: 620 }}>
+              Nine ways into AI — by role or by technology — each broken into focused AI course categories, from Leadership and Governance to Data Science, Industries, and Security.
+            </p>
+            <div className="flex flex-wrap items-center justify-center lg:justify-start gap-4">
+              <button type="button" onClick={() => setAdviceModalOpen(true)} className="inline-flex items-center gap-2 rounded-xl px-7 py-3.5 text-sm font-bold text-white transition-all hover:opacity-90 active:scale-[0.98]" style={{ background: '#1DA7E0', boxShadow: '0 8px 24px rgba(29,167,224,0.35)' }}>
+                Get Free Advice
+              </button>
+              <a href="#pathways" className="inline-flex items-center gap-2 rounded-xl px-7 py-3.5 text-sm font-bold text-white transition-all hover:bg-white/10 active:scale-[0.98]" style={{ background: 'transparent', border: '1.5px solid rgba(255,255,255,0.4)' }}>
+                Find my pathway
+                <svg aria-hidden="true" focusable="false" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#fff" strokeWidth={2.2}><path strokeLinecap="round" strokeLinejoin="round" d="M12 5v14m-7-7l7 7 7-7" /></svg>
+              </a>
+            </div>
+          </div>
+          <HubSpokeGraphic />
+        </div>
+      </section>
+
+      {/* ── TRUSTED BY ───────────────────────────────────────────── */}
+      <section className="bg-white overflow-hidden px-4 md:px-8 lg:px-[50px] py-5 sm:py-[35px]">
+        <style>{`
+          @keyframes aiLpTrustedScroll { from { transform: translateX(0) } to { transform: translateX(-50%) } }
+          .ai-lp-trusted-track { display: flex; width: max-content; animation: aiLpTrustedScroll 38s linear infinite; }
+          .ai-lp-trusted-track:hover { animation-play-state: paused; }
+          .ai-lp-trusted-track-mobile { display: flex; align-items: center; gap: 1rem; width: max-content; animation: aiLpTrustedScroll 65s linear infinite; }
+        `}</style>
+
+        <div className="mx-auto max-w-7xl">
+          <div className="text-center" style={{ marginBottom: '16px' }}>
+            <h2 className="font-bold text-koenig-dark" style={{ fontSize: '22px' }}>
+              Trusted by <span className="bg-gradient-to-r from-koenig-blue to-cyan-400 bg-clip-text text-transparent">global companies</span> across various industries
+            </h2>
+          </div>
+        </div>
+
+        {/* Desktop marquee */}
+        <div
+          className="relative hidden lg:block overflow-x-hidden"
+          style={{
+            maskImage: 'linear-gradient(to right, transparent 0%, black 10%, black 90%, transparent 100%)',
+            WebkitMaskImage: 'linear-gradient(to right, transparent 0%, black 10%, black 90%, transparent 100%)',
+          }}
+        >
+          <div className="ai-lp-trusted-track items-center gap-2 py-2">
+            {[...TRUST_LOGOS, ...TRUST_LOGOS].map((c, i) => (
+              <div key={i} className="flex shrink-0 items-center justify-center px-2">
+                <img
+                  src={`/images/trusted-logos/${encodeURIComponent(c.img)}`}
+                  alt={c.name}
+                  className="h-14 w-auto object-contain"
+                  style={{ filter: 'drop-shadow(0 2px 6px rgba(6,148,209,0.12))' }}
+                  title={c.name}
+                />
+              </div>
+            ))}
+          </div>
+        </div>
+
+        {/* Mobile auto-scroll strip — touch pauses/resumes */}
+        <div
+          className="relative lg:hidden overflow-x-hidden py-2 px-2"
+          style={{
+            touchAction: 'pan-y',
+            maskImage: 'linear-gradient(to right, transparent 0%, black 8%, black 92%, transparent 100%)',
+            WebkitMaskImage: 'linear-gradient(to right, transparent 0%, black 8%, black 92%, transparent 100%)',
+          }}
+          onTouchStart={() => { if (logosScrollRef.current) logosScrollRef.current.style.animationPlayState = 'paused' }}
+          onTouchEnd={() => { if (logosScrollRef.current) logosScrollRef.current.style.animationPlayState = 'running' }}
+          onTouchCancel={() => { if (logosScrollRef.current) logosScrollRef.current.style.animationPlayState = 'running' }}
+        >
+          <div ref={logosScrollRef} className="ai-lp-trusted-track-mobile">
+            {[...TRUST_LOGOS, ...TRUST_LOGOS].map((c, i) => (
+              <div key={i} className="flex shrink-0 items-center justify-center">
+                <img
+                  src={`/images/trusted-logos/${encodeURIComponent(c.img)}`}
+                  alt={c.name}
+                  className="h-10 w-auto object-contain"
+                  title={c.name}
+                />
+              </div>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* ── PATHWAYS ─────────────────────────────────────────────── */}
+      <section
+        id="pathways"
+        className="px-4 lg:px-[50px]"
+        style={{ background: '#EEF2FB' }}
+      >
+        <div className="relative mx-auto max-w-7xl pt-[50px] pb-[50px] sm:pt-[70px] sm:pb-[70px]">
+          <div className="text-center mb-8">
+            <h2 className="font-extrabold text-[26px] sm:text-[38px] leading-tight mb-3" style={{ color: '#0d1b2a' }}>Pick where you sit in AI</h2>
+            <p className="text-sm sm:text-base mx-auto sm:whitespace-nowrap" style={{ color: '#5b7690' }}>
+              Select a tab for your role or focus area, then a category, to see its matching AI courses.
+            </p>
+          </div>
+
+          {/* Tabs + sidebar + content — all one bordered card, tabs as its top strip */}
+          <div style={{ border: '1px solid #e3eef4', borderRadius: 20, boxShadow: '0 4px 32px rgba(6,148,209,0.06), 0 1px 4px rgba(0,0,0,0.04)', background: '#fff' }}>
+            {/* Top-level tabs — role-wise and tech-wise groupings */}
+            <style>{`
+              .ai-lp-tab { cursor: pointer; }
+              .ai-lp-tab:not(.ai-lp-tab-active):hover,
+              .ai-lp-tab:not(.ai-lp-tab-active):focus-visible {
+                background: #e6f6fd !important;
+                border-color: #0694D1 !important;
+                box-shadow: 0 4px 14px rgba(6,148,209,0.18);
+                transform: translateY(-1px);
+              }
+            `}</style>
+            <div role="tablist" aria-label="Choose a tab" className="flex flex-wrap justify-center gap-3" style={{ padding: '16px 18px', borderBottom: '1px solid #e3eef4' }}>
+              {TABS.map((t, i) => {
+                const isActive = i === activeTab
+                return (
+                  <button
+                    key={t.key}
+                    type="button"
+                    role="tab"
+                    id={`tab-${t.key}`}
+                    aria-selected={isActive}
+                    aria-controls={`panel-${t.key}`}
+                    onClick={() => selectTab(i)}
+                    className={`ai-lp-tab${isActive ? ' ai-lp-tab-active' : ''} inline-flex items-center gap-2.5 rounded-full px-5 py-3 text-sm font-bold transition-all`}
+                    style={isActive
+                      ? { background: 'linear-gradient(135deg,#0694D1,#076D9D)', color: '#fff', boxShadow: '0 8px 20px rgba(6,148,209,0.30)' }
+                      : { background: '#f7fbfd', color: '#0d1b2a', border: '1.5px solid #e3eef4' }}
+                  >
+                    <svg aria-hidden="true" focusable="false" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke={isActive ? '#fff' : '#0694D1'} strokeWidth={1.8}>{t.icon}</svg>
+                    {t.audience}
+                  </button>
+                )
+              })}
+            </div>
+
+            {/* Selected tab — sidebar + content, styled to match the Microsoft page's cert catalog layout (app/microsoft) */}
+            <div
+              id={`panel-${tab.key}`}
+              role="tabpanel"
+              aria-labelledby={`tab-${tab.key}`}
+              className="grid grid-cols-1 lg:grid-cols-[248px_1fr] items-start"
+            >
+              {/* SIDEBAR — technology/category selector */}
+            <div className="lg:sticky lg:top-24 self-start" style={{ background: '#fff', borderRight: '1px solid #e3eef4', width: '100%' }}>
+              <div style={{ padding: '10px 14px 8px' }}>
+                <div className="flex items-center gap-1.5 mb-2.5">
+                  <span
+                    title={tab.audience}
+                    className="text-[10px] font-extrabold uppercase whitespace-nowrap overflow-hidden text-ellipsis"
+                    style={{ color: '#0694D1', letterSpacing: '2px', maxWidth: '100%', flexShrink: 1 }}
+                  >
+                    {tab.audience}
+                  </span>
+                  <span style={{ flex: 1, minWidth: 10, height: 1, background: 'linear-gradient(to right, rgba(6,148,209,0.25), transparent)', borderRadius: 1 }} />
+                </div>
+                <div className="flex items-center gap-1.5" style={{ background: '#f7fbfd', border: '1px solid #e3eef4', borderRadius: 8, padding: '5px 8px' }}>
+                  <svg aria-hidden="true" focusable="false" width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2.5} strokeLinecap="round" strokeLinejoin="round" style={{ flexShrink: 0, color: '#7a93a8' }}><circle cx="11" cy="11" r="8" /><path d="m21 21-4.35-4.35" /></svg>
+                  <input
+                    type="text"
+                    placeholder="Search category…"
+                    value={catSearch}
+                    onChange={e => setCatSearch(e.target.value)}
+                    className="flex-1 min-w-0 text-[11.5px] bg-transparent outline-none"
+                    style={{ color: '#0d1b2a' }}
+                  />
+                  {catSearch && (
+                    <button type="button" onClick={() => setCatSearch('')} aria-label="Clear" className="flex-shrink-0" style={{ color: '#7a93a8', fontSize: 13, lineHeight: 1 }}>×</button>
+                  )}
+                </div>
+              </div>
+
+              <div role="tablist" aria-label={`Choose a ${tab.audience} category`} style={{ padding: '2px 0 10px' }}>
+                {!catSearch && (
+                  <button
+                    type="button"
+                    role="tab"
+                    aria-selected={activeSubs.size === 0}
+                    aria-controls={`panel-${tab.key}`}
+                    onClick={() => selectSub(-1)}
+                    className="flex items-center gap-2 text-left whitespace-nowrap"
+                    style={{
+                      width: '100%',
+                      padding: '7px 14px 7px 11px',
+                      background: activeSubs.size === 0 ? 'linear-gradient(90deg, rgba(6,148,209,0.10), rgba(6,148,209,0.03))' : 'transparent',
+                      borderLeft: `3px solid ${activeSubs.size === 0 ? '#0694D1' : 'transparent'}`,
+                      transition: 'background 0.18s',
+                    }}
+                    onMouseEnter={e => { if (activeSubs.size !== 0) (e.currentTarget as HTMLElement).style.background = 'rgba(6,148,209,0.06)' }}
+                    onMouseLeave={e => { if (activeSubs.size !== 0) (e.currentTarget as HTMLElement).style.background = 'transparent' }}
+                  >
+                    <svg aria-hidden="true" focusable="false" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke={activeSubs.size === 0 ? '#0694D1' : '#7a93a8'} strokeWidth={2} strokeLinecap="round" strokeLinejoin="round" className="flex-shrink-0">
+                      <rect x="3" y="3" width="7" height="7" /><rect x="14" y="3" width="7" height="7" /><rect x="3" y="14" width="7" height="7" /><rect x="14" y="14" width="7" height="7" />
+                    </svg>
+                    <span
+                      title={`All ${tab.audience}`}
+                      className="flex-1 text-[13px] overflow-hidden text-ellipsis"
+                      style={{ fontWeight: activeSubs.size === 0 ? 700 : 600, color: activeSubs.size === 0 ? '#0694D1' : '#0d1b2a', minWidth: 0 }}
+                    >
+                      All {tab.audience}
+                    </span>
+                    <span
+                      className="flex-shrink-0 rounded-full text-[11px] font-bold"
+                      style={{ minWidth: 28, textAlign: 'center', padding: '2px 8px', background: activeSubs.size === 0 ? 'rgba(6,148,209,0.12)' : '#f7fbfd', border: `1px solid ${activeSubs.size === 0 ? 'rgba(6,148,209,0.3)' : '#e3eef4'}`, color: activeSubs.size === 0 ? '#0694D1' : '#7a93a8' }}
+                    >
+                      {totalCount}
+                    </span>
+                  </button>
+                )}
+
+                {filteredCats.map(({ s, i }) => {
+                  const isActive = activeSubs.has(i)
+                  return (
+                    <button
+                      key={s.key}
+                      type="button"
+                      role="tab"
+                      id={`cat-${s.key}`}
+                      aria-selected={isActive}
+                      aria-controls={`panel-${tab.key}`}
+                      onClick={() => selectSub(i)}
+                      className="flex items-center gap-2 text-left whitespace-nowrap"
+                      style={{
+                        width: '100%',
+                        padding: '7px 14px 7px 11px',
+                        background: isActive ? 'linear-gradient(90deg, rgba(6,148,209,0.10), rgba(6,148,209,0.03))' : 'transparent',
+                        borderLeft: `3px solid ${isActive ? '#0694D1' : 'transparent'}`,
+                        transition: 'background 0.18s',
+                      }}
+                      onMouseEnter={e => { if (!isActive) (e.currentTarget as HTMLElement).style.background = 'rgba(6,148,209,0.06)' }}
+                      onMouseLeave={e => { if (!isActive) (e.currentTarget as HTMLElement).style.background = 'transparent' }}
+                    >
+                      <span
+                        className="flex-shrink-0 flex items-center justify-center"
+                        style={{ width: 16, height: 16, borderRadius: 4, border: `1.5px solid ${isActive ? '#0694D1' : 'rgba(6,148,209,0.3)'}`, background: isActive ? '#0694D1' : 'rgba(6,148,209,0.06)' }}
+                      >
+                        {isActive && <svg width="9" height="9" viewBox="0 0 12 12" fill="none"><polyline points="2,6 5,9 10,3" stroke="#fff" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round" /></svg>}
+                      </span>
+                      <span className="flex-1 text-[13px]" style={{ fontWeight: isActive ? 700 : 600, color: isActive ? '#0694D1' : '#0d1b2a', whiteSpace: 'normal' }}>
+                        {s.label}
+                      </span>
+                      <span
+                        className="flex-shrink-0 rounded-full text-[11px] font-bold"
+                        style={{ minWidth: 28, textAlign: 'center', padding: '2px 8px', background: isActive ? 'rgba(6,148,209,0.12)' : '#f7fbfd', border: `1px solid ${isActive ? 'rgba(6,148,209,0.3)' : '#e3eef4'}`, color: isActive ? '#0694D1' : '#7a93a8' }}
+                      >
+                        {s.count}
+                      </span>
+                    </button>
+                  )
+                })}
+                {catSearch && filteredCats.length === 0 && (
+                  <p className="text-[12px] px-3.5 py-2" style={{ color: '#7a93a8' }}>No categories match &quot;{catSearch}&quot;.</p>
+                )}
+
+                {/* LEVEL filter */}
+                <div style={{ height: 1, margin: '4px 12px', background: '#e3eef4' }} />
+                <div className="flex items-center gap-1.5 px-3.5" style={{ padding: '6px 14px 5px' }}>
+                  <span className="text-[10px] font-extrabold uppercase whitespace-nowrap" style={{ color: '#0694D1', letterSpacing: '2px' }}>Level</span>
+                  <span style={{ flex: 1, height: 1, background: 'linear-gradient(to right, rgba(6,148,209,0.25), transparent)', borderRadius: 1 }} />
+                </div>
+                <div className="flex flex-col" style={{ padding: '2px 12px 8px' }}>
+                  {levelCounts.map(lv => {
+                    const isActive = activeLevels.has(lv.key)
+                    return (
+                      <button
+                        key={lv.key}
+                        type="button"
+                        onClick={() => toggleLevel(lv.key)}
+                        className="flex items-center gap-2 text-left rounded"
+                        style={{ padding: '4px 4px', background: 'transparent' }}
+                        onMouseEnter={e => (e.currentTarget as HTMLElement).style.background = 'rgba(6,148,209,0.05)'}
+                        onMouseLeave={e => (e.currentTarget as HTMLElement).style.background = 'transparent'}
+                      >
+                        <span
+                          className="flex-shrink-0 flex items-center justify-center"
+                          style={{ width: 14, height: 14, borderRadius: 3, border: `1.5px solid ${isActive ? '#0694D1' : '#b0c8d8'}`, background: isActive ? '#0694D1' : '#fff' }}
+                        >
+                          {isActive && <svg width="9" height="9" viewBox="0 0 12 12" fill="none"><polyline points="2,6 5,9 10,3" stroke="#fff" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round" /></svg>}
+                        </span>
+                        <span className="flex-1 text-[13px] font-semibold" style={{ color: isActive ? '#0694D1' : '#0d1b2a' }}>{lv.label}</span>
+                        <span className="text-[11px] font-semibold" style={{ color: '#7a93a8' }}>{lv.count}</span>
+                      </button>
+                    )
+                  })}
+                </div>
+
+                {/* DURATION filter */}
+                <div style={{ height: 1, margin: '4px 12px', background: '#e3eef4' }} />
+                <div className="flex items-center gap-1.5" style={{ padding: '6px 14px 5px' }}>
+                  <span className="text-[10px] font-extrabold uppercase whitespace-nowrap" style={{ color: '#0694D1', letterSpacing: '2px' }}>Duration</span>
+                  <span style={{ flex: 1, height: 1, background: 'linear-gradient(to right, rgba(6,148,209,0.25), transparent)', borderRadius: 1 }} />
+                </div>
+                <div className="flex flex-col" style={{ padding: '2px 12px 8px' }}>
+                  {DURATION_OPTS.map(d => {
+                    const isActive = activeDurations.has(d.key)
+                    return (
+                      <button
+                        key={d.key}
+                        type="button"
+                        onClick={() => toggleDuration(d.key)}
+                        className="flex items-center gap-2 text-left rounded"
+                        style={{ padding: '4px 4px', background: 'transparent' }}
+                        onMouseEnter={e => (e.currentTarget as HTMLElement).style.background = 'rgba(6,148,209,0.05)'}
+                        onMouseLeave={e => (e.currentTarget as HTMLElement).style.background = 'transparent'}
+                      >
+                        <span
+                          className="flex-shrink-0 flex items-center justify-center"
+                          style={{ width: 14, height: 14, borderRadius: 3, border: `1.5px solid ${isActive ? '#0694D1' : '#b0c8d8'}`, background: isActive ? '#0694D1' : '#fff' }}
+                        >
+                          {isActive && <svg width="9" height="9" viewBox="0 0 12 12" fill="none"><polyline points="2,6 5,9 10,3" stroke="#fff" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round" /></svg>}
+                        </span>
+                        <span className="flex-1 text-[13px] font-semibold" style={{ color: isActive ? '#0694D1' : '#0d1b2a' }}>{d.label}</span>
+                        <span className="text-[11px] font-semibold" style={{ color: '#7a93a8' }}>{d.sub}</span>
+                      </button>
+                    )
+                  })}
+                </div>
+              </div>
+            </div>
+
+            {/* CONTENT — title/desc + search/sort bar + course grid */}
+            <div style={{ background: '#fff', minWidth: 0, width: '100%' }}>
+              <div className="flex flex-wrap items-center justify-between gap-3" style={{ padding: '12px 16px 10px', borderBottom: '1px solid rgba(6,148,209,0.10)' }}>
+                <div>
+                  <div style={{ fontSize: 15, fontWeight: 700, color: '#071e2e', lineHeight: 1.2 }}>{catLabel}</div>
+                  <div style={{ fontSize: 12, color: '#6b8299', marginTop: 3, lineHeight: 1.4 }}>{catDesc}</div>
+                </div>
+                <a
+                  href="/contact"
+                  className="flex-shrink-0 hover:brightness-110"
+                  style={{ padding: '7px 14px', fontSize: 12, fontWeight: 700, borderRadius: 8, background: '#0694D1', color: '#fff', whiteSpace: 'nowrap', boxShadow: '0 3px 10px rgba(6,148,209,0.30)' }}
+                >
+                  Request More Info
+                </a>
+              </div>
+
+              <div className="flex flex-wrap items-center gap-2" style={{ padding: '10px 14px', borderBottom: '1px solid #e3eef4' }}>
+                <div className="flex items-center gap-2" style={{ flex: '1 1 220px', minWidth: 180, background: '#F0F6FB', border: '1.5px solid #B5D4F4', borderRadius: 8, padding: '6px 11px' }}>
+                  <svg aria-hidden="true" focusable="false" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#0078D4" strokeWidth={2.2} strokeLinecap="round" strokeLinejoin="round" style={{ flexShrink: 0 }}><circle cx="11" cy="11" r="8" /><path d="m21 21-4.35-4.35" /></svg>
+                  <input
+                    type="text"
+                    placeholder={`Search ${tab.audience} courses…`}
+                    value={courseSearch}
+                    onChange={e => setCourseSearch(e.target.value)}
+                    className="flex-1 min-w-0 text-[12.5px] bg-transparent outline-none"
+                    style={{ color: '#1a2d3e' }}
+                  />
+                  {courseSearch && (
+                    <button type="button" onClick={() => setCourseSearch('')} aria-label="Clear" className="flex-shrink-0" style={{ color: '#6b8299', fontSize: 13, lineHeight: 1 }}>×</button>
+                  )}
+                </div>
+                <select
+                  value={vendorFilter}
+                  onChange={e => setVendorFilter(e.target.value)}
+                  className="flex-shrink-0"
+                  style={{ fontSize: 12, fontWeight: 600, color: '#185FA5', background: '#fff', border: '1.5px solid #B5D4F4', borderRadius: 8, padding: '6px 10px' }}
+                >
+                  <option value="">All Vendors</option>
+                  {vendorOptions.map(v => (
+                    <option key={v} value={v}>{v}</option>
+                  ))}
+                </select>
+                <select
+                  value={sortBy}
+                  onChange={e => setSortBy(e.target.value)}
+                  className="flex-shrink-0"
+                  style={{ fontSize: 12, fontWeight: 600, color: '#185FA5', background: '#fff', border: '1.5px solid #B5D4F4', borderRadius: 8, padding: '6px 10px' }}
+                >
+                  <option value="">Sort: Popular</option>
+                  <option value="price-asc">Fees: Low to High</option>
+                  <option value="price-desc">Fees: High to Low</option>
+                </select>
+                <span className="text-[12px] whitespace-nowrap flex-shrink-0" style={{ color: '#7a93a8', fontWeight: 500 }}>
+                  Showing {showingCount} courses
+                </span>
+              </div>
+
+              {(activeSubs.size > 0 || vendorFilter || activeLevels.size > 0 || activeDurations.size > 0) && (
+                <div className="flex flex-wrap items-center gap-2" style={{ padding: '10px 14px', borderBottom: '1px solid #e3eef4', background: '#f7fbfd' }}>
+                  <span className="text-[12px] font-semibold flex-shrink-0" style={{ color: '#4a6275' }}>Active filters:</span>
+                  {selectedSubcats.map((s) => {
+                    const origIndex = tab.subcategories.findIndex(c => c.key === s.key)
+                    return (
+                      <span key={s.key} className="inline-flex items-center gap-1.5" style={{ fontSize: 12, fontWeight: 700, color: '#185FA5', background: '#fff', border: '1.5px solid #B5D4F4', borderRadius: 999, padding: '4px 6px 4px 12px' }}>
+                        {s.label}
+                        <button type="button" onClick={() => selectSub(origIndex)} aria-label={`Remove ${s.label} filter`} className="flex items-center justify-center rounded-full hover:bg-[rgba(6,148,209,0.12)]" style={{ width: 18, height: 18, color: '#185FA5' }}>×</button>
+                      </span>
+                    )
+                  })}
+                  {vendorFilter && (
+                    <span className="inline-flex items-center gap-1.5" style={{ fontSize: 12, fontWeight: 700, color: '#185FA5', background: '#fff', border: '1.5px solid #B5D4F4', borderRadius: 999, padding: '4px 6px 4px 12px' }}>
+                      {vendorFilter}
+                      <button type="button" onClick={() => setVendorFilter('')} aria-label={`Remove ${vendorFilter} filter`} className="flex items-center justify-center rounded-full hover:bg-[rgba(6,148,209,0.12)]" style={{ width: 18, height: 18, color: '#185FA5' }}>×</button>
+                    </span>
+                  )}
+                  {Array.from(activeLevels).map(lv => (
+                    <span key={lv} className="inline-flex items-center gap-1.5" style={{ fontSize: 12, fontWeight: 700, color: '#185FA5', background: '#fff', border: '1.5px solid #B5D4F4', borderRadius: 999, padding: '4px 6px 4px 12px' }}>
+                      {lv}
+                      <button type="button" onClick={() => toggleLevel(lv)} aria-label={`Remove ${lv} filter`} className="flex items-center justify-center rounded-full hover:bg-[rgba(6,148,209,0.12)]" style={{ width: 18, height: 18, color: '#185FA5' }}>×</button>
+                    </span>
+                  ))}
+                  {Array.from(activeDurations).map(key => {
+                    const opt = DURATION_OPTS.find(d => d.key === key)
+                    return (
+                      <span key={key} className="inline-flex items-center gap-1.5" style={{ fontSize: 12, fontWeight: 700, color: '#185FA5', background: '#fff', border: '1.5px solid #B5D4F4', borderRadius: 999, padding: '4px 6px 4px 12px' }}>
+                        {opt ? opt.label : key}
+                        <button type="button" onClick={() => toggleDuration(key)} aria-label={`Remove ${key} filter`} className="flex items-center justify-center rounded-full hover:bg-[rgba(6,148,209,0.12)]" style={{ width: 18, height: 18, color: '#185FA5' }}>×</button>
+                      </span>
+                    )
+                  })}
+                  <button
+                    type="button"
+                    onClick={() => { setActiveSubs(new Set()); syncSubsUrl(new Set()); setVendorFilter(''); setActiveLevels(new Set()); setActiveDurations(new Set()) }}
+                    className="text-[12px] font-bold hover:underline flex-shrink-0"
+                    style={{ color: '#0694D1' }}
+                  >
+                    Clear all
+                  </button>
+                </div>
+              )}
+
+              <div style={{ padding: '16px 18px 24px' }}>
+                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
+                  {pagedSteps.map((s, i) => (
+                    <StepCard key={`${s.title}-${page}-${i}`} step={s} index={i + 1} />
+                  ))}
+                  {isLastPage && !courseSearch && !facetsActive && remainingCount > 0 && (
+                    <StepCard
+                      step={{ title: `+${remainingCount} more ${catLabel} courses`, duration: 'Full list coming soon', price: 'Browse courses', href: '#' }}
+                      index={pagedSteps.length + 1}
+                      bonus
+                    />
+                  )}
+                </div>
+                {sortedSteps.length === 0 && (
+                  <p className="text-sm text-center py-10" style={{ color: '#7a93a8' }}>
+                    {courseSearch ? <>No courses match &quot;{courseSearch}&quot;.</> : 'No courses match the selected filters.'}
+                  </p>
+                )}
+
+                {/* Pagination — matches the Microsoft page's pill pagination style */}
+                {totalPages > 1 && (
+                  <div className="flex items-center justify-center" style={{ padding: '20px 0 4px' }}>
+                    <div
+                      className="inline-flex items-center gap-0.5"
+                      style={{ background: '#fff', border: '1.5px solid #E2EBF6', borderRadius: 999, padding: '6px 8px', boxShadow: '0 2px 10px rgba(6,148,209,0.06)' }}
+                    >
+                      <button
+                        type="button"
+                        disabled={page === 0}
+                        onClick={() => setPage(p => Math.max(0, p - 1))}
+                        className="flex items-center gap-1"
+                        style={{ height: 36, padding: '0 12px', borderRadius: 999, border: 'none', background: 'transparent', fontSize: 13, fontWeight: 700, color: page === 0 ? '#B9C6D6' : '#0694D1', cursor: page === 0 ? 'not-allowed' : 'pointer' }}
+                      >
+                        <svg aria-hidden="true" focusable="false" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2.5} strokeLinecap="round" strokeLinejoin="round"><polyline points="15 18 9 12 15 6" /></svg>
+                        Prev
+                      </button>
+                      {Array.from({ length: totalPages }, (_, i) => i).map(i => (
+                        <button
+                          key={i}
+                          type="button"
+                          onClick={() => setPage(i)}
+                          style={{
+                            minWidth: 36, height: 36, padding: '0 4px', borderRadius: 10,
+                            display: 'flex', alignItems: 'center', justifyContent: 'center',
+                            border: `1.5px solid ${i === page ? '#0b2545' : 'transparent'}`,
+                            background: 'transparent',
+                            fontSize: 13, fontWeight: i === page ? 800 : 600,
+                            color: i === page ? '#0b2545' : '#0694D1',
+                          }}
+                        >
+                          {i + 1}
+                        </button>
+                      ))}
+                      <button
+                        type="button"
+                        disabled={page === totalPages - 1}
+                        onClick={() => setPage(p => Math.min(totalPages - 1, p + 1))}
+                        className="flex items-center gap-1"
+                        style={{ height: 36, padding: '0 12px', borderRadius: 999, border: 'none', background: 'transparent', fontSize: 13, fontWeight: 700, color: page === totalPages - 1 ? '#B9C6D6' : '#0694D1', cursor: page === totalPages - 1 ? 'not-allowed' : 'pointer' }}
+                      >
+                        Next
+                        <svg aria-hidden="true" focusable="false" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2.5} strokeLinecap="round" strokeLinejoin="round"><polyline points="9 18 15 12 9 6" /></svg>
+                      </button>
+                    </div>
+                  </div>
+                )}
+              </div>
+            </div>
+          </div>
+          </div>
+        </div>
+      </section>
+
+      {/* ── RELATED AI PAGES ─────────────────────────────────────── */}
+      <section className="px-4 lg:px-[50px]" style={{ background: '#fff' }}>
+        <div className="mx-auto max-w-7xl pt-[50px] pb-[50px] sm:pt-[70px] sm:pb-[70px]">
+          <div className="text-center mb-10">
+            <h2 className="font-extrabold text-[26px] sm:text-[38px] leading-tight mb-3" style={{ color: '#0d1b2a' }}>More ways to build AI skills</h2>
+            <p className="text-sm sm:text-base mx-auto" style={{ color: '#5b7690', maxWidth: 560 }}>
+              Pathways are the role-based route in. These are Koenig&apos;s other AI programs, for when you need something more specific.
+            </p>
+          </div>
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
+            {RELATED_PAGES.map(r => {
+              const body = (
+                <>
+                  <p className="font-bold text-base mb-2" style={{ color: '#0d1b2a' }}>{r.title}</p>
+                  <p className="text-sm mb-3" style={{ color: '#5b7690', lineHeight: 1.6 }}>{r.desc}</p>
+                  <span className="inline-flex items-center gap-1.5 text-xs font-bold" style={{ color: '#0694D1' }}>
+                    Explore
+                    <svg aria-hidden="true" focusable="false" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#0694D1" strokeWidth={2.4}><path strokeLinecap="round" strokeLinejoin="round" d="M5 12h14m-6-6l6 6-6 6" /></svg>
+                  </span>
+                </>
+              )
+              let inner: ReactNode
+              if (r.title === 'B.E.A.S.T. AI Skilling') {
+                inner = (
+                  <span className="flex items-center justify-center" style={{ height: '100%', padding: '16px 0' }}>
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                    <img src="/images/beastai-logo.png" alt="BeastAI" style={{ height: '100%', width: 'auto', objectFit: 'contain' }} />
+                  </span>
+                )
+              } else if (r.title === 'Build Your First AI Agent') {
+                inner = (
+                  <span className="flex items-center justify-center" style={{ height: '100%', width: '100%' }}>
+                    <AgentTerminalMini />
+                  </span>
+                )
+              } else if (r.title === 'Career Compass') {
+                inner = <CareerCompassMini />
+              } else {
+                inner = <AgenticCertMini />
+              }
+              const topVisual = (
+                <span className="relative flex items-center justify-center flex-shrink-0 overflow-hidden" style={{ height: 150 }}>
+                  {inner}
+                </span>
+              )
+              const isExternal = r.href.startsWith('http')
+              return (
+                <a
+                  key={r.href}
+                  href={r.href}
+                  target={isExternal ? '_blank' : undefined}
+                  rel={isExternal ? 'noopener noreferrer' : undefined}
+                  className="rounded-2xl overflow-hidden transition-all hover:-translate-y-0.5 hover:shadow-lg"
+                  style={{ border: '1px solid #e3eef4', background: '#fff', display: 'flex', flexDirection: 'column', height: '100%', boxShadow: '0 4px 20px rgba(13,27,42,0.08)' }}
+                >
+                  {topVisual}
+                  <span className="block p-5 flex-1" style={{ background: '#e8f4fb' }}>{body}</span>
+                </a>
+              )
+            })}
+          </div>
+        </div>
+      </section>
+
+      {/* ── FAQ ──────────────────────────────────────────────────── */}
+      <section className="px-4 lg:px-[50px] relative overflow-hidden pt-[50px] pb-[50px] sm:pt-[70px] sm:pb-[70px]" style={{ background: '#f0f9ff' }}>
+        <div className="pointer-events-none absolute left-0 bottom-0 h-[450px] w-[450px] rounded-full" style={{ background: 'radial-gradient(circle, rgba(6,148,209,0.30) 0%, transparent 70%)' }} />
+        <div className="pointer-events-none absolute right-0 bottom-0 h-[420px] w-[420px] rounded-full" style={{ background: 'radial-gradient(circle, rgba(77,191,239,0.28) 0%, transparent 70%)' }} />
+
+        <div className="relative z-10 mx-auto max-w-7xl grid grid-cols-1 lg:grid-cols-[340px_1fr] gap-10 lg:gap-16">
+          <div className="lg:sticky lg:top-24 self-start">
+            <h2 className="font-extrabold text-[28px] sm:text-[36px] leading-tight mb-4" style={{ color: '#0d1b2a' }}>
+              Frequently Asked Questions
+            </h2>
+            <p className="text-sm sm:text-base mb-8" style={{ color: '#5b7690' }}>
+              Still deciding which pathway fits? A learning advisor can map one to your team in a 15-minute call.
+            </p>
+            <a href="/contact" className="inline-block rounded-lg px-6 py-3 text-sm font-bold tracking-wide text-white transition-all hover:opacity-90 active:scale-[0.98]" style={{ background: '#0694D1' }}>
+              Talk to an Advisor
+            </a>
+          </div>
+
+          <div className="rounded-3xl px-6 sm:px-8" style={{ background: '#fff', boxShadow: '0 20px 50px rgba(6,148,209,0.12)' }}>
+            {FAQS.map((f, i) => {
+              const isOpen = openFaq === i
+              return (
+                <div key={i} className={i !== FAQS.length - 1 ? 'border-b' : ''} style={{ borderColor: '#e9f2f8' }}>
+                  <button onClick={() => setOpenFaq(isOpen ? null : i)} className="flex w-full items-center justify-between gap-4 py-5 text-left">
+                    <span className="font-bold text-base sm:text-lg leading-snug" style={{ color: '#0d1b2a' }}>{f.q}</span>
+                    <span className="flex-shrink-0 flex items-center justify-center rounded-full" style={{ width: 32, height: 32, background: '#e3f3fb', color: '#0694D1' }}>
+                      {isOpen
+                        ? <svg aria-hidden="true" focusable="false" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#0694D1" strokeWidth={2.5}><path strokeLinecap="round" d="M6 6l12 12M18 6L6 18"/></svg>
+                        : <svg aria-hidden="true" focusable="false" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#0694D1" strokeWidth={2.5}><path strokeLinecap="round" d="M12 5v14M5 12h14"/></svg>}
+                    </span>
+                  </button>
+                  <div style={{ display: 'grid', gridTemplateRows: isOpen ? '1fr' : '0fr', transition: 'grid-template-rows 0.35s ease' }}>
+                    <div style={{ overflow: 'hidden' }}>
+                      <div className="rounded-xl p-5 mb-5 text-sm sm:text-base" style={{ background: '#f7fbfd', border: '1px solid #e3eef4', color: '#33475b', lineHeight: 1.7 }}>
+                        {f.a}
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              )
+            })}
+          </div>
+        </div>
+      </section>
+
+      {/* Closing CTA banner */}
+      <section className="px-4 lg:px-[50px] py-[50px] sm:py-[64px]" style={{ background: 'radial-gradient(ellipse at 50% 30%, #0D3F5A 0%, #071B2E 55%, #040C18 100%)' }}>
+        <div className="mx-auto max-w-4xl text-center">
+          <h2 className="font-extrabold text-[26px] sm:text-[34px] leading-tight mb-3" style={{ color: '#fff' }}>
+            Still not sure which pathway fits your role?
+          </h2>
+          <p className="text-sm sm:text-base mb-8" style={{ color: 'rgba(255,255,255,0.65)' }}>
+            Talk to a learning advisor — they&apos;ll map the right pathway to your team in a 15-minute call.
+          </p>
+          <div className="flex flex-wrap items-center justify-center gap-4">
+            <button type="button" onClick={() => setAdviceModalOpen(true)} className="inline-flex items-center gap-2 rounded-xl px-7 py-3.5 text-sm font-bold text-white transition-all hover:opacity-90 active:scale-[0.98]" style={{ background: '#1DA7E0', boxShadow: '0 8px 24px rgba(29,167,224,0.35)' }}>
+              Get Free Advice
+            </button>
+            <a href="#pathways" className="inline-flex items-center gap-2 rounded-xl px-7 py-3.5 text-sm font-bold text-white transition-all hover:bg-white/10 active:scale-[0.98]" style={{ background: 'transparent', border: '1.5px solid rgba(255,255,255,0.4)' }}>
+              Browse Pathways
+            </a>
+          </div>
+        </div>
+      </section>
+
+      {adviceModalOpen && (
+        <div
+          onClick={e => { if (e.target === e.currentTarget) setAdviceModalOpen(false) }}
+          style={{ position: 'fixed', inset: 0, zIndex: 500, background: 'rgba(0,0,0,0.8)', backdropFilter: 'blur(10px)', display: 'flex', alignItems: 'flex-start', justifyContent: 'center', padding: '24px 20px', overflowY: 'auto' }}
+        >
+          <div style={{ background: 'linear-gradient(160deg,#091e30 0%,#071525 100%)', border: '1px solid rgba(6,148,209,0.25)', borderRadius: 24, padding: '28px 32px', maxWidth: 640, width: '100%', position: 'relative', margin: 'auto', boxShadow: '0 24px 80px rgba(0,0,0,0.6)' }}>
+            <button
+              onClick={() => setAdviceModalOpen(false)}
+              aria-label="Close"
+              style={{ position: 'absolute', top: 16, right: 16, background: 'rgba(255,255,255,0.08)', border: 'none', color: 'rgba(255,255,255,0.5)', width: 32, height: 32, borderRadius: '50%', cursor: 'pointer', fontSize: 18, display: 'flex', alignItems: 'center', justifyContent: 'center' }}
+            >
+              ✕
+            </button>
+            <AdviceLeadForm onClose={() => setAdviceModalOpen(false)} />
+          </div>
+        </div>
+      )}
+
+      <SiteFooter />
+    </div>
+  )
+}
