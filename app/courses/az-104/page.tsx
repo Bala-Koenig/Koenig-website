@@ -359,6 +359,8 @@ export default function CoursePageDesign() {
                   icon: <Users size={16} />,
                   badge: "Most Popular",
                   badgeColor: "bg-koenig-blue/20 text-koenig-blue border border-koenig-blue/30",
+                  extraBadge: "Get 10% Off",
+                  extraBadgeColor: "bg-orange-500/15 text-orange-300 border border-orange-500/25",
                   points: ["Group class, fixed schedule", "Available in all languages"],
                   cta: `Next batch: ${formatNextBatchDate(course.nextDates.find((d) => d.mode === "Public Batch")!.date)} · Limited seats`,
                   targetFormat: "public",

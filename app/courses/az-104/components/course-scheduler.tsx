@@ -250,7 +250,7 @@ function toLocalIso(d: Date): string {
 /*  impact can be measured against a single known day.                 */
 /* ------------------------------------------------------------------ */
 
-const DISCOUNT_RATE = 0.05;
+const DISCOUNT_RATE = 0.10;
 
 function getIsoWeekNumber(d: Date): number {
   const date = new Date(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()));
@@ -617,32 +617,20 @@ export function CourseScheduler({ initialBatches, courseTitle = "AZ-104: Microso
   }, []);
   const showMobileEnrollBar = scheduleInView && tabsFloating && !pastScheduleEnd;
 
-  // "5% off, today only" pilot — computed client-side only (avoids an
-  // SSR/client date mismatch) and announced once per page load so the
-  // CEO's team can read enquiry impact off this one dataLayer event.
+  // "Get 10% Off" pilot — computed client-side only (avoids an SSR/client
+  // date mismatch) and announced once per page load so the CEO's team can
+  // read enquiry impact off this one dataLayer event.
   const [discountActive, setDiscountActive] = useState(false);
-  const [discountSecondsLeft, setDiscountSecondsLeft] = useState(0);
   useEffect(() => {
     const now = new Date();
-    const active = isDiscountDayToday(now);
+    // ?preview_discount=1 forces the banner on regardless of the pilot's
+    // day-of-week gating, so the design can be checked on any day.
+    const previewForced = typeof window !== "undefined" && new URLSearchParams(window.location.search).get("preview_discount") === "1";
+    const active = previewForced || isDiscountDayToday(now);
     setDiscountActive(active);
     if (!active) return;
-    trackDiscountEvent("discount_banner_view", { course_id: courseId, course_name: courseTitle, discount_pct: 5 });
-    const tick = () => {
-      const n = new Date();
-      const midnight = new Date(n.getFullYear(), n.getMonth(), n.getDate() + 1, 0, 0, 0);
-      setDiscountSecondsLeft(Math.max(0, Math.floor((midnight.getTime() - n.getTime()) / 1000)));
-    };
-    tick();
-    const id = setInterval(tick, 1000);
-    return () => clearInterval(id);
+    trackDiscountEvent("discount_banner_view", { course_id: courseId, course_name: courseTitle, discount_pct: 10 });
   }, [courseId, courseTitle]);
-  const discountCountdown = (() => {
-    const h = String(Math.floor(discountSecondsLeft / 3600)).padStart(2, "0");
-    const m = String(Math.floor((discountSecondsLeft % 3600) / 60)).padStart(2, "0");
-    const s = String(discountSecondsLeft % 60).padStart(2, "0");
-    return `${h}:${m}:${s}`;
-  })();
 
   const [activeView, setActiveView] = useState<"calendar" | "list" | "compare">("list");
   const [listPage, setListPage] = useState(0);
@@ -3043,14 +3031,14 @@ export function CourseScheduler({ initialBatches, courseTitle = "AZ-104: Microso
               {/* RIGHT: Enroll card — desktop only */}
               <div className="hidden lg:block lg:w-[330px] flex-shrink-0 lg:sticky lg:top-20 lg:self-start">
                 <div className="rounded-xl border-2 border-koenig-blue/30 bg-white flex flex-col overflow-hidden" style={{ boxShadow: '0 4px 20px 0 rgba(6,148,209,0.15)' }}>
-                  {/* "5% off, today only" banner — pilot experiment, shown one random day/week */}
+                  {/* "10% off" banner — pilot experiment, shown one random day/week */}
                   {selDiscountApplies && (
-                    <div className="flex items-center justify-between gap-2 bg-gradient-to-r from-orange-500 to-red-500 px-4 py-2 text-white">
+                    <div className="flex items-center justify-center gap-2 bg-gradient-to-r from-orange-500 to-red-500 px-4 py-2 text-white">
                       <span className="flex items-center gap-1.5 text-xs font-bold">
                         <svg className="h-3.5 w-3.5 flex-shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"><path d="M13 2L3 14h8l-1 8 11-14h-8l1-6z"/></svg>
-                        5% OFF — Today Only
+                        Get 10% Off
                       </span>
-                      <span className="font-mono text-xs font-bold tabular-nums">{discountCountdown}</span>
+                      <span className="rounded-full bg-white/20 px-2 py-0.5 text-[10px] font-bold uppercase tracking-wide">Offer Ends Soon</span>
                     </div>
                   )}
                   {/* Title */}
@@ -3069,10 +3057,10 @@ export function CourseScheduler({ initialBatches, courseTitle = "AZ-104: Microso
                     </div>
                     <div className="text-right whitespace-nowrap">
                       {selDiscountApplies && (
-                        <div className="text-xs font-semibold text-koenig-muted line-through">{formatCurrency(selCourseFee, selBatch?.currency ?? "INR")}</div>
+                        <div className="text-sm font-semibold text-koenig-muted line-through">{formatCurrency(selCourseFee, selBatch?.currency ?? "INR")}</div>
                       )}
                       <div className="flex items-baseline gap-1.5">
-                        <span className="text-base font-bold text-koenig-dark">{selFeeOnRequest ? "On Request" : formatCurrency(selCourseFeeDiscounted, selBatch?.currency ?? "INR")}</span>
+                        <span className="text-xl font-extrabold text-koenig-dark">{selFeeOnRequest ? "On Request" : formatCurrency(selCourseFeeDiscounted, selBatch?.currency ?? "INR")}</span>
                         {!selFeeOnRequest && <span className="text-xs font-medium text-koenig-muted">+ 18% GST</span>}
                       </div>
                     </div>
@@ -3117,7 +3105,7 @@ export function CourseScheduler({ initialBatches, courseTitle = "AZ-104: Microso
                   {/* Enroll Now / Request More Info */}
                   <div className="px-4 pt-3 pb-3">
                     <button onClick={() => {
-                      if (selDiscountApplies) trackDiscountEvent("discount_enquiry_click", { course_id: courseId, course_name: courseTitle, cta: "enroll", discount_pct: 5 });
+                      if (selDiscountApplies) trackDiscountEvent("discount_enquiry_click", { course_id: courseId, course_name: courseTitle, cta: "enroll", discount_pct: 10 });
                       openBookingIfClassroom(selBatch); goToOnlineCheckout(selBatch);
                     }} className="group w-full rounded-lg bg-gradient-to-r from-koenig-blue to-cyan-500 py-3 text-sm font-bold text-white shadow-md shadow-koenig-blue/25 hover:shadow-lg hover:shadow-koenig-blue/40 hover:brightness-105 transition-all active:scale-95 flex items-center justify-center gap-2 overflow-hidden">
                       <span>{selFeeOnRequest ? "Request More Info" : "Enroll for training"}</span>
@@ -3141,12 +3129,12 @@ export function CourseScheduler({ initialBatches, courseTitle = "AZ-104: Microso
               {selBatch && (
                 <div className="lg:hidden px-3 pb-3">
                   {selDiscountApplies && (
-                    <div className="mb-2 flex items-center justify-between gap-2 rounded-lg bg-gradient-to-r from-orange-500 to-red-500 px-3 py-1.5 text-white">
+                    <div className="mb-2 flex items-center justify-center gap-2 rounded-lg bg-gradient-to-r from-orange-500 to-red-500 px-3 py-1.5 text-white">
                       <span className="flex items-center gap-1.5 text-[11px] font-bold">
                         <svg className="h-3 w-3 flex-shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"><path d="M13 2L3 14h8l-1 8 11-14h-8l1-6z"/></svg>
-                        5% OFF — Today Only
+                        Get 10% Off
                       </span>
-                      <span className="font-mono text-[11px] font-bold tabular-nums">{discountCountdown}</span>
+                      <span className="rounded-full bg-white/20 px-1.5 py-0.5 text-[9px] font-bold uppercase tracking-wide">Offer Ends Soon</span>
                     </div>
                   )}
                   <div className="rounded-xl border border-koenig-blue/20 bg-koenig-blue/5 px-4 py-3">

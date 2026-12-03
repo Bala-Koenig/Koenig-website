@@ -10,6 +10,8 @@ interface FormatOption {
   points: string[];
   badge?: string;
   badgeColor?: string;
+  extraBadge?: string;
+  extraBadgeColor?: string;
   cta?: string;
   /** detailTab value in CourseScheduler this row should select when clicked (e.g. "one-on-one", "public", "self-paced"). */
   targetFormat?: string;
@@ -57,6 +59,11 @@ export function TrainingFormatsCard({ formats, footer }: TrainingFormatsCardProp
               {opt.badge && (
                 <span className={`rounded-full px-2 py-0.5 text-[10px] font-semibold ${opt.badgeColor}`}>
                   {opt.badge}
+                </span>
+              )}
+              {opt.extraBadge && (
+                <span className={`rounded-full px-2 py-0.5 text-[10px] font-semibold ${opt.extraBadgeColor}`}>
+                  {opt.extraBadge}
                 </span>
               )}
             </div>
