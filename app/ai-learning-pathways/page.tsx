@@ -1,8 +1,10 @@
 'use client'
-import { useState, useRef, useEffect, Suspense, type ReactNode } from 'react'
+import { useState, useRef, useEffect, useCallback, Suspense, type ReactNode } from 'react'
 import { useSearchParams, useRouter } from 'next/navigation'
 import Navbar from '@/components/Navbar'
 import SiteFooter from '@/components/SiteFooter'
+import { RequestInfoModal } from '@/app/courses/az-104/components/request-info-modal'
+import { RequestInfoForm } from '@/app/courses/az-104/components/request-info-form'
 
 const EXT = 'https://www.koenig-solutions.com'
 
@@ -204,9 +206,8 @@ const TABS: Tab[] = [
   },
 ]
 
-function StepCard({ step, bonus }: { step: Step; index: number; bonus?: boolean }) {
+function StepCard({ step, bonus, onEnquire }: { step: Step; index: number; bonus?: boolean; onEnquire: (step: Step) => void }) {
   const external = step.href.startsWith('http')
-  const enquireHref = external ? '/contact' : step.href
   const titleRef = useRef<HTMLParagraphElement>(null)
   const [showTip, setShowTip] = useState(false)
   return (
@@ -336,13 +337,14 @@ function StepCard({ step, bonus }: { step: Step; index: number; bonus?: boolean 
         >
           View Course
         </a>
-        <a
-          href={enquireHref}
+        <button
+          type="button"
+          onClick={() => onEnquire(step)}
           className="hover:brightness-125"
-          style={{ flex: 1, textAlign: 'center', padding: '6px 8px', borderRadius: 8, fontSize: 10.5, fontWeight: 700, color: '#fff', background: 'linear-gradient(135deg, #093148 0%, #0d5280 100%)', boxShadow: '0 2px 8px rgba(9,49,72,0.3)', whiteSpace: 'nowrap' }}
+          style={{ flex: 1, textAlign: 'center', padding: '6px 8px', borderRadius: 8, fontSize: 10.5, fontWeight: 700, color: '#fff', background: 'linear-gradient(135deg, #093148 0%, #0d5280 100%)', boxShadow: '0 2px 8px rgba(9,49,72,0.3)', whiteSpace: 'nowrap', border: 'none', cursor: 'pointer', fontFamily: 'inherit' }}
         >
           Enquire now
-        </a>
+        </button>
       </div>
     </div>
   )
@@ -596,157 +598,306 @@ const FAQS = [
   { q: 'Can my team get a custom version of a pathway?', a: 'Yes — the B.E.A.S.T. program builds a role-based AI curriculum mapped to what your team actually does, with hands-on workshops and a live sandbox to practice in.' },
 ]
 
+const AI_LP_TESTIMONIALS = [
+  { quote: "The Technical Roles tab saved me hours — instead of guessing which of 60+ GenAI courses to pick, I had a shortlist in minutes that actually matched what I build day to day.", name: 'Rohan V.', role: 'Senior ML Engineer', pathway: 'Technical Roles' },
+  { quote: "As a compliance lead I needed ISO/IEC 42001 training without wading through dev-focused AI content. The Governance & Risk pathway was exactly the filter I needed.", name: 'Meera J.', role: 'Risk & Compliance Manager', pathway: 'Governance & Risk', noAvatar: true },
+  { quote: "We used the Leaders pathway to build a 6-week AI literacy track for our exec team. No code, no jargon — just the strategic framing they needed before approving our AI roadmap. The sequencing from \"AI Transformation & Strategy\" into \"GenAI for Leaders\" was exactly the order we needed, and having a recommended category order meant I didn't have to design the curriculum myself.", name: 'David O.', role: 'Head of Digital Transformation', pathway: 'Leaders' },
+  { quote: "I'm not a developer, just someone who wanted to use AI tools properly at work. The Everyone tab's prompting courses were the right level — practical, not overwhelming.", name: 'Aisha N.', role: 'Marketing Operations Lead', pathway: 'Everyone', noAvatar: true },
+  { quote: "Our data team needed MLOps and LLMOps specifically, not generic ML fundamentals we'd already covered. Being able to filter by category instead of browsing one long list made this painless.", name: 'Carlos R.', role: 'Data Science Manager', pathway: 'Data Science & ML' },
+  { quote: "Quick, simple, booked in minutes.", name: 'Priya S.', role: 'AppSec Engineer', pathway: 'AI Security & Testing' },
+  { quote: "Exactly the filter I needed.", name: 'Mei W.', role: 'Robotics Integration Lead', pathway: 'Specialist Platforms, Edge & Robotics AI', noAvatar: true },
+  { quote: "Our L&D team used the Business Functions pathway to run a company-wide 'AI for Marketing & Sales' sprint. Every department got courses actually relevant to their function instead of one generic AI 101 deck — attendance and completion both went up compared to our last rollout.", name: 'James T.', role: 'Head of L&D', pathway: 'AI for Business Functions' },
+  { quote: "No wasted time, straight to the right category.", name: 'Ahmed R.', role: 'QA Automation Engineer', pathway: 'AI Security & Testing' },
+  { quote: "Healthcare-specific AI training is hard to find. The Industries tab's healthcare category had exactly the compliance-aware content our clinical ops team needed.", name: 'Sarah K.', role: 'Clinical Operations Director', pathway: 'AI for Industries', noAvatar: true },
+]
+
+const LEARNING_FORMATS = [
+  { name: 'Classroom Training',       badge: 'Most Popular',   desc: 'Traditional, instructor-led learning in popular global destinations.',                                                                           bullets: ['Hands-on lab sessions','Face-to-face with expert instructors','Global training centers'],       btnLabel: 'Learn More →', cardBg: 'linear-gradient(145deg,#0a3d5c,#072d44)', img: '/images/home-banner/classroom-training.png',  icon: <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="rgba(255,255,255,0.9)" strokeWidth={1.6} strokeLinecap="round" strokeLinejoin="round"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg> },
+  { name: 'Live Online Classes',      badge: 'Best Value',     desc: 'Flexible virtual learning with expert instructors from the comfort of your own space.',                                                          bullets: ['Live instructor-led sessions','Interactive Q&A & labs','Train from anywhere'],                  btnLabel: 'Learn More →', cardBg: 'linear-gradient(145deg,#0a3d5c,#072d44)', img: '/images/home-banner/Live-Online-Classes.png', icon: <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="rgba(255,255,255,0.9)" strokeWidth={1.6} strokeLinecap="round" strokeLinejoin="round"><path d="M15 10l4.553-2.277A1 1 0 0 1 21 8.649v6.7a1 1 0 0 1-1.447.894L15 14"/><rect x="1" y="6" width="14" height="12" rx="2"/></svg> },
+  { name: 'Fly-Me-A-Trainer (FMAT)',  badge: 'Fastest',        desc: 'Flexible on-site learning for larger groups. Fly an expert to your location anywhere in the world.',                                            bullets: ['Expert trainer at your site','Custom schedule & pace','Any location worldwide'],                  btnLabel: 'Learn More →', cardBg: 'linear-gradient(145deg,#0c4a72,#093148)', img: '/images/home-banner/FMAT.png',               icon: <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="rgba(255,255,255,0.9)" strokeWidth={1.6} strokeLinecap="round" strokeLinejoin="round"><path d="M22 2L11 13"/><path d="M22 2L15 22l-4-9-9-4 19-7z"/></svg> },
+  { name: 'Flexi (Self-Paced)',       badge: 'Most Flexible',  desc: 'Self-paced learning with edited lectures, courseware, hands-on labs, and optional doubt clearing sessions.',                                    bullets: ['Edited video lectures','Hands-on labs & courseware','Optional doubt clearing sessions'],          btnLabel: 'Learn More →', cardBg: 'linear-gradient(145deg,#0a3d5c,#072d44)', img: '/images/home-banner/Flexi.png',              icon: <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="rgba(255,255,255,0.9)" strokeWidth={1.6} strokeLinecap="round" strokeLinejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg> },
+  { name: '1-on-1 Training',          badge: 'Most Focused',   desc: 'Dedicated instructor assigned exclusively to one employee for maximum focus.',                                                                    bullets: ['Personalised schedule','Instructor adapts to your pace','Max knowledge retention'],               btnLabel: 'Learn More →', cardBg: 'linear-gradient(145deg,#0a3d5c,#072d44)', img: '/images/home-banner/1on1.png',               icon: <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="rgba(255,255,255,0.9)" strokeWidth={1.6} strokeLinecap="round" strokeLinejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg> },
+  { name: 'Customised Programmes',    badge: 'Bespoke',        desc: 'Bespoke curricula tailored to your tech stack, business processes, and learning goals.',                                                          bullets: ['Custom content & pace','Multi-vendor programme design','Aligned to business KPIs'],               btnLabel: 'Learn More →', cardBg: 'linear-gradient(145deg,#0a3d5c,#072d44)', img: '/images/home-banner/CT.png',                 icon: <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="rgba(255,255,255,0.9)" strokeWidth={1.6} strokeLinecap="round" strokeLinejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg> },
+  { name: 'Webinar as a Service',     badge: 'New',            desc: 'Professionally hosted live webinars delivered to your global workforce at scale.',                                                               bullets: ['Expert-hosted live sessions','Interactive Q&A','Global audience delivery'],                       btnLabel: 'Learn More →', cardBg: 'linear-gradient(145deg,#0c4a72,#093148)', img: '/images/home-banner/Waas.png',               icon: <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="rgba(255,255,255,0.9)" strokeWidth={1.6} strokeLinecap="round" strokeLinejoin="round"><path d="M15 10l4.553-2.277A1 1 0 0 1 21 8.649v6.7a1 1 0 0 1-1.447.894L15 14"/><rect x="1" y="6" width="14" height="12" rx="2"/></svg> },
+  { name: 'Qubits',                   badge: 'Assessment',     desc: 'AI-powered assessments to benchmark skills, identify gaps, and measure training ROI.',                                                           bullets: ['AI-driven skill benchmarking','Gap analysis reports','Training ROI measurement'],                 btnLabel: 'Learn More →', cardBg: 'linear-gradient(145deg,#0a3d5c,#072d44)', img: '/images/home-banner/Qubits.png',             icon: <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="rgba(255,255,255,0.9)" strokeWidth={1.6} strokeLinecap="round" strokeLinejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 8v4l3 3"/></svg> },
+]
+
+function LearningFormatsSlider() {
+  const lfSliderRef = useRef<HTMLDivElement | null>(null)
+  const lfTrackRef = useRef<HTMLDivElement | null>(null)
+  const lfBusyRef = useRef(false)
+  const lfAutoRef = useRef<ReturnType<typeof setInterval> | null>(null)
+  const lfSliderHoverRef = useRef(false)
+  const [lfStart, setLfStart] = useState(0)
+  const [lfHoveredCard, setLfHoveredCard] = useState<number | null>(null)
+  const [lfMobileSlide, setLfMobileSlide] = useState(0)
+  const lfMobileDragStart = useRef<number | null>(null)
+  const lfMobileAutoRef = useRef<ReturnType<typeof setInterval> | null>(null)
+
+  const lfMobileSwipeStart = (x: number) => {
+    lfMobileDragStart.current = x
+    if (lfMobileAutoRef.current) clearInterval(lfMobileAutoRef.current)
+  }
+  const lfMobileSwipeEnd = (x: number) => {
+    if (lfMobileDragStart.current === null) return
+    const diff = lfMobileDragStart.current - x
+    if (Math.abs(diff) > 40) setLfMobileSlide(s => diff > 0 ? Math.min(s + 1, LEARNING_FORMATS.length - 1) : Math.max(s - 1, 0))
+    lfMobileDragStart.current = null
+    lfMobileAutoRef.current = setInterval(() => setLfMobileSlide(s => (s + 1) % LEARNING_FORMATS.length), 3000)
+  }
+
+  const lfTriggerSlide = useCallback((forward: boolean) => {
+    const track = lfTrackRef.current
+    if (!track || lfBusyRef.current) return
+    const card = track.children[0] as HTMLElement | undefined
+    if (!card) return
+    const amount = card.offsetWidth + 20
+    lfBusyRef.current = true
+    setLfHoveredCard(null)
+    track.style.transition = 'none'
+    track.style.transform = 'translateX(0px)'
+    requestAnimationFrame(() => {
+      requestAnimationFrame(() => {
+        if (lfSliderHoverRef.current) { lfBusyRef.current = false; return }
+        track.style.transition = 'transform 0.55s cubic-bezier(0.4,0,0.2,1)'
+        track.style.transform = `translateX(${forward ? -amount : amount}px)`
+      })
+    })
+  }, [])
+
+  const lfHandleTransitionEnd = useCallback(() => {
+    const track = lfTrackRef.current
+    if (!track) return
+    const forward = track.style.transform.startsWith('translateX(-')
+    track.style.transition = 'none'
+    track.style.transform = 'translateX(0px)'
+    lfBusyRef.current = false
+    setLfHoveredCard(null)
+    setLfStart(prev => forward ? (prev + 1) % LEARNING_FORMATS.length : (prev - 1 + LEARNING_FORMATS.length) % LEARNING_FORMATS.length)
+  }, [])
+
+  useEffect(() => {
+    lfAutoRef.current = setInterval(() => {
+      if (lfSliderHoverRef.current) return
+      lfTriggerSlide(true)
+    }, 3000)
+    return () => { if (lfAutoRef.current) clearInterval(lfAutoRef.current) }
+  }, [lfTriggerSlide])
+
+  useEffect(() => {
+    lfMobileAutoRef.current = setInterval(() => {
+      setLfMobileSlide(s => (s + 1) % LEARNING_FORMATS.length)
+    }, 3000)
+    return () => { if (lfMobileAutoRef.current) clearInterval(lfMobileAutoRef.current) }
+  }, [])
+
+  return (
+    <section className="relative overflow-hidden lfr-sec" style={{ background: 'linear-gradient(135deg,#061e30 0%,#093148 50%,#062240 100%)', padding: '35px clamp(16px,4vw,50px)' }}>
+      <style>{`
+        .lfr-flip-inner { transform-style: preserve-3d; }
+        .lfr-face { backface-visibility: hidden; -webkit-backface-visibility: hidden; }
+        .lfr-back { transform: rotateY(180deg); }
+        @keyframes lfrRipple { 0%{transform:translate(-50%,-50%) scale(0.25);opacity:0.55} 100%{transform:translate(-50%,-50%) scale(2.8);opacity:0} }
+        .lfr-ring { position:absolute; border-radius:50%; pointer-events:none; border:1px solid rgba(6,148,209,0.35); animation:lfrRipple 5s ease-out infinite; }
+        .lfr-ring.d1{animation-delay:0s} .lfr-ring.d2{animation-delay:1.6s} .lfr-ring.d3{animation-delay:3.2s}
+        @keyframes lfrBtnGlow { 0%,100%{box-shadow:0 0 0 0 rgba(6,148,209,0),0 4px 14px rgba(6,148,209,0.3)} 50%{box-shadow:0 0 22px 7px rgba(6,148,209,0.5),0 4px 14px rgba(6,148,209,0.3)} }
+        .lfr-btn-glow { animation:lfrBtnGlow 2.8s ease-in-out infinite; }
+        .lfr-desktop { display:block; }
+        .lfr-mobile  { display:none; }
+        @media(max-width:992px) {
+          .lfr-desktop-track > div { flex: 0 0 calc(50% - 10px)!important; }
+        }
+        @media(max-width:700px) {
+          .lfr-sec { padding-top:24px!important; padding-bottom:24px!important; }
+        }
+        @media(max-width:640px) {
+          .lfr-desktop { display:none!important; }
+          .lfr-mobile  { display:block!important; }
+          .lfr-sec     { padding-top:20px!important; padding-bottom:20px!important; }
+        }
+        @media(min-width:641px) and (max-width:1024px) {
+          .lfr-desktop-track > div { flex: 0 0 calc(50% - 10px)!important; }
+        }
+        .lfr-nav-btn { width:32px; height:32px; border-radius:50%; border:1px solid rgba(6,148,209,0.4); background:rgba(6,148,209,0.12); color:#0694d1; cursor:pointer; display:flex; align-items:center; justify-content:center; font-size:14px; transition:background 0.2s; flex-shrink:0; }
+        .lfr-nav-btn:hover { background:rgba(6,148,209,0.25); }
+        .lfr-nav-btn:disabled { opacity:0.35; cursor:default; }
+      `}</style>
+
+      {/* Glow orbs */}
+      <div style={{ position: 'absolute', inset: 0, pointerEvents: 'none', overflow: 'hidden' }}>
+        <div style={{ position: 'absolute', top: -80, left: '25%', width: 380, height: 380, borderRadius: '50%', opacity: 0.25, background: 'radial-gradient(circle,#0694d1,transparent 70%)', filter: 'blur(60px)' }} />
+        <div style={{ position: 'absolute', bottom: 0, right: '25%', width: 320, height: 320, borderRadius: '50%', opacity: 0.2, background: 'radial-gradient(circle,#076d9d,transparent 70%)', filter: 'blur(55px)' }} />
+        <div style={{ position: 'absolute', top: '50%', left: 40, transform: 'translateY(-50%)', width: 200, height: 200, borderRadius: '50%', opacity: 0.15, background: 'radial-gradient(circle,#00a4ef,transparent 70%)', filter: 'blur(45px)' }} />
+        <div style={{ position: 'absolute', top: '33%', right: 40, width: 180, height: 180, borderRadius: '50%', opacity: 0.15, background: 'radial-gradient(circle,#0694d1,transparent 70%)', filter: 'blur(40px)' }} />
+        <div className="lfr-ring d1" style={{ top: '50%', left: '50%', width: 420, height: 420 }} />
+        <div className="lfr-ring d2" style={{ top: '50%', left: '50%', width: 420, height: 420 }} />
+        <div className="lfr-ring d3" style={{ top: '50%', left: '50%', width: 420, height: 420 }} />
+      </div>
+
+      <div style={{ position: 'relative', maxWidth: 1280, margin: '0 auto' }}>
+
+        {/* Header */}
+        <div style={{ textAlign: 'center', marginBottom: 35 }}>
+          <span style={{ display: 'inline-block', background: 'rgba(6,148,209,0.18)', color: '#0694d1', fontSize: 11, fontWeight: 600, letterSpacing: '0.12em', textTransform: 'uppercase', padding: '6px 16px', borderRadius: 20, marginBottom: 12 }}>
+            Learning Formats
+          </span>
+          <h2 style={{ fontSize: 'clamp(22px,3.5vw,36px)', fontWeight: 800, color: '#fff', lineHeight: 1.35, marginBottom: 12 }}>
+            Learning That{' '}
+            <span style={{ background: 'linear-gradient(90deg,#0694d1,#38bdf8)', WebkitBackgroundClip: 'text', WebkitTextFillColor: 'transparent', backgroundClip: 'text' }}>
+              Fits Your Life
+            </span>
+          </h2>
+          <p style={{ fontSize: 14, color: 'rgba(255,255,255,0.55)', lineHeight: 1.65, maxWidth: 560, margin: '0 auto' }}>
+            Four formats. One quality standard. Every option comes with the same expert instructors, official courseware, and money-back guarantee.
+          </p>
+        </div>
+
+        {/* ── DESKTOP slider ── */}
+        <div
+          ref={lfSliderRef}
+          className="lfr-desktop"
+          style={{ overflow: 'hidden' }}
+          onMouseEnter={() => { lfSliderHoverRef.current = true }}
+          onMouseLeave={() => { lfSliderHoverRef.current = false; setLfHoveredCard(null) }}
+        >
+          <div
+            ref={lfTrackRef}
+            className="lfr-desktop-track"
+            style={{ display: 'flex', gap: 20 }}
+            onTransitionEnd={e => { if (e.target === e.currentTarget) lfHandleTransitionEnd() }}
+          >
+            {Array.from({ length: 5 }, (_, i) => LEARNING_FORMATS[(lfStart + i) % LEARNING_FORMATS.length]).map((f, i) => (
+              <div
+                key={`${lfStart}-${i}`}
+                style={{ flex: '0 0 calc(25% - 15px)' }}
+                onMouseEnter={() => setLfHoveredCard(i)}
+                onMouseLeave={() => setLfHoveredCard(null)}
+              >
+                <div className="lfr-flip" style={{ perspective: 1000, height: 320, cursor: 'pointer' }}>
+                  <div className="lfr-flip-inner" style={{ position: 'relative', width: '100%', height: '100%', transform: lfHoveredCard === i ? 'rotateY(180deg)' : 'rotateY(0deg)', transition: lfHoveredCard === i ? 'transform 0.65s cubic-bezier(0.4,0.2,0.2,1)' : 'none' }}>
+                    {/* FRONT */}
+                    <div className="lfr-face" style={{ position: 'absolute', inset: 0, display: 'flex', flexDirection: 'column', overflow: 'hidden', borderRadius: 16, background: f.cardBg, border: '1px solid rgba(6,148,209,0.22)' }}>
+                      <div style={{ position: 'relative', height: 130, flexShrink: 0, overflow: 'hidden', borderRadius: '16px 16px 0 0' }}>
+                        <img src={f.img} alt={f.name} width={320} height={130} style={{ width: '100%', height: '100%', objectFit: 'cover', display: 'block' }} loading="lazy" decoding="async" />
+                        <span style={{ position: 'absolute', left: 12, top: 12, fontSize: 11, fontWeight: 600, padding: '4px 12px', borderRadius: 20, background: 'rgba(9,49,72,0.55)', backdropFilter: 'blur(6px)', color: '#fff', letterSpacing: '0.04em' }}>
+                          {f.badge}
+                        </span>
+                      </div>
+                      <div style={{ display: 'flex', flexDirection: 'column', padding: '14px 18px 0' }}>
+                        <h3 style={{ fontSize: 14, fontWeight: 600, color: '#fff', marginBottom: 6, lineHeight: 1.3, minHeight: 37, display: '-webkit-box', WebkitLineClamp: 2, WebkitBoxOrient: 'vertical', overflow: 'hidden' }}>{f.name}</h3>
+                        <p style={{ fontSize: 14, color: 'rgba(255,255,255,0.6)', lineHeight: 1.55, fontWeight: 300, margin: 0, minHeight: 66, display: '-webkit-box', WebkitLineClamp: 3, WebkitBoxOrient: 'vertical', overflow: 'hidden' }}>{f.desc}</p>
+                        <div style={{ paddingBottom: 14, paddingTop: 12 }}>
+                          <RequestInfoModal
+                            courseTitle={f.name}
+                            courseCode="AI-LP"
+                            triggerLabel={f.btnLabel}
+                            triggerClassName="lfr-btn-glow block w-full rounded-xl border-0 py-[10px] text-[13px] font-bold text-white cursor-pointer bg-[linear-gradient(135deg,#0694d1,#076d9d)]"
+                          />
+                        </div>
+                      </div>
+                    </div>
+                    {/* BACK */}
+                    <div className="lfr-face lfr-back" style={{ position: 'absolute', inset: 0, display: 'flex', flexDirection: 'column', borderRadius: 16, padding: 20, background: f.cardBg, border: '1px solid rgba(6,148,209,0.35)' }}>
+                      <div style={{ display: 'flex', alignItems: 'center', gap: 12, marginBottom: 12 }}>
+                        <div style={{ width: 40, height: 40, borderRadius: 12, background: 'rgba(6,148,209,0.18)', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>{f.icon}</div>
+                        <h3 style={{ fontSize: 14, fontWeight: 700, color: '#fff', lineHeight: 1.3 }}>{f.name}</h3>
+                      </div>
+                      <div style={{ height: 1, background: 'rgba(6,148,209,0.25)', marginBottom: 16 }} />
+                      <ul style={{ listStyle: 'none', padding: 0, margin: '0 0 auto', display: 'flex', flexDirection: 'column', gap: 10, flex: 1 }}>
+                        {f.bullets.map(b => (
+                          <li key={b} style={{ display: 'flex', alignItems: 'flex-start', gap: 10, fontSize: 13, color: 'rgba(255,255,255,0.78)', lineHeight: 1.4 }}>
+                            <svg width="17" height="17" viewBox="0 0 17 17" fill="none" style={{ flexShrink: 0, marginTop: 2 }}><circle cx="8.5" cy="8.5" r="8" stroke="rgba(6,148,209,0.5)" strokeWidth="1" /><path d="M5.5 8.5l2 2 4-4" stroke="#0694d1" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" /></svg>
+                            {b}
+                          </li>
+                        ))}
+                      </ul>
+                      <RequestInfoModal
+                        courseTitle={f.name}
+                        courseCode="AI-LP"
+                        triggerLabel={f.btnLabel}
+                        triggerClassName="lfr-btn-glow mt-5 block w-full rounded-xl border-0 py-[10px] text-[13px] font-bold text-white cursor-pointer bg-[linear-gradient(135deg,#0694d1,#076d9d)]"
+                      />
+                    </div>
+                  </div>
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
+
+        {/* Desktop ← counter → navigation */}
+        <div className="lfr-desktop" style={{ display: 'flex', justifyContent: 'center', alignItems: 'center', gap: 16, marginTop: 24 }}>
+          <button className="lfr-nav-btn" onClick={() => lfTriggerSlide(false)} aria-label="Previous">←</button>
+          <span style={{ fontSize: 13, fontWeight: 600, letterSpacing: '0.08em', color: 'rgba(255,255,255,0.75)', minWidth: 52, textAlign: 'center' }}>
+            {String(lfStart + 1).padStart(2, '0')} / {String(LEARNING_FORMATS.length).padStart(2, '0')}
+          </span>
+          <button className="lfr-nav-btn" onClick={() => lfTriggerSlide(true)} aria-label="Next">→</button>
+        </div>
+
+        {/* ── MOBILE: 1 full-width card per slide ── */}
+        <div className="lfr-mobile">
+          <div
+            onTouchStart={e => lfMobileSwipeStart(e.touches[0].clientX)}
+            onTouchEnd={e => lfMobileSwipeEnd(e.changedTouches[0].clientX)}
+            onMouseDown={e => lfMobileSwipeStart(e.clientX)}
+            onMouseUp={e => lfMobileSwipeEnd(e.clientX)}
+            onMouseLeave={e => { if (lfMobileDragStart.current !== null) lfMobileSwipeEnd(e.clientX) }}
+            style={{ overflow: 'hidden', userSelect: 'none', cursor: 'grab' }}>
+            <div style={{
+              display: 'flex',
+              width: `${LEARNING_FORMATS.length * 100}%`,
+              transform: `translateX(-${(lfMobileSlide / LEARNING_FORMATS.length) * 100}%)`,
+              transition: 'transform 0.45s cubic-bezier(0.4,0,0.2,1)',
+              boxSizing: 'border-box',
+              pointerEvents: 'none',
+            }}>
+              {LEARNING_FORMATS.map((f) => (
+                <div key={f.name} style={{ width: `${100 / LEARNING_FORMATS.length}%`, flexShrink: 0 }}>
+                  <div style={{ borderRadius: 16, overflow: 'hidden', background: f.cardBg, border: '1px solid rgba(6,148,209,0.22)', display: 'flex', flexDirection: 'column' }}>
+                    <div style={{ position: 'relative', height: 200, flexShrink: 0, overflow: 'hidden', borderRadius: '16px 16px 0 0' }}>
+                      <img src={f.img} alt={f.name} width={400} height={200} style={{ width: '100%', height: '100%', objectFit: 'cover' }} loading="lazy" />
+                      <span style={{ position: 'absolute', left: 12, top: 12, borderRadius: 999, padding: '4px 12px', fontSize: 11, fontWeight: 600, background: 'rgba(9,49,72,0.6)', backdropFilter: 'blur(6px)', color: '#fff', letterSpacing: '0.03em' }}>{f.badge}</span>
+                    </div>
+                    <div style={{ display: 'flex', flexDirection: 'column', flex: 1, padding: '16px 16px 18px' }}>
+                      <h3 style={{ fontSize: 16, fontWeight: 700, color: '#fff', marginBottom: 8, lineHeight: 1.3 }}>{f.name}</h3>
+                      <p style={{ fontSize: 14, color: 'rgba(255,255,255,0.65)', lineHeight: 1.6, flex: 1, margin: 0 }}>{f.desc}</p>
+                      <RequestInfoModal
+                        courseTitle={f.name}
+                        courseCode="AI-LP"
+                        triggerLabel={f.btnLabel}
+                        triggerClassName="lfr-btn-glow mt-4 w-full rounded-xl border-0 py-3 text-sm font-bold text-white cursor-pointer bg-[linear-gradient(135deg,#0694d1,#076d9d)]"
+                      />
+                    </div>
+                  </div>
+                </div>
+              ))}
+            </div>
+          </div>
+          {/* Arrow nav + counter */}
+          <div style={{ display: 'flex', justifyContent: 'center', alignItems: 'center', gap: 20, marginTop: 20 }}>
+            <button className="lfr-nav-btn" onClick={() => setLfMobileSlide(s => Math.max(s - 1, 0))} disabled={lfMobileSlide === 0} aria-label="Previous">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2.5} strokeLinecap="round" strokeLinejoin="round"><polyline points="15 18 9 12 15 6" /></svg>
+            </button>
+            <span style={{ fontSize: 13, fontWeight: 600, letterSpacing: '0.08em', color: 'rgba(255,255,255,0.75)', minWidth: 52, textAlign: 'center' }}>
+              {String(lfMobileSlide + 1).padStart(2, '0')} / {String(LEARNING_FORMATS.length).padStart(2, '0')}
+            </span>
+            <button className="lfr-nav-btn" onClick={() => setLfMobileSlide(s => Math.min(s + 1, LEARNING_FORMATS.length - 1))} disabled={lfMobileSlide === LEARNING_FORMATS.length - 1} aria-label="Next">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2.5} strokeLinecap="round" strokeLinejoin="round"><polyline points="9 18 15 12 9 6" /></svg>
+            </button>
+          </div>
+        </div>
+
+      </div>
+    </section>
+  )
+}
+
 /* ── Page ────────────────────────────────────────────────────────── */
 export default function AiLearningPathwaysPage() {
   return (
     <Suspense fallback={null}>
       <AiLearningPathwaysContent />
     </Suspense>
-  )
-}
-
-const ADVICE_COURSE_OPTIONS = [
-  'Select Course / Pathway',
-  'AI Transformation & Strategy',
-  'GenAI for Leaders & Managers',
-  'Prompting & AI Tools',
-  'AI Foundations',
-  'GenAI & LLM Development',
-  'Agentic AI',
-  'MLOps & LLMOps',
-  'ML Foundations & Statistics',
-  'Deep Learning, Vision & NLP',
-  'AI & LLM Security',
-  'Standards & Compliance',
-  'Other AI Course',
-]
-const ADVICE_HEAR_OPTIONS = ['Select Option', 'Google Search', 'Social Media', 'LinkedIn', 'Colleague / Referral', 'Email Newsletter', 'Other']
-
-function AdviceLeadForm({ onClose }: { onClose: () => void }) {
-  const [tab, setTab] = useState<'individual' | 'enterprise'>('individual')
-  const [form, setForm] = useState({ name: '', email: '', phone: '', course: '', trainees: '', hear: '', message: '' })
-  const [submitted, setSubmitted] = useState(false)
-  const [captcha, setCaptcha] = useState(false)
-  const isEnt = tab === 'enterprise'
-
-  if (submitted) {
-    return (
-      <div style={{ textAlign: 'center', padding: '32px 0' }}>
-        <div style={{ display: 'inline-flex', alignItems: 'center', justifyContent: 'center', width: 56, height: 56, borderRadius: '50%', background: 'rgba(6,148,209,0.18)', border: '1px solid rgba(6,148,209,0.4)', marginBottom: 16 }}>
-          <svg aria-hidden="true" focusable="false" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#0694d1" strokeWidth={2.2} strokeLinecap="round" strokeLinejoin="round"><polyline points="20 6 9 17 4 12" /></svg>
-        </div>
-        <h3 style={{ color: '#fff', fontSize: 18, fontWeight: 700, marginBottom: 8 }}>Request Received!</h3>
-        <p style={{ color: 'rgba(255,255,255,0.55)', fontSize: 14, marginBottom: 24, lineHeight: 1.6 }}>
-          {isEnt ? 'Our enterprise team will reach out within 1 business day.' : 'Your learning advisor will be in touch within 2 hours.'}
-        </p>
-        <button onClick={onClose} style={{ background: 'rgba(6,148,209,0.25)', border: '1px solid rgba(6,148,209,0.4)', borderRadius: 12, padding: '8px 24px', fontSize: 13, fontWeight: 600, color: '#fff', cursor: 'pointer', fontFamily: 'inherit' }}>Close</button>
-      </div>
-    )
-  }
-
-  return (
-    <>
-      <style>{`
-        .ailp-clf-input { background: rgba(255,255,255,0.07); border: 1.5px solid rgba(255,255,255,0.14); border-radius: 10px; padding: 11px 16px; font-size: 13.5px; color: #fff; width: 100%; outline: none; font-family: inherit; transition: border-color .2s, box-shadow .2s; box-sizing: border-box; }
-        .ailp-clf-input:focus { border-color: #0694D1; box-shadow: 0 0 0 3px rgba(6,148,209,0.15); outline: none; }
-        .ailp-clf-input::placeholder { color: rgba(255,255,255,0.25); }
-        .ailp-clf-label { display: block; font-size: 12px; font-weight: 600; color: rgba(255,255,255,0.65); margin-bottom: 5px; }
-        .ailp-clf-row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
-        @media (max-width: 480px) { .ailp-clf-row { grid-template-columns: 1fr; } }
-      `}</style>
-
-      <div style={{ textAlign: 'center', marginBottom: 12 }}>
-        <span style={{ display: 'inline-block', padding: '5px 18px', borderRadius: 999, border: '1.5px solid rgba(6,148,209,0.5)', fontSize: 11, fontWeight: 700, letterSpacing: '0.14em', color: '#4DBFEF', textTransform: 'uppercase' }}>
-          Let&apos;s Talk
-        </span>
-      </div>
-
-      <h2 style={{ color: '#fff', fontSize: 22, fontWeight: 800, textAlign: 'center', margin: '0 0 6px', lineHeight: 1.3 }}>
-        Request for more <span style={{ color: '#0694D1' }}>information</span>
-      </h2>
-      <p style={{ textAlign: 'center', color: 'rgba(255,255,255,0.45)', fontSize: 13, marginBottom: 16 }}>
-        AI Learning Pathways with Koenig Solutions
-      </p>
-
-      <div style={{ display: 'flex', background: 'rgba(255,255,255,0.05)', border: '1px solid rgba(255,255,255,0.10)', borderRadius: 10, padding: 4, gap: 4, marginBottom: 20 }}>
-        {(['individual', 'enterprise'] as const).map(t => (
-          <button key={t} type="button" onClick={() => setTab(t)} style={{
-            flex: 1, padding: '10px 0', border: 'none', borderRadius: 8, fontSize: 14, fontWeight: 600, cursor: 'pointer', fontFamily: 'inherit', transition: 'all .2s',
-            background: tab === t ? '#0694D1' : 'transparent',
-            color: tab === t ? '#fff' : 'rgba(255,255,255,0.45)',
-            display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 7,
-          }}>
-            {t === 'individual'
-              ? <><svg aria-hidden="true" focusable="false" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2" /><circle cx="12" cy="7" r="4" /></svg>Individual</>
-              : <><svg aria-hidden="true" focusable="false" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round"><rect x="2" y="7" width="20" height="14" rx="2" /><path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16" /></svg>Enterprise</>
-            }
-          </button>
-        ))}
-      </div>
-
-      <form onSubmit={e => { e.preventDefault(); setSubmitted(true) }} style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
-        <div className="ailp-clf-row">
-          <div>
-            <label className="ailp-clf-label">Full Name <span style={{ color: '#ef4444' }}>*</span></label>
-            <input required type="text" placeholder="John Smith" className="ailp-clf-input" value={form.name} onChange={e => setForm(p => ({ ...p, name: e.target.value }))} />
-          </div>
-          <div>
-            <label className="ailp-clf-label">{isEnt ? 'Business Email' : 'Email'} <span style={{ color: '#ef4444' }}>*</span></label>
-            <input required type="email" placeholder={isEnt ? 'john@company.com' : 'john@example.com'} className="ailp-clf-input" value={form.email} onChange={e => setForm(p => ({ ...p, email: e.target.value }))} />
-          </div>
-        </div>
-        <div className="ailp-clf-row">
-          <div>
-            <label className="ailp-clf-label">Phone</label>
-            <input type="tel" placeholder="+1 (555) 000-0000" className="ailp-clf-input" value={form.phone} onChange={e => setForm(p => ({ ...p, phone: e.target.value }))} />
-          </div>
-          <div>
-            {isEnt ? (
-              <>
-                <label className="ailp-clf-label">Number of Trainees</label>
-                <input type="number" min="1" placeholder="e.g. 25" className="ailp-clf-input" value={form.trainees} onChange={e => setForm(p => ({ ...p, trainees: e.target.value }))} />
-              </>
-            ) : (
-              <>
-                <label className="ailp-clf-label">Select Course / Pathway</label>
-                <select className="ailp-clf-input" style={{ color: form.course ? '#fff' : 'rgba(255,255,255,0.25)' }} value={form.course} onChange={e => setForm(p => ({ ...p, course: e.target.value }))}>
-                  {ADVICE_COURSE_OPTIONS.map(c => <option key={c} value={c === 'Select Course / Pathway' ? '' : c} style={{ background: '#0a2d45', color: '#fff' }}>{c}</option>)}
-                </select>
-              </>
-            )}
-          </div>
-        </div>
-        <div>
-          <label className="ailp-clf-label">How did you hear about us?</label>
-          <select className="ailp-clf-input" style={{ color: form.hear ? '#fff' : 'rgba(255,255,255,0.25)' }} value={form.hear} onChange={e => setForm(p => ({ ...p, hear: e.target.value }))}>
-            {ADVICE_HEAR_OPTIONS.map(o => <option key={o} value={o === 'Select Option' ? '' : o} style={{ background: '#0a2d45', color: '#fff' }}>{o}</option>)}
-          </select>
-        </div>
-        <div>
-          <label className="ailp-clf-label">Tell us more about your Training Request</label>
-          <textarea rows={3} placeholder="e.g. We need AI upskilling for 50 engineers across 3 teams..." className="ailp-clf-input" style={{ resize: 'vertical', minHeight: 80 }} value={form.message} onChange={e => setForm(p => ({ ...p, message: e.target.value }))} />
-        </div>
-        <div style={{ display: 'flex', justifyContent: 'center' }}>
-          <div onClick={() => setCaptcha(c => !c)} style={{ display: 'flex', alignItems: 'center', gap: 10, padding: '7px 10px', borderRadius: 4, border: '1.5px solid rgba(255,255,255,0.18)', background: 'rgba(255,255,255,0.04)', width: 220, height: 44, cursor: 'pointer' }}>
-            <div style={{ width: 18, height: 18, borderRadius: 3, border: `2px solid ${captcha ? '#0694D1' : 'rgba(255,255,255,0.55)'}`, background: captcha ? '#0694D1' : 'transparent', flexShrink: 0, display: 'flex', alignItems: 'center', justifyContent: 'center', transition: 'all .2s' }}>
-              {captcha && <svg aria-hidden="true" focusable="false" width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="#fff" strokeWidth={3.5} strokeLinecap="round" strokeLinejoin="round"><polyline points="20 6 9 17 4 12" /></svg>}
-            </div>
-            <span style={{ fontSize: 13, color: 'rgba(255,255,255,0.85)', fontWeight: 500, flex: 1 }}>I&apos;m not a robot</span>
-            <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 1, flexShrink: 0 }}>
-              <img decoding="async" loading="lazy" src="https://www.gstatic.com/recaptcha/api2/logo_48.png" width={24} height={24} alt="reCAPTCHA" style={{ display: 'block' }} />
-              <span style={{ fontSize: 7, color: 'rgba(255,255,255,0.4)', letterSpacing: '0.03em', lineHeight: 1 }}>reCAPTCHA</span>
-              <span style={{ fontSize: 6, color: 'rgba(255,255,255,0.25)', lineHeight: 1 }}>Privacy - Terms</span>
-            </div>
-          </div>
-        </div>
-        <button type="submit" style={{ width: '100%', padding: '14px 0', borderRadius: 12, fontSize: 14, fontWeight: 700, color: '#fff', background: 'linear-gradient(135deg,#0694D1,#076D9D)', border: 'none', cursor: 'pointer', fontFamily: 'inherit', boxShadow: '0 4px 20px rgba(6,148,209,0.40)' }}>
-          Submit — Get a Free Consultation
-        </button>
-        <p style={{ textAlign: 'center', fontSize: 12, color: 'rgba(255,255,255,0.30)', margin: 0 }}>
-          We&apos;ll respond within 1 business day · No spam, ever.
-        </p>
-      </form>
-    </>
   )
 }
 
@@ -758,7 +909,37 @@ function AiLearningPathwaysContent() {
   const initialTab = Math.max(0, TABS.findIndex(t => t.key === roleParam))
   const [activeTab, setActiveTab] = useState(initialTab)
   const [openFaq, setOpenFaq] = useState<number | null>(0)
-  const [adviceModalOpen, setAdviceModalOpen] = useState(false)
+  const [enquiryStep, setEnquiryStep] = useState<Step | null>(null)
+  const enquiryFormRef = useRef<HTMLDivElement | null>(null)
+  const testiRowRef = useRef<HTMLDivElement | null>(null)
+  const testiHoverRef = useRef(false)
+  const [testiAtStart, setTestiAtStart] = useState(true)
+  const [testiAtEnd, setTestiAtEnd] = useState(false)
+  const updateTestiBounds = () => {
+    const row = testiRowRef.current
+    if (!row) return
+    setTestiAtStart(row.scrollLeft <= 2)
+    setTestiAtEnd(row.scrollLeft + row.clientWidth >= row.scrollWidth - 2)
+  }
+  const scrollTesti = (dir: 'left' | 'right') => {
+    const row = testiRowRef.current
+    if (!row) return
+    const card = row.children[0] as HTMLElement | undefined
+    const amount = (card?.offsetWidth ?? 300) + 20
+    row.scrollBy({ left: dir === 'left' ? -amount : amount, behavior: 'smooth' })
+  }
+  useEffect(() => { updateTestiBounds() }, [])
+  useEffect(() => {
+    const id = setInterval(() => {
+      if (testiHoverRef.current) return
+      const row = testiRowRef.current
+      if (!row) return
+      const atEnd = row.scrollLeft + row.clientWidth >= row.scrollWidth - 2
+      if (atEnd) row.scrollTo({ left: 0, behavior: 'smooth' })
+      else scrollTesti('right')
+    }, 4000)
+    return () => clearInterval(id)
+  }, [])
   const tab = TABS[activeTab]
   const initialSubs = catParam && catParam !== 'all'
     ? new Set(catParam.split(',').map(k => tab.subcategories.findIndex(s => s.key === k)).filter(i => i >= 0))
@@ -863,6 +1044,10 @@ function AiLearningPathwaysContent() {
   const CARDS_PER_PAGE = 9
   const [page, setPage] = useState(0)
   useEffect(() => { setPage(0) }, [activeTab, activeSubs, courseSearch, vendorFilter, sortBy, activeLevels, activeDurations])
+  useEffect(() => { setEnquiryStep(null) }, [activeTab, activeSubs, page])
+  useEffect(() => {
+    if (enquiryStep) enquiryFormRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' })
+  }, [enquiryStep])
   const totalPages = Math.max(1, Math.ceil(sortedSteps.length / CARDS_PER_PAGE))
   const pagedSteps = sortedSteps.slice(page * CARDS_PER_PAGE, page * CARDS_PER_PAGE + CARDS_PER_PAGE)
   const isLastPage = page === totalPages - 1
@@ -886,9 +1071,12 @@ function AiLearningPathwaysContent() {
               Nine ways into AI — by role or by technology — each broken into focused AI course categories, from Leadership and Governance to Data Science, Industries, and Security.
             </p>
             <div className="flex flex-wrap items-center justify-center lg:justify-start gap-4">
-              <button type="button" onClick={() => setAdviceModalOpen(true)} className="inline-flex items-center gap-2 rounded-xl px-7 py-3.5 text-sm font-bold text-white transition-all hover:opacity-90 active:scale-[0.98]" style={{ background: '#1DA7E0', boxShadow: '0 8px 24px rgba(29,167,224,0.35)' }}>
-                Get Free Advice
-              </button>
+              <RequestInfoModal
+                courseTitle="AI Learning Pathways"
+                courseCode="AI-LP"
+                triggerLabel="Get Free Advice"
+                triggerClassName="inline-flex items-center gap-2 rounded-xl px-7 py-3.5 text-sm font-bold text-white transition-all hover:opacity-90 active:scale-[0.98] bg-[#1DA7E0] shadow-[0_8px_24px_rgba(29,167,224,0.35)]"
+              />
               <a href="#pathways" className="inline-flex items-center gap-2 rounded-xl px-7 py-3.5 text-sm font-bold text-white transition-all hover:bg-white/10 active:scale-[0.98]" style={{ background: 'transparent', border: '1.5px solid rgba(255,255,255,0.4)' }}>
                 Find my pathway
                 <svg aria-hidden="true" focusable="false" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#fff" strokeWidth={2.2}><path strokeLinecap="round" strokeLinejoin="round" d="M12 5v14m-7-7l7 7 7-7" /></svg>
@@ -1208,13 +1396,12 @@ function AiLearningPathwaysContent() {
                   <div style={{ fontSize: 15, fontWeight: 700, color: '#071e2e', lineHeight: 1.2 }}>{catLabel}</div>
                   <div style={{ fontSize: 12, color: '#6b8299', marginTop: 3, lineHeight: 1.4 }}>{catDesc}</div>
                 </div>
-                <a
-                  href="/contact"
-                  className="flex-shrink-0 hover:brightness-110"
-                  style={{ padding: '7px 14px', fontSize: 12, fontWeight: 700, borderRadius: 8, background: '#0694D1', color: '#fff', whiteSpace: 'nowrap', boxShadow: '0 3px 10px rgba(6,148,209,0.30)' }}
-                >
-                  Request More Info
-                </a>
+                <RequestInfoModal
+                  courseTitle={catLabel}
+                  courseCode="AI-LP"
+                  triggerLabel="Request More Info"
+                  triggerClassName="flex-shrink-0 whitespace-nowrap rounded-lg bg-[#0694D1] px-3.5 py-[7px] text-xs font-bold text-white shadow-[0_3px_10px_rgba(6,148,209,0.30)] hover:brightness-110"
+                />
               </div>
 
               <div className="flex flex-wrap items-center gap-2" style={{ padding: '10px 14px', borderBottom: '1px solid #e3eef4' }}>
@@ -1305,20 +1492,41 @@ function AiLearningPathwaysContent() {
               <div style={{ padding: '16px 18px 24px' }}>
                 <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
                   {pagedSteps.map((s, i) => (
-                    <StepCard key={`${s.title}-${page}-${i}`} step={s} index={i + 1} />
+                    <StepCard key={`${s.title}-${page}-${i}`} step={s} index={i + 1} onEnquire={setEnquiryStep} />
                   ))}
                   {isLastPage && !courseSearch && !facetsActive && remainingCount > 0 && (
                     <StepCard
                       step={{ title: `+${remainingCount} more ${catLabel} courses`, duration: 'Full list coming soon', price: 'Browse courses', href: '#' }}
                       index={pagedSteps.length + 1}
                       bonus
+                      onEnquire={setEnquiryStep}
                     />
                   )}
                 </div>
+
+                {enquiryStep && (
+                  <div ref={enquiryFormRef} style={{ marginTop: 24, position: 'relative', borderRadius: 16, overflow: 'hidden' }}>
+                    <button
+                      type="button"
+                      onClick={() => setEnquiryStep(null)}
+                      aria-label="Close enquiry form"
+                      style={{ position: 'absolute', top: 12, right: 12, zIndex: 10, width: 30, height: 30, borderRadius: '50%', background: 'rgba(9,49,72,0.08)', border: 'none', color: '#093148', cursor: 'pointer', fontSize: 14 }}
+                    >
+                      ✕
+                    </button>
+                    <RequestInfoForm courseTitle={enquiryStep.title} courseCode={enquiryStep.code ?? 'AI-LP'} />
+                  </div>
+                )}
+
                 {sortedSteps.length === 0 && (
-                  <p className="text-sm text-center py-10" style={{ color: '#7a93a8' }}>
-                    {courseSearch ? <>No courses match &quot;{courseSearch}&quot;.</> : 'No courses match the selected filters.'}
-                  </p>
+                  <div className="text-center py-10">
+                    <p className="text-sm mb-2" style={{ color: '#7a93a8' }}>
+                      {courseSearch ? <>No courses match &quot;{courseSearch}&quot;.</> : 'No courses match the selected filters.'}
+                    </p>
+                    <a href="/corporate-it-training-courses" className="text-sm font-bold hover:underline" style={{ color: '#0694D1' }}>
+                      Browse all courses →
+                    </a>
+                  </div>
                 )}
 
                 {/* Pagination — matches the Microsoft page's pill pagination style */}
@@ -1368,12 +1576,40 @@ function AiLearningPathwaysContent() {
                     </div>
                   </div>
                 )}
+
+                <div
+                  className="flex flex-wrap items-center justify-between gap-4"
+                  style={{ marginTop: 16, padding: '18px 22px', borderRadius: 14, background: 'linear-gradient(90deg, #eaf6fd, #f5fbff)', border: '1px solid #d7ecf9' }}
+                >
+                  <div>
+                    <p className="font-bold text-[15px]" style={{ color: '#0d1b2a', marginBottom: 4 }}>Not sure which batch or format suits you?</p>
+                    <p className="text-[13px]" style={{ color: '#5b7690' }}>Tell us your goal and schedule — a Koenig training advisor will help you choose the right option.</p>
+                  </div>
+                  <div className="flex flex-shrink-0 items-center gap-3">
+                    <RequestInfoModal
+                      courseTitle={catLabel}
+                      courseCode="AI-LP"
+                      triggerLabel="Talk to a Training Advisor"
+                      triggerClassName="whitespace-nowrap rounded-[10px] bg-[#0694D1] px-[22px] py-[11px] text-[13px] font-bold text-white shadow-[0_4px_14px_rgba(6,148,209,0.3)] hover:brightness-110"
+                    />
+                    <a
+                      href="/corporate-it-training-courses"
+                      className="hover:brightness-110"
+                      style={{ padding: '11px 22px', fontSize: 13, fontWeight: 700, borderRadius: 10, background: '#fff', color: '#0694D1', whiteSpace: 'nowrap', border: '1.5px solid #B5D4F4' }}
+                    >
+                      Browse All Courses
+                    </a>
+                  </div>
+                </div>
               </div>
             </div>
           </div>
           </div>
         </div>
       </section>
+
+      {/* ── REQUEST MORE INFO — same form as az-104, always open on the page ── */}
+      <RequestInfoForm courseTitle="AI Learning Pathways" courseCode="AI-LP" />
 
       {/* ── RELATED AI PAGES ─────────────────────────────────────── */}
       <section className="px-4 lg:px-[50px]" style={{ background: '#fff' }}>
@@ -1439,6 +1675,76 @@ function AiLearningPathwaysContent() {
         </div>
       </section>
 
+      {/* ── LEARNING THAT FITS YOUR LIFE ──────────────────────────── */}
+      <LearningFormatsSlider />
+
+      {/* ── TESTIMONIALS — horizontal scroll ─────────────────────── */}
+      <section className="px-4 lg:px-[50px] py-[50px] sm:py-[64px]" style={{ background: '#f7fbfd' }}>
+        <style>{`
+          .ailp-testi-row { scrollbar-width: none; }
+          .ailp-testi-row::-webkit-scrollbar { display: none; }
+        `}</style>
+        <div className="mx-auto max-w-7xl">
+          <div className="text-center mb-10">
+            <h2 className="font-extrabold text-[26px] sm:text-[38px] leading-tight mb-3" style={{ color: '#0d1b2a' }}>What learners say about their AI pathway</h2>
+            <p className="text-sm sm:text-base mx-auto" style={{ color: '#5b7690', maxWidth: 560 }}>
+              Real feedback from people who picked a pathway on this page and booked their first course.
+            </p>
+          </div>
+          <div
+            ref={testiRowRef}
+            className="ailp-testi-row flex gap-5 overflow-x-auto"
+            style={{ scrollSnapType: 'x mandatory', paddingBottom: 8 }}
+            onMouseEnter={() => { testiHoverRef.current = true }}
+            onMouseLeave={() => { testiHoverRef.current = false }}
+            onScroll={updateTestiBounds}
+          >
+            {AI_LP_TESTIMONIALS.map(t => {
+              return (
+                <div
+                  key={t.name}
+                  className="flex-shrink-0"
+                  style={{ width: 300, scrollSnapAlign: 'start', borderRadius: 16, overflow: 'hidden', background: '#fff', border: '1px solid #DCEEFB', boxShadow: '0 2px 12px rgba(6,148,209,0.07)', display: 'flex', flexDirection: 'column' }}
+                >
+                  <div style={{ flex: 1, display: 'flex', flexDirection: 'column', padding: '18px 18px 14px' }}>
+                    <div style={{ marginBottom: 8, fontSize: 13, color: '#FBBF24' }}>★★★★★</div>
+                    <p style={{ margin: '0 0 14px', fontSize: 13, lineHeight: 1.7, color: '#2d4a6a', flex: 1, display: '-webkit-box', WebkitLineClamp: 5, WebkitBoxOrient: 'vertical', overflow: 'hidden' }}>&quot;{t.quote}&quot;</p>
+                    <div style={{ minWidth: 0 }}>
+                      <p style={{ margin: 0, fontSize: 13, fontWeight: 700, color: '#0d1b2a', lineHeight: 1.3 }}>{t.name}</p>
+                      <p style={{ margin: 0, fontSize: 11, fontWeight: 600, color: '#0694D1' }}>{t.role}</p>
+                    </div>
+                  </div>
+                  <div className="flex items-center justify-between" style={{ borderTop: '1px solid #E8F4FA', background: '#F8FCFF', padding: '10px 18px' }}>
+                    <p style={{ margin: 0, fontSize: 11, fontWeight: 700, color: '#0d1b2a' }}>{t.pathway} Learner</p>
+                    <span style={{ background: '#E8F4FA', color: '#0569a8', borderRadius: 20, padding: '2px 10px', fontSize: 11, fontWeight: 700 }}>✓ Verified</span>
+                  </div>
+                </div>
+              )
+            })}
+          </div>
+          <div className="flex items-center justify-center" style={{ gap: 16, marginTop: 20 }}>
+            <button
+              type="button"
+              onClick={() => scrollTesti('left')}
+              disabled={testiAtStart}
+              aria-label="Previous"
+              style={{ width: 36, height: 36, borderRadius: '50%', border: '1px solid rgba(6,148,209,0.3)', background: 'rgba(6,148,209,0.08)', color: '#0694D1', cursor: testiAtStart ? 'default' : 'pointer', opacity: testiAtStart ? 0.35 : 1, display: 'flex', alignItems: 'center', justifyContent: 'center' }}
+            >
+              <svg aria-hidden="true" focusable="false" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2.5} strokeLinecap="round" strokeLinejoin="round"><polyline points="15 18 9 12 15 6" /></svg>
+            </button>
+            <button
+              type="button"
+              onClick={() => scrollTesti('right')}
+              disabled={testiAtEnd}
+              aria-label="Next"
+              style={{ width: 36, height: 36, borderRadius: '50%', border: '1px solid rgba(6,148,209,0.3)', background: 'rgba(6,148,209,0.08)', color: '#0694D1', cursor: testiAtEnd ? 'default' : 'pointer', opacity: testiAtEnd ? 0.35 : 1, display: 'flex', alignItems: 'center', justifyContent: 'center' }}
+            >
+              <svg aria-hidden="true" focusable="false" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2.5} strokeLinecap="round" strokeLinejoin="round"><polyline points="9 18 15 12 9 6" /></svg>
+            </button>
+          </div>
+        </div>
+      </section>
+
       {/* ── FAQ ──────────────────────────────────────────────────── */}
       <section className="px-4 lg:px-[50px] relative overflow-hidden pt-[50px] pb-[50px] sm:pt-[70px] sm:pb-[70px]" style={{ background: '#f0f9ff' }}>
         <div className="pointer-events-none absolute left-0 bottom-0 h-[450px] w-[450px] rounded-full" style={{ background: 'radial-gradient(circle, rgba(6,148,209,0.30) 0%, transparent 70%)' }} />
@@ -1452,9 +1758,12 @@ function AiLearningPathwaysContent() {
             <p className="text-sm sm:text-base mb-8" style={{ color: '#5b7690' }}>
               Still deciding which pathway fits? A learning advisor can map one to your team in a 15-minute call.
             </p>
-            <a href="/contact" className="inline-block rounded-lg px-6 py-3 text-sm font-bold tracking-wide text-white transition-all hover:opacity-90 active:scale-[0.98]" style={{ background: '#0694D1' }}>
-              Talk to an Advisor
-            </a>
+            <RequestInfoModal
+              courseTitle="AI Learning Pathways"
+              courseCode="AI-LP"
+              triggerLabel="Talk to an Advisor"
+              triggerClassName="inline-block rounded-lg bg-[#0694D1] px-6 py-3 text-sm font-bold tracking-wide text-white transition-all hover:opacity-90 active:scale-[0.98]"
+            />
           </div>
 
           <div className="rounded-3xl px-6 sm:px-8" style={{ background: '#fff', boxShadow: '0 20px 50px rgba(6,148,209,0.12)' }}>
@@ -1494,33 +1803,18 @@ function AiLearningPathwaysContent() {
             Talk to a learning advisor — they&apos;ll map the right pathway to your team in a 15-minute call.
           </p>
           <div className="flex flex-wrap items-center justify-center gap-4">
-            <button type="button" onClick={() => setAdviceModalOpen(true)} className="inline-flex items-center gap-2 rounded-xl px-7 py-3.5 text-sm font-bold text-white transition-all hover:opacity-90 active:scale-[0.98]" style={{ background: '#1DA7E0', boxShadow: '0 8px 24px rgba(29,167,224,0.35)' }}>
-              Get Free Advice
-            </button>
+            <RequestInfoModal
+              courseTitle="AI Learning Pathways"
+              courseCode="AI-LP"
+              triggerLabel="Get Free Advice"
+              triggerClassName="inline-flex items-center gap-2 rounded-xl px-7 py-3.5 text-sm font-bold text-white transition-all hover:opacity-90 active:scale-[0.98] bg-[#1DA7E0] shadow-[0_8px_24px_rgba(29,167,224,0.35)]"
+            />
             <a href="#pathways" className="inline-flex items-center gap-2 rounded-xl px-7 py-3.5 text-sm font-bold text-white transition-all hover:bg-white/10 active:scale-[0.98]" style={{ background: 'transparent', border: '1.5px solid rgba(255,255,255,0.4)' }}>
               Browse Pathways
             </a>
           </div>
         </div>
       </section>
-
-      {adviceModalOpen && (
-        <div
-          onClick={e => { if (e.target === e.currentTarget) setAdviceModalOpen(false) }}
-          style={{ position: 'fixed', inset: 0, zIndex: 500, background: 'rgba(0,0,0,0.8)', backdropFilter: 'blur(10px)', display: 'flex', alignItems: 'flex-start', justifyContent: 'center', padding: '24px 20px', overflowY: 'auto' }}
-        >
-          <div style={{ background: 'linear-gradient(160deg,#091e30 0%,#071525 100%)', border: '1px solid rgba(6,148,209,0.25)', borderRadius: 24, padding: '28px 32px', maxWidth: 640, width: '100%', position: 'relative', margin: 'auto', boxShadow: '0 24px 80px rgba(0,0,0,0.6)' }}>
-            <button
-              onClick={() => setAdviceModalOpen(false)}
-              aria-label="Close"
-              style={{ position: 'absolute', top: 16, right: 16, background: 'rgba(255,255,255,0.08)', border: 'none', color: 'rgba(255,255,255,0.5)', width: 32, height: 32, borderRadius: '50%', cursor: 'pointer', fontSize: 18, display: 'flex', alignItems: 'center', justifyContent: 'center' }}
-            >
-              ✕
-            </button>
-            <AdviceLeadForm onClose={() => setAdviceModalOpen(false)} />
-          </div>
-        </div>
-      )}
 
       <SiteFooter />
     </div>
