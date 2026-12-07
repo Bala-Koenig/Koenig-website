@@ -51,12 +51,12 @@ const careers = [
 ];
 
 const certifications = [
-  { code: "PL-900", name: "Fundamentals",          level: "Entry"     },
-  { code: "PL-100", name: "App Maker",              level: "Associate" },
-  { code: "PL-200", name: "Functional Consultant",  level: "Associate" },
-  { code: "PL-300", name: "Data Analyst",           level: "Associate" },
-  { code: "PL-400", name: "Developer",              level: "Associate" },
-  { code: "PL-600", name: "Solution Architect",     level: "Expert"    },
+  { code: "PL-900", name: "Fundamentals",          level: "Beginner"     },
+  { code: "PL-100", name: "App Maker",              level: "Intermediate" },
+  { code: "PL-200", name: "Functional Consultant",  level: "Intermediate" },
+  { code: "PL-300", name: "Data Analyst",           level: "Intermediate" },
+  { code: "PL-400", name: "Developer",              level: "Intermediate" },
+  { code: "PL-600", name: "Solution Architect",     level: "Advanced"    },
 ];
 
 export default function CareerPaths() {

@@ -4,6 +4,12 @@ import { useState, useRef } from "react";
 
 const jobRoles = ["Azure Administrator", "Cloud Engineer", "Systems Administrator", "DevOps Engineer", "Infrastructure Engineer", "Cloud Consultant"];
 const companies = ["Microsoft", "Amazon", "Deloitte", "Accenture", "Wipro", "Infosys", "TCS", "Capgemini", "IBM", "Google"];
+const whoShouldAttend = [
+  { text: "IT professionals and sysadmins moving on-prem infrastructure skills to Azure", fit: true },
+  { text: "Candidates preparing for the AZ-104 exam to earn the Azure Administrator Associate certification", fit: true },
+  { text: "Team members responsible for identity, storage, compute, and virtual networks in Azure", fit: true },
+  { text: "Not for complete beginners — basic networking and Windows/Linux admin experience recommended", fit: false },
+];
 
 function PagedCards<T>({ items, page, setPage, renderCard, desktopCols = 3 }: {
   items: T[];
@@ -14,7 +20,7 @@ function PagedCards<T>({ items, page, setPage, renderCard, desktopCols = 3 }: {
 }) {
   const totalPages = items.length;
   const touchX = useRef(0);
-  const colClass = desktopCols === 3 ? "md:grid-cols-3" : "md:grid-cols-2";
+  const colClass = desktopCols === 4 ? "md:grid-cols-2 lg:grid-cols-4" : desktopCols === 3 ? "md:grid-cols-3" : "md:grid-cols-2";
 
   return (
     <>
@@ -108,6 +114,31 @@ export function CareerOutcomesSection() {
       </ul>
     </div>,
 
+    /* Who Should Attend */
+    <div key="who-should-attend" className="relative overflow-hidden rounded-2xl border border-violet-100 bg-white p-6 shadow-sm">
+      <div className="absolute inset-x-0 top-0 h-[2px] bg-gradient-to-r from-violet-400/60 via-purple-400/80 to-violet-400/30" />
+      <div className="mb-4 flex h-11 w-11 items-center justify-center rounded-xl bg-gradient-to-br from-violet-500 to-purple-400 text-white shadow-md shadow-violet-500/25">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+          <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><polyline points="19 11 21 13 17 17"/>
+        </svg>
+      </div>
+      <h3 className="mb-3 text-sm font-bold text-koenig-dark">Who Should Attend</h3>
+      <ul className="space-y-2">
+        {whoShouldAttend.map((item) => (
+          <li key={item.text} className="flex items-start gap-2.5 text-xs text-koenig-gray">
+            <span className={`mt-0.5 flex h-4 w-4 shrink-0 items-center justify-center rounded-full ${item.fit ? "bg-violet-100 text-violet-600" : "bg-rose-100 text-rose-500"}`}>
+              {item.fit ? (
+                <svg width="7" height="7" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+              ) : (
+                <svg width="7" height="7" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+              )}
+            </span>
+            {item.text}
+          </li>
+        ))}
+      </ul>
+    </div>,
+
     /* Companies Hiring */
     <div key="companies" className="relative overflow-hidden rounded-2xl border border-cyan-100 bg-white p-6 shadow-sm">
       <div className="absolute inset-x-0 top-0 h-[2px] bg-gradient-to-r from-cyan-400/60 via-sky-400/80 to-cyan-400/30" />
@@ -162,7 +193,7 @@ export function CareerOutcomesSection() {
           items={cards}
           page={page}
           setPage={setPage}
-          desktopCols={3}
+          desktopCols={4}
           renderCard={(card) => card}
         />
       </div>

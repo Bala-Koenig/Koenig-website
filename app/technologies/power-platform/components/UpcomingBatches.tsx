@@ -29,9 +29,9 @@ const LEVEL_ICON: Record<string, JSX.Element> = {
 };
 
 const LEVEL_LABEL: Record<string, string> = {
-  fund: "Fundamentals",
-  assoc: "Associate",
-  expert: "Expert",
+  fund: "Beginner",
+  assoc: "Intermediate",
+  expert: "Advanced",
 };
 
 function BatchCard({ b, onSyllabus }: { b: typeof BATCHES[0]; onSyllabus: () => void }) {

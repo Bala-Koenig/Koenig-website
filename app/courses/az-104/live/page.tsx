@@ -221,18 +221,18 @@ const sampleRatingDistribution = [
 ];
 
 const sampleRelatedCourses = [
-  { code: "AZ-900", title: "Microsoft Azure Fundamentals", vendor: "Microsoft", level: "Fundamentals", duration: "8 Hours (1 Day)", price: "$595", nextDate: "Mar 10, 2026" },
-  { code: "AZ-305", title: "Designing Microsoft Azure Infrastructure Solutions", vendor: "Microsoft", level: "Expert", duration: "32 Hours (4 Days)", price: "$1,495", nextDate: "Mar 17, 2026" },
-  { code: "AZ-400", title: "Designing & Implementing Microsoft DevOps Solutions", vendor: "Microsoft", level: "Expert", duration: "32 Hours (4 Days)", price: "$1,495", nextDate: "Apr 7, 2026" },
-  { code: "AZ-500", title: "Microsoft Azure Security Technologies", vendor: "Microsoft", level: "Associate", duration: "32 Hours (4 Days)", price: "$1,395", nextDate: "Mar 24, 2026" },
-  { code: "AZ-204", title: "Developing Solutions for Microsoft Azure", vendor: "Microsoft", level: "Associate", duration: "40 Hours (5 Days)", price: "$1,495", nextDate: "Apr 14, 2026" },
-  { code: "SC-200", title: "Microsoft Security Operations Analyst", vendor: "Microsoft", level: "Associate", duration: "32 Hours (4 Days)", price: "$1,395", nextDate: "Apr 21, 2026" },
+  { code: "AZ-900", title: "Microsoft Azure Fundamentals", vendor: "Microsoft", level: "Beginner", duration: "8 Hours (1 Day)", price: "$595", nextDate: "Mar 10, 2026" },
+  { code: "AZ-305", title: "Designing Microsoft Azure Infrastructure Solutions", vendor: "Microsoft", level: "Advanced", duration: "32 Hours (4 Days)", price: "$1,495", nextDate: "Mar 17, 2026" },
+  { code: "AZ-400", title: "Designing & Implementing Microsoft DevOps Solutions", vendor: "Microsoft", level: "Advanced", duration: "32 Hours (4 Days)", price: "$1,495", nextDate: "Apr 7, 2026" },
+  { code: "AZ-500", title: "Microsoft Azure Security Technologies", vendor: "Microsoft", level: "Intermediate", duration: "32 Hours (4 Days)", price: "$1,395", nextDate: "Mar 24, 2026" },
+  { code: "AZ-204", title: "Developing Solutions for Microsoft Azure", vendor: "Microsoft", level: "Intermediate", duration: "40 Hours (5 Days)", price: "$1,495", nextDate: "Apr 14, 2026" },
+  { code: "SC-200", title: "Microsoft Security Operations Analyst", vendor: "Microsoft", level: "Intermediate", duration: "32 Hours (4 Days)", price: "$1,395", nextDate: "Apr 21, 2026" },
 ];
 
 const sampleCertPath = [
-  { tier: "Fundamentals", certs: [{ code: "AZ-900", name: "Azure Fundamentals", current: false, note: "New to Azure? Start here first" }] },
-  { tier: "Associate", certs: [{ code: "AZ-104", name: "Azure Administrator", current: true }, { code: "AZ-204", name: "Azure Developer", current: false }] },
-  { tier: "Expert", certs: [{ code: "AZ-305", name: "Azure Solutions Architect", current: false }, { code: "AZ-400", name: "Azure DevOps Engineer", current: false }] },
+  { tier: "Beginner", certs: [{ code: "AZ-900", name: "Azure Fundamentals", current: false, note: "New to Azure? Start here first" }] },
+  { tier: "Intermediate", certs: [{ code: "AZ-104", name: "Azure Administrator", current: true }, { code: "AZ-204", name: "Azure Developer", current: false }] },
+  { tier: "Advanced", certs: [{ code: "AZ-305", name: "Azure Solutions Architect", current: false }, { code: "AZ-400", name: "Azure DevOps Engineer", current: false }] },
   { tier: "Specialty", certs: [{ code: "AZ-500", name: "Azure Security Engineer", current: false }] },
 ];
 
@@ -397,7 +397,7 @@ export default async function CourseLiveDataPage() {
                 </span>
                 <span className="inline-flex items-center gap-1.5 rounded-full border border-white/20 bg-white/10 px-3 py-1 text-xs font-medium text-white/75">
                   <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><circle cx="12" cy="8" r="6"/><path d="M8.56 2.75c4.37 6.03 6.02 9.42 8.03 17.72m2.54-15.38c-3.72 4.35-8.94 5.66-16.88 5.85m19.5 1.9c-3.5-.93-6.63-.82-8.94 0-2.58.92-5.01 2.86-7.44 6.32"/></svg>
-                  Associate
+                  Intermediate
                 </span>
                 {isPopular && (
                   <span className="inline-flex items-center gap-1.5 rounded-full border border-green-500/40 bg-green-500/20 px-3 py-1 text-xs font-semibold text-green-400">
@@ -727,7 +727,7 @@ export default async function CourseLiveDataPage() {
                 {[
                   { label: "Course Code", value: courseCode, isReal: true },
                   { label: "Duration", value: `${hours} Hours (${durationDays} Days)`, isReal: true },
-                  { label: "Level", value: "Associate", isReal: false },
+                  { label: "Level", value: "Intermediate", isReal: false },
                   { label: "Vendor", value: vendor, isReal: true },
                   { label: "Format", value: "Live Online / Classroom", isReal: true },
                   { label: "Certification", value: examName || "Azure Administrator Associate", isReal: !!examName },
@@ -882,9 +882,9 @@ export default async function CourseLiveDataPage() {
                 <SampleData>
                   <div className="space-y-3">
                     {[
-                      { step: "AZ-900", label: "Azure Fundamentals", tier: "Fundamentals", active: false },
-                      { step: "AZ-104", label: "Azure Administrator", tier: "Associate", active: true },
-                      { step: "AZ-305", label: "Azure Solutions Architect", tier: "Expert", active: false },
+                      { step: "AZ-900", label: "Azure Fundamentals", tier: "Beginner", active: false },
+                      { step: "AZ-104", label: "Azure Administrator", tier: "Intermediate", active: true },
+                      { step: "AZ-305", label: "Azure Solutions Architect", tier: "Advanced", active: false },
                     ].map((item, i) => (
                       <div key={item.step} className="flex items-center gap-4">
                         <div className="flex flex-col items-center">
@@ -1534,9 +1534,9 @@ export default async function CourseLiveDataPage() {
                       {c.code}
                     </span>
                     <span className={`rounded-full px-2 py-0.5 text-[10px] font-medium ${
-                      c.level === "Expert"
+                      c.level === "Advanced"
                         ? "bg-purple-50 text-purple-700"
-                        : c.level === "Fundamentals"
+                        : c.level === "Beginner"
                         ? "bg-green-50 text-green-700"
                         : "bg-blue-50 text-blue-700"
                     }`} style={undefined}>

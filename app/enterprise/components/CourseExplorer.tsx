@@ -402,9 +402,9 @@ export default function CourseExplorer() {
   }, [currentPage, totalPages]);
 
   const LEVELS = [
-    { key: "fund",   label: "Fundamentals", count: levelCounts.fund   },
-    { key: "assoc",  label: "Associate",    count: levelCounts.assoc  },
-    { key: "expert", label: "Expert",       count: levelCounts.expert },
+    { key: "fund",   label: "Beginner",     count: levelCounts.fund   },
+    { key: "assoc",  label: "Intermediate", count: levelCounts.assoc  },
+    { key: "expert", label: "Advanced",     count: levelCounts.expert },
   ];
 
   const filteredTechList = technologies.filter(
@@ -612,11 +612,11 @@ export default function CourseExplorer() {
                     <div style={{ display: "flex", alignItems: "center", marginBottom: 6, marginTop: -8 }}>
                       <span className={`cert-badge ${course.level}`}>
                         {course.level === "fund" ? (
-                          <><svg width="9" height="9" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"><path d="M12 22V12"/><path d="M5 3a7 7 0 0 0 7 7 7 7 0 0 0 7-7"/></svg>Fundamentals</>
+                          <><svg width="9" height="9" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"><path d="M12 22V12"/><path d="M5 3a7 7 0 0 0 7 7 7 7 0 0 0 7-7"/></svg>Beginner</>
                         ) : course.level === "assoc" ? (
-                          <><svg width="9" height="9" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"><path d="M12 2l2.4 7.4H22l-6.2 4.5 2.4 7.4L12 17l-6.2 4.3 2.4-7.4L2 9.4h7.6z"/></svg>Associate</>
+                          <><svg width="9" height="9" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"><path d="M12 2l2.4 7.4H22l-6.2 4.5 2.4 7.4L12 17l-6.2 4.3 2.4-7.4L2 9.4h7.6z"/></svg>Intermediate</>
                         ) : (
-                          <><svg width="9" height="9" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"><path d="M2 7l4 9h12l4-9-6 4-4-6-4 6z"/></svg>Expert</>
+                          <><svg width="9" height="9" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"><path d="M2 7l4 9h12l4-9-6 4-4-6-4 6z"/></svg>Advanced</>
                         )}
                       </span>
                     </div>

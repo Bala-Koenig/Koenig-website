@@ -18,6 +18,7 @@ import { BannerReadMore } from "./components/banner-read-more";
 import { ScrollToTop } from "./components/scroll-to-top";
 import { BreadcrumbTechDropdown } from "./components/breadcrumb-tech-dropdown";
 import { AudienceCards } from "./components/audience-cards";
+import { SaveCourseButton } from "@/components/SaveCourseButton";
 import Link from "next/link";
 import { User, Users, Clock, Globe } from "lucide-react";
 
@@ -37,7 +38,7 @@ const course = {
   vendor: "Microsoft",
   relatedTechnologies: [] as string[],
   technology: "Cloud Computing",
-  level: "Associate",
+  level: "Intermediate",
   duration: "32 Hours (4 Days)",
   format: "Live Online / Classroom",
   price: "INR 1,295",
@@ -266,6 +267,12 @@ export default function CoursePageDesign() {
                     Guaranteed-to-Run
                   </span>
                 )}
+                <SaveCourseButton
+                  courseId={course.code}
+                  courseTitle={course.title}
+                  variant="dark"
+                  size={30}
+                />
               </div>
 
               {/* Title with Associate badge inline */}

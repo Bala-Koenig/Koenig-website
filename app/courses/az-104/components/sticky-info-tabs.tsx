@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState, useCallback } from "react";
+import { useEffect, useRef, useState } from "react";
 
 /* ------------------------------------------------------------------ */
 /*  Types                                                               */
@@ -27,100 +27,16 @@ interface StickyInfoTabsProps {
 }
 
 /* ------------------------------------------------------------------ */
-/*  Tab config                                                          */
-/* ------------------------------------------------------------------ */
-
-const TABS = [
-  {
-    id: "lab",
-    label: "Hands-On Lab",
-    icon: (
-      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-        <path d="M9 3H5a2 2 0 0 0-2 2v4m6-6h10a2 2 0 0 1 2 2v4M9 3v18m0 0h10a2 2 0 0 0 2-2v-4M9 21H5a2 2 0 0 1-2-2v-4m0 0h18"/>
-      </svg>
-    ),
-  },
-  {
-    id: "career",
-    label: "Career Outcomes",
-    icon: (
-      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-        <polyline points="23 6 13.5 15.5 8.5 10.5 1 18"/><polyline points="17 6 23 6 23 12"/>
-      </svg>
-    ),
-  },
-] as const;
-
-type TabId = (typeof TABS)[number]["id"];
-
-/* ------------------------------------------------------------------ */
 /*  Career Outcomes data                                                */
 /* ------------------------------------------------------------------ */
 
 const jobRoles = ["Azure Administrator", "Cloud Engineer", "Systems Administrator", "DevOps Engineer", "Infrastructure Engineer", "Cloud Consultant"];
 const companies = ["Microsoft", "Amazon", "Deloitte", "Accenture", "Wipro", "Infosys", "TCS", "Capgemini", "IBM", "Google"];
-
-/* ------------------------------------------------------------------ */
-/*  Hands-On Lab data                                                   */
-/* ------------------------------------------------------------------ */
-
-const labFeatures = [
-  {
-    title: "Live Azure Sandbox",
-    desc: "Practice in a real Azure subscription with full access to services covered in the course.",
-    icon: (
-      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
-        <path d="M18 10h-1.26A8 8 0 1 0 9 20h9a5 5 0 0 0 0-10z"/>
-      </svg>
-    ),
-    stat: "Real Azure",
-    bubble: "bg-koenig-blue/10 text-koenig-blue",
-    accent: "from-koenig-blue/50 via-cyan-400/60 to-koenig-blue/30",
-    border: "border-koenig-blue/10",
-    badge: "bg-koenig-blue/8 text-koenig-blue",
-  },
-  {
-    title: "30+ Guided Labs",
-    desc: "Step-by-step lab exercises designed to reinforce each module with practical, hands-on tasks.",
-    icon: (
-      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
-        <path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/>
-      </svg>
-    ),
-    stat: "30+",
-    bubble: "bg-indigo-50 text-indigo-600",
-    accent: "from-indigo-400/50 via-blue-400/60 to-indigo-400/30",
-    border: "border-indigo-100",
-    badge: "bg-indigo-50 text-indigo-600",
-  },
-  {
-    title: "Lab Manual Included",
-    desc: "Comprehensive lab guide with detailed instructions, screenshots, and troubleshooting tips.",
-    icon: (
-      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
-        <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/>
-      </svg>
-    ),
-    stat: "Full Guide",
-    bubble: "bg-teal-50 text-teal-600",
-    accent: "from-teal-400/50 via-cyan-400/60 to-teal-400/30",
-    border: "border-teal-100",
-    badge: "bg-teal-50 text-teal-600",
-  },
-  {
-    title: "Post-Training Access",
-    desc: "30 days of extended lab access after your training ends so you can continue practicing.",
-    icon: (
-      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
-        <circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/>
-      </svg>
-    ),
-    stat: "30 Days",
-    bubble: "bg-sky-50 text-sky-600",
-    accent: "from-sky-400/50 via-cyan-400/60 to-sky-400/30",
-    border: "border-sky-100",
-    badge: "bg-sky-50 text-sky-600",
-  },
+const whoShouldAttend = [
+  { text: "IT professionals and sysadmins moving on-prem infrastructure skills to Azure", fit: true },
+  { text: "Candidates preparing for the AZ-104 exam to earn the Azure Administrator Associate certification", fit: true },
+  { text: "Team members responsible for identity, storage, compute, and virtual networks in Azure", fit: true },
+  { text: "Not for complete beginners — basic networking and Windows/Linux admin experience recommended", fit: false },
 ];
 
 /* ------------------------------------------------------------------ */
@@ -205,8 +121,6 @@ const SALARY: Record<string, SalaryData> = {
 };
 
 export function StickyInfoTabs(_props: StickyInfoTabsProps = {}) {
-  const [active, setActive] = useState<TabId>("lab");
-  const [labPage, setLabPage] = useState(0);
   const [careerPage, setCareerPage] = useState(0);
   const [country, setCountry] = useState<string>("default");
 
@@ -215,47 +129,6 @@ export function StickyInfoTabs(_props: StickyInfoTabsProps = {}) {
       .then((r) => r.json())
       .then((d) => { if (d?.country_code) setCountry(d.country_code); })
       .catch(() => {});
-  }, []);
-  const sectionRefs = useRef<Record<TabId, HTMLDivElement | null>>({
-    career: null,
-    lab: null,
-  });
-  const tabBtnRefs = useRef<Record<string, HTMLButtonElement | null>>({});
-
-  /* Scroll active mobile tab into view within the horizontal tab strip only —
-     scrollIntoView (even with block:"nearest") can decide the page itself
-     also needs scrolling, yanking the whole page back to the top. Scroll
-     just the tab strip's own scrollLeft instead. */
-  useEffect(() => {
-    const btn = tabBtnRefs.current[active];
-    const container = btn?.parentElement;
-    if (!btn || !container) return;
-    container.scrollTo({
-      left: btn.offsetLeft - container.clientWidth / 2 + btn.offsetWidth / 2,
-      behavior: "smooth",
-    });
-  }, [active]);
-
-  /* Scroll-spy via IntersectionObserver */
-  useEffect(() => {
-    const observers: IntersectionObserver[] = [];
-
-    (Object.entries(sectionRefs.current) as [TabId, HTMLDivElement | null][]).forEach(([id, el]) => {
-      if (!el) return;
-      const obs = new IntersectionObserver(
-        ([entry]) => { if (entry.isIntersecting) setActive(id); },
-        { rootMargin: "-20% 0px -65% 0px", threshold: 0 }
-      );
-      obs.observe(el);
-      observers.push(obs);
-    });
-
-    return () => observers.forEach((o) => o.disconnect());
-  }, []);
-
-  const scrollTo = useCallback((id: TabId) => {
-    sectionRefs.current[id]?.scrollIntoView({ behavior: "smooth", block: "start" });
-    setActive(id);
   }, []);
 
   const salary = SALARY[country] ?? SALARY.default;
@@ -317,6 +190,35 @@ export function StickyInfoTabs(_props: StickyInfoTabsProps = {}) {
       </ul>
     </div>,
 
+    /* Who Should Attend */
+    <div key="who-should-attend" className="relative overflow-hidden rounded-2xl border border-violet-100 bg-white p-6 shadow-sm">
+      <div className="absolute inset-x-0 top-0 h-[2px] bg-gradient-to-r from-violet-400/60 via-purple-400/80 to-violet-400/30" />
+      <div className="mb-4 flex items-center gap-3">
+        <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-violet-50 text-violet-600">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+            <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><polyline points="19 11 21 13 17 17"/>
+          </svg>
+        </div>
+        <div className="flex flex-1 items-center justify-between">
+          <h3 className="text-sm font-bold text-koenig-dark">Who Should Attend</h3>
+        </div>
+      </div>
+      <ul className="space-y-2">
+        {whoShouldAttend.map((item) => (
+          <li key={item.text} className="flex items-start gap-2.5 text-xs text-koenig-gray">
+            <span className={`mt-0.5 flex h-4 w-4 shrink-0 items-center justify-center rounded-full ${item.fit ? "bg-violet-100 text-violet-600" : "bg-rose-100 text-rose-500"}`}>
+              {item.fit ? (
+                <svg width="7" height="7" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+              ) : (
+                <svg width="7" height="7" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+              )}
+            </span>
+            {item.text}
+          </li>
+        ))}
+      </ul>
+    </div>,
+
     /* Companies Hiring */
     <div key="companies" className="relative overflow-hidden rounded-2xl border border-cyan-100 bg-white p-6 shadow-sm">
       <div className="absolute inset-x-0 top-0 h-[2px] bg-gradient-to-r from-cyan-400/60 via-sky-400/80 to-cyan-400/30" />
@@ -346,133 +248,36 @@ export function StickyInfoTabs(_props: StickyInfoTabsProps = {}) {
 
   return (
     <div className="border-t border-koenig-border bg-white">
-      {/* ── Mobile horizontal tab bar — hidden on mobile ── */}
-
       <div className="mx-auto max-w-7xl px-[15px] sm:px-6 py-[15px] sm:py-10">
-        <div className="flex gap-10 lg:items-start">
 
-          {/* ── Sticky left tab rail ── */}
-          <aside className="hidden lg:block w-56 shrink-0 sticky top-24 self-start">
-            <div className="overflow-hidden rounded-2xl border border-koenig-blue/15 bg-white shadow-[0_8px_32px_rgba(6,148,209,0.18),0_2px_8px_rgba(6,148,209,0.10)]">
-              <div className="h-[3px] bg-gradient-to-r from-koenig-blue via-cyan-400 to-koenig-blue/40" />
+        {/* ── Career Outcomes ── */}
+        <div className="space-y-5">
+          <h2 className="mb-6 text-center text-2xl font-bold text-koenig-dark">
+            Career{" "}
+            <span className="bg-gradient-to-r from-koenig-blue to-cyan-400 bg-clip-text text-transparent">
+              Outcomes
+            </span>
+          </h2>
 
-              <nav className="p-2">
-                {TABS.map((tab) => {
-                  const isActive = active === tab.id;
-                  return (
-                    <button
-                      key={tab.id}
-                      onClick={() => scrollTo(tab.id)}
-                      className={`group relative flex w-full items-center gap-3 rounded-xl px-3 py-3.5 text-left text-sm font-medium transition-all duration-200 ${
-                        isActive
-                          ? "bg-gradient-to-r from-koenig-blue/10 to-cyan-400/5 text-koenig-blue"
-                          : "text-koenig-muted hover:bg-koenig-light hover:text-koenig-dark"
-                      }`}
-                    >
-                      {isActive && (
-                        <span className="absolute left-0 top-2 bottom-2 w-[3px] rounded-full bg-gradient-to-b from-koenig-blue to-cyan-400" />
-                      )}
-                      <span className={`flex-shrink-0 transition-colors ${isActive ? "text-koenig-blue" : "text-koenig-muted group-hover:text-koenig-dark"}`}>
-                        {tab.icon}
-                      </span>
-                      <span className="leading-snug">{tab.label}</span>
-                    </button>
-                  );
-                })}
-              </nav>
-
-              {/* Progress dots */}
-              <div className="flex items-center justify-center gap-2 border-t border-koenig-border/50 py-3">
-                {TABS.map((tab) => (
-                  <button
-                    key={tab.id}
-                    onClick={() => scrollTo(tab.id)}
-                    className={`rounded-full transition-all duration-300 ${
-                      active === tab.id
-                        ? "h-2 w-6 bg-gradient-to-r from-koenig-blue to-cyan-400"
-                        : "h-2 w-2 bg-koenig-border hover:bg-koenig-muted"
-                    }`}
-                    title={tab.label}
-                  />
-                ))}
-              </div>
+          {/* Hero stat banner */}
+          <div className="relative overflow-hidden rounded-2xl border border-koenig-blue/15 bg-white p-8 text-center" style={{ boxShadow: "0 4px 24px rgba(6,148,209,0.10)" }}>
+            <div className="pointer-events-none absolute -right-10 -top-10 h-48 w-48 rounded-full" style={{ background: "radial-gradient(circle, rgba(6,148,209,0.12) 0%, transparent 70%)" }} />
+            <div className="pointer-events-none absolute -left-10 bottom-0 h-40 w-40 rounded-full" style={{ background: "radial-gradient(circle, rgba(77,191,239,0.10) 0%, transparent 70%)" }} />
+            <div className="relative">
+              <div className="mb-1 bg-gradient-to-r from-koenig-blue to-cyan-400 bg-clip-text text-5xl font-bold text-transparent">86%</div>
+              <p className="text-sm text-koenig-muted">of AZ-104 certified professionals report career advancement within 6 months</p>
             </div>
-          </aside>
-
-          {/* ── Scrollable content ── */}
-          <div className="min-w-0 flex-1 space-y-5 sm:space-y-20">
-
-            {/* ── Section 1: Hands-On Lab ── */}
-            <div ref={(el) => { sectionRefs.current.lab = el; }} id="tab-lab">
-              <h2 className="mb-6 text-2xl font-bold text-koenig-dark">
-                Hands-On{" "}
-                <span className="bg-gradient-to-r from-koenig-blue to-cyan-400 bg-clip-text text-transparent">
-                  Lab
-                </span>
-              </h2>
-
-              <PagedCards
-                items={labFeatures}
-                page={labPage}
-                setPage={setLabPage}
-                cols="md:grid-cols-2"
-                renderCard={(f) => (
-                  <div
-                    key={f.title}
-                    className={`group relative overflow-hidden rounded-2xl border ${f.border} bg-white p-6 shadow-sm transition-all hover:shadow-[0_8px_28px_rgba(6,148,209,0.10)] hover:-translate-y-0.5`}
-                  >
-                    <div className={`absolute inset-x-0 top-0 h-[2px] bg-gradient-to-r ${f.accent}`} />
-                    <div className="flex items-start gap-4">
-                      <div className={`flex h-12 w-12 shrink-0 items-center justify-center rounded-xl ${f.bubble}`}>
-                        {f.icon}
-                      </div>
-                      <div className="flex-1">
-                        <div className="mb-1 flex items-center gap-3">
-                          <h3 className="text-sm font-bold text-koenig-dark">{f.title}</h3>
-                          <span className={`rounded-full px-2 py-0.5 text-[9px] font-bold uppercase tracking-widest ${f.badge}`}>
-                            {f.stat}
-                          </span>
-                        </div>
-                        <p className="text-xs leading-relaxed text-koenig-gray">{f.desc}</p>
-                      </div>
-                    </div>
-                  </div>
-                )}
-              />
-            </div>
-
-            {/* ── Section 2: Career Outcomes ── */}
-            <div ref={(el) => { sectionRefs.current.career = el; }} id="tab-career">
-              <h2 className="mb-6 text-2xl font-bold text-koenig-dark">
-                Career{" "}
-                <span className="bg-gradient-to-r from-koenig-blue to-cyan-400 bg-clip-text text-transparent">
-                  Outcomes
-                </span>
-              </h2>
-
-              <div className="space-y-5">
-                {/* Hero stat banner */}
-                <div className="relative overflow-hidden rounded-2xl border border-koenig-blue/15 bg-white p-8 text-center" style={{ boxShadow: "0 4px 24px rgba(6,148,209,0.10)" }}>
-                  <div className="pointer-events-none absolute -right-10 -top-10 h-48 w-48 rounded-full" style={{ background: "radial-gradient(circle, rgba(6,148,209,0.12) 0%, transparent 70%)" }} />
-                  <div className="pointer-events-none absolute -left-10 bottom-0 h-40 w-40 rounded-full" style={{ background: "radial-gradient(circle, rgba(77,191,239,0.10) 0%, transparent 70%)" }} />
-                  <div className="relative">
-                    <div className="mb-1 bg-gradient-to-r from-koenig-blue to-cyan-400 bg-clip-text text-5xl font-bold text-transparent">86%</div>
-                    <p className="text-sm text-koenig-muted">of AZ-104 certified professionals report career advancement within 6 months</p>
-                  </div>
-                </div>
-
-                <PagedCards
-                  items={careerCards}
-                  page={careerPage}
-                  setPage={setCareerPage}
-                  cols="md:grid-cols-3"
-                  renderCard={(card) => card}
-                />
-              </div>
-            </div>
-
           </div>
+
+          <PagedCards
+            items={careerCards}
+            page={careerPage}
+            setPage={setCareerPage}
+            cols="md:grid-cols-2 lg:grid-cols-4"
+            renderCard={(card) => card}
+          />
         </div>
+
       </div>
     </div>
   );

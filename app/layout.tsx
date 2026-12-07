@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import "./globals.css";
+import { MyCoursesWidget } from "@/components/MyCoursesWidget";
 
 export const metadata: Metadata = {
   title: "Koenig Solutions — IT Training & Certification",
@@ -26,6 +27,7 @@ export default function RootLayout({
     <html lang="en" className="overflow-x-clip">
       <body className="antialiased overflow-x-clip">
         {children}
+        <MyCoursesWidget />
       </body>
     </html>
   );

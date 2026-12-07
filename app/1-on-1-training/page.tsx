@@ -784,7 +784,7 @@ export default function OneOnOneTrainingPage() {
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
             {POPULAR_COURSES.map((c, i) => {
               const lvl = c.level === 'Beginner' ? 'fund' : c.level === 'Intermediate' ? 'assoc' : 'expert'
-              const lvlLabel = c.level === 'Beginner' ? 'Fundamentals' : c.level === 'Intermediate' ? 'Associate' : 'Expert'
+              const lvlLabel = c.level
               return (
                 <a key={i} href="#request" className="oo1-cert-card">
                   {c.hot && (

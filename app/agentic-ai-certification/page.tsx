@@ -37,7 +37,7 @@ const course = {
   vendor: "AWS",
   relatedTechnologies: [] as string[],
   technology: "AWS Generative AI",
-  level: "Foundation",
+  level: "Beginner",
   duration: "8 Hours (1 Day)",
   format: "Live Online / Classroom",
   price: "INR 36,900",

@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { createPortal } from "react-dom";
+import { SaveCourseButton } from "@/components/SaveCourseButton";
 
 /* ── Brochure Form ── */
 function BrochureForm({ onClose, courseName }: { onClose: () => void; courseName: string }) {
@@ -173,9 +174,10 @@ function LevelBadge({ level }: { level: string }) {
     },
   };
   const s = styles[level] ?? styles.Associate;
+  const LEVEL_DISPLAY: Record<string, string> = { Fundamentals: "Beginner", Foundation: "Beginner", Associate: "Intermediate", Expert: "Advanced" };
   return (
     <span style={{ display:"inline-flex", alignItems:"center", gap:3, fontSize:9, fontWeight:800, letterSpacing:"0.6px", textTransform:"uppercase", padding:"3px 9px 3px 7px", borderRadius:20, background:s.bg, color:"#fff", boxShadow:"0 2px 8px rgba(6,148,209,0.25)", lineHeight:1 }}>
-      {s.icon}{level}
+      {s.icon}{LEVEL_DISPLAY[level] ?? level}
     </span>
   );
 }
@@ -193,9 +195,10 @@ function CourseCard({ c, onBrochure }: { c: RelatedCourse; onBrochure: (name: st
         Popular
       </span>
 
-      {/* Level badge */}
-      <div style={{ marginBottom:6, marginTop:-8 }}>
+      {/* Level badge + save toggle */}
+      <div style={{ marginBottom:6, marginTop:-8, display:"flex", alignItems:"center", gap:8 }}>
         <LevelBadge level={c.level} />
+        <SaveCourseButton courseId={c.code} courseTitle={c.title} size={22} />
       </div>
 
       {/* Title */}

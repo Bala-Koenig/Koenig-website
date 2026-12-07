@@ -2279,7 +2279,7 @@ const SCHEDULE_LEVEL_ICON: Record<string, React.ReactNode> = {
   assoc:  <svg width="9" height="9" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"><path d="M12 2l2.4 7.4H22l-6.2 4.5 2.4 7.4L12 17l-6.2 4.3 2.4-7.4L2 9.4h7.6z"/></svg>,
   expert: <svg width="9" height="9" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"><path d="M2 7l4 9h12l4-9-6 4-4-6-4 6z"/></svg>,
 }
-const SCHEDULE_LEVEL_LABEL: Record<string, string> = { fund: 'Fundamentals', assoc: 'Associate', expert: 'Expert' }
+const SCHEDULE_LEVEL_LABEL: Record<string, string> = { fund: 'Beginner', assoc: 'Intermediate', expert: 'Advanced' }
 const SCHEDULE_LEVEL_BADGE: Record<string, string> = {
   fund:   'bg-gradient-to-br from-[#4DBFEF] to-[#0694D1] text-white',
   assoc:  'bg-gradient-to-br from-[#0694D1] to-[#076D9D] text-white',

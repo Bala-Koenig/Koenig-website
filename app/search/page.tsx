@@ -4,6 +4,7 @@ import { createPortal } from 'react-dom'
 import { useSearchParams, useRouter } from 'next/navigation'
 import Navbar from '@/components/Navbar'
 import { queryTokens, matchesText, classifyAiQuery } from '@/lib/aiSearch'
+import { SaveCourseButton } from '@/components/SaveCourseButton'
 
 /* ─── Data ─────────────────────────────────────────────────── */
 
@@ -82,9 +83,9 @@ const CATEGORY_ICON: Record<string, React.ReactNode> = {
 }
 
 function categoryColor(cat: string) {
-  if (cat === 'FUNDAMENTALS') return { badge: 'bg-gradient-to-br from-[#4DBFEF] to-[#0694D1] text-white', label: 'Fundamentals', icon: CATEGORY_ICON.FUNDAMENTALS }
-  if (cat === 'ASSOCIATE')    return { badge: 'bg-gradient-to-br from-[#0694D1] to-[#076D9D] text-white', label: 'Associate',    icon: CATEGORY_ICON.ASSOCIATE }
-  if (cat === 'EXPERT')       return { badge: 'bg-gradient-to-br from-[#076D9D] to-[#062238] text-white', label: 'Expert',       icon: CATEGORY_ICON.EXPERT }
+  if (cat === 'FUNDAMENTALS') return { badge: 'bg-gradient-to-br from-[#4DBFEF] to-[#0694D1] text-white', label: 'Beginner',     icon: CATEGORY_ICON.FUNDAMENTALS }
+  if (cat === 'ASSOCIATE')    return { badge: 'bg-gradient-to-br from-[#0694D1] to-[#076D9D] text-white', label: 'Intermediate', icon: CATEGORY_ICON.ASSOCIATE }
+  if (cat === 'EXPERT')       return { badge: 'bg-gradient-to-br from-[#076D9D] to-[#062238] text-white', label: 'Advanced',     icon: CATEGORY_ICON.EXPERT }
   return { badge: 'bg-koenig-blue/10 text-koenig-blue', label: cat, icon: null }
 }
 
@@ -268,12 +269,13 @@ function CourseCard({ c, query }: { c: typeof ALL_COURSES[0]; query: string }) {
             Popular
           </span>
         )}
-        {/* Level badge */}
-        <div className="mb-3 flex items-center">
+        {/* Level badge + save toggle */}
+        <div className="mb-3 flex items-center gap-2">
           <span className={`inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-[10px] font-extrabold uppercase tracking-wide whitespace-nowrap ${cat.badge}`}>
             {cat.icon}
             {cat.label}
           </span>
+          <SaveCourseButton courseId={c.examCode ?? c.name} courseTitle={c.name} size={22} />
         </div>
         {/* Title */}
         <h3 ref={nameRef} className="mb-1 line-clamp-2 text-sm font-bold leading-snug text-koenig-navy">

@@ -6,6 +6,7 @@ import Link from 'next/link'
 import Image from 'next/image'
 import VendorStack from '@/components/VendorStack'
 import HeroParticles from '@/components/HeroParticles'
+import { SaveCourseButton } from '@/components/SaveCourseButton'
 import { classifyAiQuery, getContextChips, queryTokens, matchesText, type AiClassifyResult } from '@/lib/aiSearch'
 
 /* ─── Data ──────────────────────────────────────────────────── */
@@ -238,7 +239,7 @@ const SCHEDULE_LEVEL_ICON: Record<string, React.ReactNode> = {
   expert: <svg width="9" height="9" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"><path d="M2 7l4 9h12l4-9-6 4-4-6-4 6z"/></svg>,
 }
 
-const SCHEDULE_LEVEL_LABEL: Record<string, string> = { fund: 'Fundamentals', assoc: 'Associate', expert: 'Expert' }
+const SCHEDULE_LEVEL_LABEL: Record<string, string> = { fund: 'Beginner', assoc: 'Intermediate', expert: 'Advanced' }
 const SCHEDULE_LEVEL_BADGE: Record<string, string> = {
   fund:   'bg-gradient-to-br from-[#4DBFEF] to-[#0694D1] text-white',
   assoc:  'bg-gradient-to-br from-[#0694D1] to-[#076D9D] text-white',
@@ -1200,7 +1201,7 @@ const HIW_STEP_ICONS: React.ReactNode[] = [
   <svg key="train" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M22 10v6M2 10l10-5 10 5-10 5z"/><path d="M6 12v5c3 3 9 3 12 0v-5"/></svg>,
   <svg key="certify" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><circle cx="12" cy="8" r="6"/><path d="M15.477 12.89 17 22l-5-3-5 3 1.523-9.11"/></svg>,
 ]
-const CARD_CATEGORY_LABEL: Record<string, string> = { FUNDAMENTALS: 'Fundamentals', ASSOCIATE: 'Associate', EXPERT: 'Expert', NEW: 'New' }
+const CARD_CATEGORY_LABEL: Record<string, string> = { FUNDAMENTALS: 'Beginner', ASSOCIATE: 'Intermediate', EXPERT: 'Advanced', NEW: 'New' }
 const CARD_CATEGORY_BADGE: Record<string, string> = {
   FUNDAMENTALS: 'bg-gradient-to-br from-[#4DBFEF] to-[#0694D1] text-white',
   ASSOCIATE:    'bg-gradient-to-br from-[#0694D1] to-[#076D9D] text-white',
@@ -1230,11 +1231,12 @@ function CourseCard({ c }: { c: Omit<typeof TOP_COURSES[0], 'cert'> & { cert?: t
           Popular
         </span>
       )}
-      <div className="mb-3 flex items-center">
+      <div className="mb-3 flex items-center gap-2">
         <span className={`inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-[10px] font-extrabold uppercase tracking-wide whitespace-nowrap ${CARD_CATEGORY_BADGE[category] ?? CARD_CATEGORY_BADGE.ASSOCIATE}`}>
           {CARD_CATEGORY_ICON[category] ?? CARD_CATEGORY_ICON.ASSOCIATE}
           {CARD_CATEGORY_LABEL[category] ?? CARD_CATEGORY_LABEL.ASSOCIATE}
         </span>
+        <SaveCourseButton courseId={c.examCode ?? c.name} courseTitle={c.name} size={22} />
       </div>
       <div className="group/name relative mb-3">
         <h3
@@ -1328,13 +1330,13 @@ function ScheduleCard({ s }: { s: typeof SCHEDULE[0] }) {
           Popular
         </span>
       )}
-
-      {/* Row 1 — level badge | seats left */}
+      {/* Row 1 — level badge | save toggle | seats left */}
       <div className="mb-3 flex items-center gap-2">
         <span className={`inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-[10px] font-extrabold uppercase tracking-wide whitespace-nowrap ${SCHEDULE_LEVEL_BADGE[s.level]}`}>
           {SCHEDULE_LEVEL_ICON[s.level]}
           {SCHEDULE_LEVEL_LABEL[s.level]}
         </span>
+        <SaveCourseButton courseId={s.name} courseTitle={s.name} size={22} />
         <span className={`${urgent ? 'animate-pulse' : ''} rounded-full px-2 py-0.5 text-xs font-medium whitespace-nowrap ${urgent ? 'bg-red-50 text-red-600' : 'bg-green-50 text-green-600'}`}>
           {s.seats} seats left
         </span>

@@ -5,6 +5,7 @@ import Navbar from '@/components/Navbar'
 import SiteFooter from '@/components/SiteFooter'
 import { RequestInfoModal } from '@/app/courses/az-104/components/request-info-modal'
 import { RequestInfoForm } from '@/app/courses/az-104/components/request-info-form'
+import { SaveCourseButton } from '@/components/SaveCourseButton'
 
 const EXT = 'https://www.koenig-solutions.com'
 
@@ -242,15 +243,16 @@ function StepCard({ step, bonus, onEnquire }: { step: Step; index: number; bonus
         </span>
       )}
 
-      {/* Level — floating pill */}
-      {step.level && (
-        <div style={{ display: 'flex', marginTop: -8, marginBottom: 6 }}>
+      {/* Level — floating pill + save toggle */}
+      <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginTop: -8, marginBottom: 6 }}>
+        {step.level && (
           <span style={{ display: 'inline-flex', alignItems: 'center', gap: 4, fontSize: 9, fontWeight: 800, letterSpacing: '0.6px', textTransform: 'uppercase', padding: '4px 10px', borderRadius: 20, background: '#F1F4F8', border: '1px solid #E1E7EE', color: '#4a5568' }}>
             <svg aria-hidden="true" focusable="false" width="9" height="9" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2.5} strokeLinecap="round" strokeLinejoin="round"><path d="M22 10L12 5 2 10l10 5 10-5z" /><path d="M6 12v5c0 1.5 2.7 3 6 3s6-1.5 6-3v-5" /></svg>
             {step.level}
           </span>
-        </div>
-      )}
+        )}
+        <SaveCourseButton courseId={step.code ?? step.title} courseTitle={step.title} size={22} />
+      </div>
 
       {/* Title — with hover tooltip showing the full name when truncated */}
       <div

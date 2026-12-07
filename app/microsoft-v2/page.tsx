@@ -8180,9 +8180,9 @@ function getCertPrice(cert) {
 }
 
 const EXAM_META = {
-  fund:  { examDur: "45 min",  questions: "~40 Questions", validity: "No Expiry",          badge: "Fundamentals", color: "#10b981", bg: "rgba(16,185,129,0.10)",  score: 700 },
-  assoc: { examDur: "100 min", questions: "~55 Questions", validity: "Renews Yearly (Free)", badge: "Associate",    color: "#0694D1", bg: "rgba(6,148,209,0.10)",   score: 700 },
-  expert:{ examDur: "150 min", questions: "~60 Questions", validity: "Renews Yearly (Free)", badge: "Expert",       color: "#a855f7", bg: "rgba(168,85,247,0.10)",  score: 700 },
+  fund:  { examDur: "45 min",  questions: "~40 Questions", validity: "No Expiry",          badge: "Beginner",     color: "#10b981", bg: "rgba(16,185,129,0.10)",  score: 700 },
+  assoc: { examDur: "100 min", questions: "~55 Questions", validity: "Renews Yearly (Free)", badge: "Intermediate", color: "#0694D1", bg: "rgba(6,148,209,0.10)",   score: 700 },
+  expert:{ examDur: "150 min", questions: "~60 Questions", validity: "Renews Yearly (Free)", badge: "Advanced",     color: "#a855f7", bg: "rgba(168,85,247,0.10)",  score: 700 },
 };
 
 // ── Per-level exam detail data (sourced from learn.microsoft.com) ──
@@ -9199,23 +9199,23 @@ const BOT_KNOWLEDGE = {
     { id:10, q:"What if I fail my Microsoft exam?", a:"Microsoft allows a 24-hour wait before a retake, then 14 days for further attempts. With Koenig's 95% pass rate most learners pass first time — but our MCT trainers provide additional exam-prep support at no extra cost if needed.", tags:["fail","retake","retry","not pass","exam failed","second attempt","refund"] },
   ],
   courses: [
-    { code:"AZ-900", name:"Azure Fundamentals",          track:"Azure",        level:"Fundamentals", dur:"1–2 days", price:"~$597",  pop:"High",    desc:"No-prereq entry point to Azure cloud concepts." },
-    { code:"AZ-104", name:"Azure Administrator",         track:"Azure",        level:"Associate",    dur:"4 days",   price:"~$1,795",pop:"#1",      desc:"Core Azure admin: identity, compute, storage, networking." },
-    { code:"AZ-204", name:"Azure Developer",             track:"Azure",        level:"Associate",    dur:"5 days",   price:"~$2,195",pop:"High",    desc:"Building and deploying cloud apps on Azure." },
-    { code:"AZ-305", name:"Azure Solutions Architect",   track:"Azure",        level:"Expert",       dur:"4 days",   price:"~$1,995",pop:"High",    desc:"Enterprise Azure architecture, governance, hybrid cloud." },
-    { code:"AZ-400", name:"Azure DevOps Engineer",       track:"Azure",        level:"Expert",       dur:"5 days",   price:"~$2,195",pop:"Medium",  desc:"CI/CD pipelines, DevOps practices on Azure." },
-    { code:"AZ-500", name:"Azure Security Engineer",     track:"Security",     level:"Associate",    dur:"4 days",   price:"~$1,795",pop:"High",    desc:"Securing Azure workloads, identity, and data." },
-    { code:"AI-900", name:"Azure AI Fundamentals",       track:"AI",           level:"Fundamentals", dur:"1 day",    price:"~$597",  pop:"High",    desc:"AI and ML concepts on Azure, no coding required." },
-    { code:"AI-102", name:"Azure AI Engineer",           track:"AI",           level:"Associate",    dur:"5 days",   price:"~$2,295",pop:"Trending",desc:"Azure OpenAI, Cognitive Services, Copilot Studio." },
-    { code:"SC-900", name:"Security Fundamentals",       track:"Security",     level:"Fundamentals", dur:"1 day",    price:"~$597",  pop:"High",    desc:"Security, compliance, and identity concepts." },
-    { code:"SC-200", name:"Security Operations Analyst", track:"Security",     level:"Associate",    dur:"4 days",   price:"~$1,795",pop:"High",    desc:"Threat detection, SIEM, Microsoft Sentinel." },
-    { code:"SC-300", name:"Identity & Access Admin",     track:"Security",     level:"Associate",    dur:"4 days",   price:"~$1,795",pop:"High",    desc:"Azure AD, identity governance, Zero Trust." },
-    { code:"MS-900", name:"M365 Fundamentals",           track:"M365",         level:"Fundamentals", dur:"1 day",    price:"~$597",  pop:"High",    desc:"Microsoft 365 cloud services overview." },
-    { code:"MS-700", name:"Teams Administrator",         track:"M365",         level:"Associate",    dur:"4 days",   price:"~$1,795",pop:"High",    desc:"Manage Microsoft Teams environment." },
-    { code:"MS-102", name:"M365 Administrator Expert",   track:"M365",         level:"Expert",       dur:"5 days",   price:"~$2,195",pop:"High",    desc:"Full M365 tenant management." },
-    { code:"PL-900", name:"Power Platform Fundamentals", track:"PowerPlatform",level:"Fundamentals", dur:"1 day",    price:"~$597",  pop:"High",    desc:"Power BI, Power Apps, Power Automate basics." },
-    { code:"PL-300", name:"Power BI Data Analyst",       track:"PowerPlatform",level:"Associate",    dur:"5 days",   price:"~$2,195",pop:"High",    desc:"Build reports and dashboards in Power BI." },
-    { code:"DP-100", name:"Azure Data Scientist",        track:"AI",           level:"Associate",    dur:"4 days",   price:"~$1,995",pop:"Medium",  desc:"ML model training and deployment on Azure." },
+    { code:"AZ-900", name:"Azure Fundamentals",          track:"Azure",        level:"Beginner", dur:"1–2 days", price:"~$597",  pop:"High",    desc:"No-prereq entry point to Azure cloud concepts." },
+    { code:"AZ-104", name:"Azure Administrator",         track:"Azure",        level:"Intermediate",    dur:"4 days",   price:"~$1,795",pop:"#1",      desc:"Core Azure admin: identity, compute, storage, networking." },
+    { code:"AZ-204", name:"Azure Developer",             track:"Azure",        level:"Intermediate",    dur:"5 days",   price:"~$2,195",pop:"High",    desc:"Building and deploying cloud apps on Azure." },
+    { code:"AZ-305", name:"Azure Solutions Architect",   track:"Azure",        level:"Advanced",       dur:"4 days",   price:"~$1,995",pop:"High",    desc:"Enterprise Azure architecture, governance, hybrid cloud." },
+    { code:"AZ-400", name:"Azure DevOps Engineer",       track:"Azure",        level:"Advanced",       dur:"5 days",   price:"~$2,195",pop:"Medium",  desc:"CI/CD pipelines, DevOps practices on Azure." },
+    { code:"AZ-500", name:"Azure Security Engineer",     track:"Security",     level:"Intermediate",    dur:"4 days",   price:"~$1,795",pop:"High",    desc:"Securing Azure workloads, identity, and data." },
+    { code:"AI-900", name:"Azure AI Fundamentals",       track:"AI",           level:"Beginner", dur:"1 day",    price:"~$597",  pop:"High",    desc:"AI and ML concepts on Azure, no coding required." },
+    { code:"AI-102", name:"Azure AI Engineer",           track:"AI",           level:"Intermediate",    dur:"5 days",   price:"~$2,295",pop:"Trending",desc:"Azure OpenAI, Cognitive Services, Copilot Studio." },
+    { code:"SC-900", name:"Security Fundamentals",       track:"Security",     level:"Beginner", dur:"1 day",    price:"~$597",  pop:"High",    desc:"Security, compliance, and identity concepts." },
+    { code:"SC-200", name:"Security Operations Analyst", track:"Security",     level:"Intermediate",    dur:"4 days",   price:"~$1,795",pop:"High",    desc:"Threat detection, SIEM, Microsoft Sentinel." },
+    { code:"SC-300", name:"Identity & Access Admin",     track:"Security",     level:"Intermediate",    dur:"4 days",   price:"~$1,795",pop:"High",    desc:"Azure AD, identity governance, Zero Trust." },
+    { code:"MS-900", name:"M365 Fundamentals",           track:"M365",         level:"Beginner", dur:"1 day",    price:"~$597",  pop:"High",    desc:"Microsoft 365 cloud services overview." },
+    { code:"MS-700", name:"Teams Administrator",         track:"M365",         level:"Intermediate",    dur:"4 days",   price:"~$1,795",pop:"High",    desc:"Manage Microsoft Teams environment." },
+    { code:"MS-102", name:"M365 Administrator Expert",   track:"M365",         level:"Advanced",       dur:"5 days",   price:"~$2,195",pop:"High",    desc:"Full M365 tenant management." },
+    { code:"PL-900", name:"Power Platform Fundamentals", track:"PowerPlatform",level:"Beginner", dur:"1 day",    price:"~$597",  pop:"High",    desc:"Power BI, Power Apps, Power Automate basics." },
+    { code:"PL-300", name:"Power BI Data Analyst",       track:"PowerPlatform",level:"Intermediate",    dur:"5 days",   price:"~$2,195",pop:"High",    desc:"Build reports and dashboards in Power BI." },
+    { code:"DP-100", name:"Azure Data Scientist",        track:"AI",           level:"Intermediate",    dur:"4 days",   price:"~$1,995",pop:"Medium",  desc:"ML model training and deployment on Azure." },
   ],
   formats: ["Live Online (instructor-led virtual)", "1-on-1 (dedicated MCT, your schedule)", "Classroom (on-site or Koenig centre)", "Fly-Me-A-Trainer (trainer to your office)", "Flexi Training (start any day of the year)"],
   stats: { alumni:"500,000+", countries:"50+", passRate:"95%", rating:"4.7★", years:"33+", batches:"735+ AI batches (last 3 months)" },
@@ -9285,7 +9285,7 @@ function botGetAnswer(query, history) {
     const pathEntry = BOT_KNOWLEDGE.faq.find(f => f.id === 5);
     return {
       text: `**${c.code} — ${c.name}** (${c.level})\n\n📅 Duration: ${c.dur}\n💰 Price: ${c.price}\n🎯 ${c.desc}\n\n${c.pop === "Trending" ? "🔥 This is one of our fastest-growing courses right now!" : c.pop === "#1" ? "⭐ Our #1 enrolled course with 95% pass rate." : "Popular choice with Koenig's 95% exam pass rate."}\n\nWant the full certification path or a custom quote?`,
-      lead: c.level !== "Fundamentals",
+      lead: c.level !== "Beginner",
       suggest: ["What's the full learning path?","How do I enroll?","Tell me about pricing","Compare with similar certs"]
     };
   }
@@ -10367,7 +10367,7 @@ function downloadBrochure() {
   // Popular certs
   ctx.fillStyle = '#ffffff'; ctx.font = 'bold 20px Arial'; ctx.textAlign = 'left';
   ctx.fillText('Popular Microsoft Certifications', 60, 445);
-  const certs = [['AZ-104','Azure Administrator','Associate'],['AZ-305','Azure Solutions Architect','Expert'],['AI-102','Azure AI Engineer','Associate'],['SC-300','Identity & Access Admin','Associate'],['PL-300','Power BI Data Analyst','Associate'],['AZ-400','DevOps Engineer','Expert']];
+  const certs = [['AZ-104','Azure Administrator','Intermediate'],['AZ-305','Azure Solutions Architect','Advanced'],['AI-102','Azure AI Engineer','Intermediate'],['SC-300','Identity & Access Admin','Intermediate'],['PL-300','Power BI Data Analyst','Intermediate'],['AZ-400','DevOps Engineer','Advanced']];
   certs.forEach(([code, name, level], i) => {
     const col = i % 2; const row = Math.floor(i / 2);
     const x = 60 + col * 340; const y = 475 + row * 70;
@@ -10866,9 +10866,9 @@ function UnifiedCertSection({ onEnroll, onBrochure }) {
     { key: "all",     label: "All",          count: counts.all },
     { key: "popular", label: "Popular",       count: counts.popular },
     { key: "new",     label: "New",           count: counts.new },
-    { key: "fund",    label: "Fundamentals",  count: counts.fund },
-    { key: "assoc",   label: "Associate",     count: counts.assoc },
-    { key: "expert",  label: "Expert",        count: counts.expert },
+    { key: "fund",    label: "Beginner",      count: counts.fund },
+    { key: "assoc",   label: "Intermediate",  count: counts.assoc },
+    { key: "expert",  label: "Advanced",      count: counts.expert },
   ].filter(lv => lv.count > 0 || lv.key === "all");
 
   // Courses mode
@@ -10921,11 +10921,11 @@ function UnifiedCertSection({ onEnroll, onBrochure }) {
   const pagedExamDisplay = examDisplay.slice(examPage * CARDS_PER_PAGE, (examPage + 1) * CARDS_PER_PAGE);
   const _sl          = activeLevels.size === 1 ? Array.from(activeLevels)[0] : null;
   const lc           = _sl==="fund"?"#059669":_sl==="assoc"?"#0578b3":_sl==="expert"?"#d97706":"var(--blue)";
-  const ll           = activeLevels.size===0?"All":_sl==="fund"?"Fundamentals":_sl==="assoc"?"Associate":_sl==="expert"?"Expert":"Mixed";
+  const ll           = activeLevels.size===0?"All":_sl==="fund"?"Beginner":_sl==="assoc"?"Intermediate":_sl==="expert"?"Advanced":"Mixed";
   const detail       = selectedCert ? (CERT_DETAIL[selectedCert.level] || CERT_DETAIL.assoc) : null;
   const meta         = selectedCert ? (EXAM_META[selectedCert.level]   || EXAM_META.assoc)   : null;
   const pathSteps    = selectedCert ? buildCertPath(selectedCert, allCerts) : [];
-  const LEVEL_LABEL  = { fund:"Fundamentals", assoc:"Associate", expert:"Expert" };
+  const LEVEL_LABEL  = { fund:"Beginner", assoc:"Intermediate", expert:"Advanced" };
   const DURATION_OPTS = [
     { key:"0.5", label:"4 hrs",  sub:"½ day"   },
     { key:"1",   label:"8 hrs",  sub:"1 day"   },
@@ -10937,7 +10937,7 @@ function UnifiedCertSection({ onEnroll, onBrochure }) {
   const toggleLevel = (key) => setActiveLevels(prev => { const n = new Set(prev); n.has(key) ? n.delete(key) : n.add(key); return n; });
   const toggleDuration = (key) => setActiveDurations(prev => { const n = new Set(prev); n.has(key) ? n.delete(key) : n.add(key); return n; });
   const clearAllFilters = () => { setActiveLevels(new Set()); setActiveDurations(new Set()); };
-  const levelChipLabel = (k) => k==="popular"?"Popular":k==="new"?"New":k==="fund"?"Fundamentals":k==="assoc"?"Associate":k==="expert"?"Expert":k;
+  const levelChipLabel = (k) => k==="popular"?"Popular":k==="new"?"New":k==="fund"?"Beginner":k==="assoc"?"Intermediate":k==="expert"?"Advanced":k;
   const durChipLabel = (k) => { const d = DURATION_OPTS.find(o=>o.key===k); return d ? `${d.label} (${d.sub})` : k; };
   const totalActiveFilters = activeLevels.size + activeDurations.size;
 
@@ -11881,20 +11881,20 @@ function CertExamDetails({ onEnroll, onBrochure }) {
   const levels = [
     { key: "all",     label: "All",         count: counts.all },
     { key: "popular", label: "Popular",      count: counts.popular },
-    { key: "fund",    label: "Fundamentals", count: counts.fund },
-    { key: "assoc",   label: "Associate",    count: counts.assoc },
-    { key: "expert",  label: "Expert",       count: counts.expert },
+    { key: "fund",    label: "Beginner",     count: counts.fund },
+    { key: "assoc",   label: "Intermediate", count: counts.assoc },
+    { key: "expert",  label: "Advanced",     count: counts.expert },
   ].filter(lv => lv.count > 0 || lv.key === "all");
 
   const displayCerts = allCerts.filter(c => examLevel === "all" ? true : examLevel === "popular" ? !!CERT_POPULAR[c.code]?.hot : c.level === examLevel);
   const lc = examLevel === "popular" ? "#e11d48" : examLevel === "fund" ? "#059669" : examLevel === "assoc" ? "#0578b3" : examLevel === "expert" ? "#d97706" : "var(--blue)";
-  const ll = examLevel === "all" ? "All Exams" : examLevel === "popular" ? "Popular" : examLevel === "fund" ? "Fundamentals" : examLevel === "assoc" ? "Associate" : "Expert";
+  const ll = examLevel === "all" ? "All Exams" : examLevel === "popular" ? "Popular" : examLevel === "fund" ? "Beginner" : examLevel === "assoc" ? "Intermediate" : "Advanced";
 
   // Detail panel derived data
   const detail    = selectedCert ? (CERT_DETAIL[selectedCert.level] || CERT_DETAIL.assoc) : null;
   const meta      = selectedCert ? (EXAM_META[selectedCert.level]   || EXAM_META.assoc)   : null;
   const pathSteps = selectedCert ? buildCertPath(selectedCert, allCerts) : [];
-  const LEVEL_LABEL = { fund: "Fundamentals", assoc: "Associate", expert: "Expert" };
+  const LEVEL_LABEL = { fund: "Beginner", assoc: "Intermediate", expert: "Advanced" };
   const LEVEL_COLOR = { fund: "#059669", assoc: "#0578b3", expert: "#d97706" };
 
   return (
@@ -11994,7 +11994,7 @@ function CertExamDetails({ onEnroll, onBrochure }) {
                           style={{ cursor: "pointer" }}
                         >
                           <span className={`cert-badge ${cert.level}`}>
-                            {cert.level === "fund" ? "Fundamentals" : cert.level === "assoc" ? "Associate" : "Expert"}
+                            {cert.level === "fund" ? "Beginner" : cert.level === "assoc" ? "Intermediate" : "Advanced"}
                           </span>
                           <div className="cert-name">{cert.name}</div>
                           <div className="cert-code" style={{marginTop:4}}>{cert.code}</div>
@@ -12683,58 +12683,58 @@ const CERT_PATHS = [
     key: "Azure",
     sub: "Cloud infrastructure, admin & architecture",
     steps: [
-      { cls:"cfc-fund",   lvl:"Fundamentals", code:"AZ-900", name:"Azure Fundamentals",             dur:"1 day",  price:"$495"  },
-      { cls:"cfc-assoc",  lvl:"Associate",    code:"AZ-104", name:"Azure Administrator",             dur:"4 days", price:"$1,795" },
-      { cls:"cfc-assoc",  lvl:"Associate",    code:"AZ-204", name:"Azure Developer",                 dur:"5 days", price:"$2,195" },
-      { cls:"cfc-assoc",  lvl:"Associate",    code:"AZ-700", name:"Azure Network Engineer",          dur:"3 days", price:"$1,395" },
-      { cls:"cfc-expert", lvl:"Expert",       code:"AZ-305", name:"Solutions Architect Expert",      dur:"4 days", price:"$1,995" },
+      { cls:"cfc-fund",   lvl:"Beginner", code:"AZ-900", name:"Azure Fundamentals",             dur:"1 day",  price:"$495"  },
+      { cls:"cfc-assoc",  lvl:"Intermediate",    code:"AZ-104", name:"Azure Administrator",             dur:"4 days", price:"$1,795" },
+      { cls:"cfc-assoc",  lvl:"Intermediate",    code:"AZ-204", name:"Azure Developer",                 dur:"5 days", price:"$2,195" },
+      { cls:"cfc-assoc",  lvl:"Intermediate",    code:"AZ-700", name:"Azure Network Engineer",          dur:"3 days", price:"$1,395" },
+      { cls:"cfc-expert", lvl:"Advanced",       code:"AZ-305", name:"Solutions Architect Expert",      dur:"4 days", price:"$1,995" },
     ],
   },
   {
     key: "AI & Copilot",
     sub: "Azure AI, Machine Learning & Microsoft Copilot",
     steps: [
-      { cls:"cfc-fund",   lvl:"Fundamentals", code:"AI-900", name:"Azure AI Fundamentals",           dur:"1 day",  price:"$495"  },
-      { cls:"cfc-assoc",  lvl:"Associate",    code:"AI-102", name:"Azure AI Engineer Associate",     dur:"5 days", price:"$2,295" },
-      { cls:"cfc-assoc",  lvl:"Associate",    code:"DP-100", name:"Azure Data Scientist Associate",  dur:"4 days", price:"$1,995" },
-      { cls:"cfc-expert", lvl:"Expert",       code:"AI Applied", name:"Applied Skills: Azure AI",    dur:"Varies", price:"Custom" },
+      { cls:"cfc-fund",   lvl:"Beginner", code:"AI-900", name:"Azure AI Fundamentals",           dur:"1 day",  price:"$495"  },
+      { cls:"cfc-assoc",  lvl:"Intermediate",    code:"AI-102", name:"Azure AI Engineer Associate",     dur:"5 days", price:"$2,295" },
+      { cls:"cfc-assoc",  lvl:"Intermediate",    code:"DP-100", name:"Azure Data Scientist Associate",  dur:"4 days", price:"$1,995" },
+      { cls:"cfc-expert", lvl:"Advanced",       code:"AI Applied", name:"Applied Skills: Azure AI",    dur:"Varies", price:"Custom" },
     ],
   },
   {
     key: "Security",
     sub: "Cloud security, identity & compliance",
     steps: [
-      { cls:"cfc-fund",   lvl:"Fundamentals", code:"SC-900", name:"Security, Compliance & Identity", dur:"1 day",  price:"$495"  },
-      { cls:"cfc-assoc",  lvl:"Associate",    code:"SC-200", name:"Security Operations Analyst",     dur:"4 days", price:"$1,795" },
-      { cls:"cfc-assoc",  lvl:"Associate",    code:"SC-300", name:"Identity & Access Administrator", dur:"4 days", price:"$1,795" },
-      { cls:"cfc-assoc",  lvl:"Associate",    code:"SC-400", name:"Information Protection Admin",    dur:"4 days", price:"$1,795" },
-      { cls:"cfc-expert", lvl:"Expert",       code:"SC-100", name:"Cybersecurity Architect Expert",  dur:"4 days", price:"$2,195" },
+      { cls:"cfc-fund",   lvl:"Beginner", code:"SC-900", name:"Security, Compliance & Identity", dur:"1 day",  price:"$495"  },
+      { cls:"cfc-assoc",  lvl:"Intermediate",    code:"SC-200", name:"Security Operations Analyst",     dur:"4 days", price:"$1,795" },
+      { cls:"cfc-assoc",  lvl:"Intermediate",    code:"SC-300", name:"Identity & Access Administrator", dur:"4 days", price:"$1,795" },
+      { cls:"cfc-assoc",  lvl:"Intermediate",    code:"SC-400", name:"Information Protection Admin",    dur:"4 days", price:"$1,795" },
+      { cls:"cfc-expert", lvl:"Advanced",       code:"SC-100", name:"Cybersecurity Architect Expert",  dur:"4 days", price:"$2,195" },
     ],
   },
   {
     key: "Microsoft 365",
     sub: "M365, Teams, Exchange & productivity",
     steps: [
-      { cls:"cfc-fund",   lvl:"Fundamentals", code:"MS-900", name:"Microsoft 365 Fundamentals",     dur:"1 day",  price:"$495"  },
-      { cls:"cfc-assoc",  lvl:"Associate",    code:"MS-700", name:"Teams Administrator Associate",   dur:"4 days", price:"$1,795" },
-      { cls:"cfc-assoc",  lvl:"Associate",    code:"MS-203", name:"Messaging Administrator",         dur:"4 days", price:"$1,795" },
-      { cls:"cfc-expert", lvl:"Expert",       code:"MS-102", name:"M365 Administrator Expert",       dur:"5 days", price:"$2,195" },
+      { cls:"cfc-fund",   lvl:"Beginner", code:"MS-900", name:"Microsoft 365 Fundamentals",     dur:"1 day",  price:"$495"  },
+      { cls:"cfc-assoc",  lvl:"Intermediate",    code:"MS-700", name:"Teams Administrator Associate",   dur:"4 days", price:"$1,795" },
+      { cls:"cfc-assoc",  lvl:"Intermediate",    code:"MS-203", name:"Messaging Administrator",         dur:"4 days", price:"$1,795" },
+      { cls:"cfc-expert", lvl:"Advanced",       code:"MS-102", name:"M365 Administrator Expert",       dur:"5 days", price:"$2,195" },
     ],
   },
   {
     key: "Power Platform",
     sub: "Power BI, Power Apps, Power Automate",
     steps: [
-      { cls:"cfc-fund",   lvl:"Fundamentals", code:"PL-900", name:"Power Platform Fundamentals",    dur:"1 day",  price:"$495"  },
-      { cls:"cfc-assoc",  lvl:"Associate",    code:"PL-300", name:"Power BI Data Analyst",           dur:"5 days", price:"$2,195" },
-      { cls:"cfc-assoc",  lvl:"Associate",    code:"PL-400", name:"Power Platform Developer",        dur:"4 days", price:"$1,995" },
-      { cls:"cfc-assoc",  lvl:"Associate",    code:"PL-100", name:"App Maker Associate",             dur:"3 days", price:"$1,395" },
-      { cls:"cfc-expert", lvl:"Expert",       code:"PL-600", name:"Solution Architect Expert",       dur:"4 days", price:"$2,195" },
+      { cls:"cfc-fund",   lvl:"Beginner", code:"PL-900", name:"Power Platform Fundamentals",    dur:"1 day",  price:"$495"  },
+      { cls:"cfc-assoc",  lvl:"Intermediate",    code:"PL-300", name:"Power BI Data Analyst",           dur:"5 days", price:"$2,195" },
+      { cls:"cfc-assoc",  lvl:"Intermediate",    code:"PL-400", name:"Power Platform Developer",        dur:"4 days", price:"$1,995" },
+      { cls:"cfc-assoc",  lvl:"Intermediate",    code:"PL-100", name:"App Maker Associate",             dur:"3 days", price:"$1,395" },
+      { cls:"cfc-expert", lvl:"Advanced",       code:"PL-600", name:"Solution Architect Expert",       dur:"4 days", price:"$2,195" },
     ],
   },
 ];
 
-const LEVEL_ABBR = { Fundamentals: "F", Associate: "A", Expert: "E" };
+const LEVEL_ABBR = { Beginner: "B", Intermediate: "I", Advanced: "A" };
 const STEP_ARROW_COLOR = { "cfc-fund": "#34d399", "cfc-assoc": "#0694D1", "cfc-expert": "#fbbf24" };
 
 function CertPathSection({ onCTA, onBrochure }) {
@@ -12826,7 +12826,7 @@ function CertPathSection({ onCTA, onBrochure }) {
             <div>
               {/* Level legend */}
               <div className="certpath-legend">
-                {[['#34d399','Fundamentals'],['#0694D1','Associate'],['#fbbf24','Expert']].map(([c,l]) => (
+                {[['#34d399','Beginner'],['#0694D1','Intermediate'],['#fbbf24','Advanced']].map(([c,l]) => (
                   <span key={l} className="certpath-legend-item" style={{color:c}}>
                     <span className="certpath-legend-dot" style={{background:c}}/>
                     {l}
@@ -16014,9 +16014,9 @@ export default function App() {
               const counts = {all: all.length, fund: all.filter(c=>c.level==="fund").length, assoc: all.filter(c=>c.level==="assoc").length, expert: all.filter(c=>c.level==="expert").length};
               const levels = [
                 {key:"all",    label:"All",          count: counts.all},
-                {key:"fund",   label:"Fundamentals", count: counts.fund},
-                {key:"assoc",  label:"Associate",    count: counts.assoc},
-                {key:"expert", label:"Expert",       count: counts.expert},
+                {key:"fund",   label:"Beginner",     count: counts.fund},
+                {key:"assoc",  label:"Intermediate", count: counts.assoc},
+                {key:"expert", label:"Advanced",      count: counts.expert},
               ].filter(lv => lv.count > 0 || lv.key === "all");
               return (
                 <div className="cert-info-panel">
@@ -16091,7 +16091,7 @@ export default function App() {
                 }
                 const filtered = CERTS[certTab].filter(c => certLevel==="all" ? true : c.level===certLevel);
                 const lc = certLevel==="fund"?"#059669":certLevel==="assoc"?"#0578b3":certLevel==="expert"?"#d97706":"var(--blue)";
-                const levelLabel = certLevel==="all"?"All Courses":certLevel==="fund"?"Fundamentals":certLevel==="assoc"?"Associate":"Expert";
+                const levelLabel = certLevel==="all"?"All Courses":certLevel==="fund"?"Beginner":certLevel==="assoc"?"Intermediate":"Advanced";
                 return (
                   <div className="cert-panel-sticky">
                     <span style={{fontSize:12,fontWeight:800,color:lc,background:`color-mix(in srgb, ${lc} 10%, transparent)`,padding:"4px 12px",borderRadius:20,border:`1.5px solid ${lc}`}}>
@@ -16132,7 +16132,7 @@ export default function App() {
                           <div key={`search-${i}`} className={`cert-card ${c.level}-card`}>
                             {searchActive && <span className="cert-track-tag">{c.tab}</span>}
                             <span className={`cert-badge ${c.level}`}>
-                              {c.level === "fund" ? "Fundamentals" : c.level === "assoc" ? "Associate" : "Expert"}
+                              {c.level === "fund" ? "Beginner" : c.level === "assoc" ? "Intermediate" : "Advanced"}
                             </span>
                             <div className="cert-name-wrap"
                               onMouseEnter={e=>{const n=e.currentTarget.querySelector('.cert-name');if(n&&n.scrollHeight>n.clientHeight)e.currentTarget.classList.add('show-tip');}}
