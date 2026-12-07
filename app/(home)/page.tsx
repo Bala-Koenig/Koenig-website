@@ -4686,7 +4686,7 @@ export default function Design4Page() {
       {/* ── Refer a Friend strip ─────────────────────────────── */}
       <div className="bg-white px-4 md:px-8 lg:px-[50px]" style={{ paddingBottom: '40px' }}>
         <div
-          className="mx-auto max-w-7xl flex flex-col sm:flex-row items-center justify-center sm:justify-start gap-3 sm:gap-5 text-center sm:text-left"
+          className="mx-auto max-w-7xl flex flex-col sm:flex-row items-center justify-center gap-3 sm:gap-5 text-center sm:text-left"
           style={{ background: 'linear-gradient(135deg,#EBF8FE 0%,#F7FCFF 100%)', border: '1px solid rgba(6,148,209,0.18)', borderRadius: '1rem', padding: '18px 24px' }}
         >
           <div className="flex items-center gap-3">
