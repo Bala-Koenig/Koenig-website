@@ -4162,6 +4162,11 @@ export default function Design4Page() {
                   <svg className="h-3.5 w-3.5 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
                   Request More Info
                 </button>
+                <span className="hidden h-3 w-px bg-white/20 sm:block" />
+                <ReferFriendButton
+                  variant="outline"
+                  style={{ borderColor: 'rgba(255,255,255,0.4)', color: '#fff', padding: '7px 14px', fontSize: 12 }}
+                />
               </div>
 
               {/* Popular tags */}

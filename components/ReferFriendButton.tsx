@@ -86,11 +86,34 @@ function LoginPromptModal({ onClose, onSignedIn }: { onClose: () => void; onSign
 
 function ReferralPopup({ discountLabel, courseTitle, onClose }: { discountLabel: string; courseTitle?: string; onClose: () => void }) {
   const [copied, setCopied] = useState(false);
+  const [showEmailForm, setShowEmailForm] = useState(false);
+  const [friendEmail, setFriendEmail] = useState("");
+  const [emailMessage, setEmailMessage] = useState("");
+  const [emailSent, setEmailSent] = useState(false);
   const email = getSignedInEmail() ?? "";
   const link = typeof window !== "undefined" ? referralLinkFor(email) : "";
   const shareText = courseTitle
     ? `Hey! I'm learning ${courseTitle} at Koenig Solutions — use my link to sign up and we both save ${discountLabel}: ${link}`
     : `Hey! Check out Koenig Solutions — use my link to sign up for any course and we both save ${discountLabel}: ${link}`;
+
+  const isSelfReferral = friendEmail.trim().length > 0 && friendEmail.trim().toLowerCase() === email.trim().toLowerCase();
+  const friendEmailValid = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(friendEmail.trim()) && !isSelfReferral;
+
+  const openEmailForm = useCallback(() => {
+    setEmailMessage(shareText);
+    setShowEmailForm(true);
+  }, [shareText]);
+
+  const sendEmail = useCallback(() => {
+    if (!friendEmailValid) return;
+    // TODO (backend): POST to a session-authenticated endpoint that sends this via the mail service.
+    setEmailSent(true);
+    setTimeout(() => {
+      setEmailSent(false);
+      setShowEmailForm(false);
+      setFriendEmail("");
+    }, 2000);
+  }, [friendEmailValid]);
 
   const copyLink = useCallback(() => {
     navigator.clipboard?.writeText(link).then(() => {
@@ -136,24 +159,66 @@ function ReferralPopup({ discountLabel, courseTitle, onClose }: { discountLabel:
           </button>
         </div>
 
-        <div style={{ display: "flex", gap: 10 }}>
-          <a
-            href={`https://wa.me/?text=${encodeURIComponent(shareText)}`}
-            target="_blank"
-            rel="noopener noreferrer"
-            style={{ flex: 1, display: "flex", alignItems: "center", justifyContent: "center", gap: 8, padding: "11px 10px", borderRadius: 10, border: "none", background: "#25D366", color: "#fff", fontSize: 13, fontWeight: 700, textDecoration: "none" }}
-          >
-            <svg width="15" height="15" viewBox="0 0 24 24" fill="#fff"><path d="M12 2a10 10 0 0 0-8.6 15L2 22l5.1-1.3A10 10 0 1 0 12 2zm5.6 14.3c-.2.6-1.3 1.2-1.9 1.3-.5.1-1.1.1-1.8-.1-.4-.1-.9-.3-1.6-.6-2.8-1.2-4.6-4-4.8-4.2-.1-.2-1.1-1.5-1.1-2.9s.7-2 1-2.3c.2-.3.5-.3.7-.3h.5c.2 0 .4 0 .6.4.2.5.7 1.8.8 1.9.1.2.1.3 0 .5-.1.2-.2.3-.3.5-.2.2-.3.3-.5.5-.2.2-.3.4-.1.7.2.3.8 1.3 1.7 2.1 1.2 1 2.1 1.4 2.4 1.5.3.1.5.1.6-.1.2-.2.7-.8.9-1 .2-.2.4-.2.6-.1.2.1 1.5.7 1.8.8.3.1.5.2.5.3.1.2.1.6-.1 1.1z"/></svg>
-            WhatsApp
-          </a>
-          <a
-            href={`mailto:?subject=${encodeURIComponent(courseTitle ? `Join me for ${courseTitle}` : "Join me at Koenig Solutions")}&body=${encodeURIComponent(shareText)}`}
-            style={{ flex: 1, display: "flex", alignItems: "center", justifyContent: "center", gap: 8, padding: "11px 10px", borderRadius: 10, border: "1px solid rgba(6,148,209,0.2)", background: "#fff", color: "#1f2937", fontSize: 13, fontWeight: 700, textDecoration: "none" }}
-          >
-            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#5b7690" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><rect x="2" y="4" width="20" height="16" rx="2" /><path d="M2 7l10 6 10-6" /></svg>
-            Email
-          </a>
-        </div>
+        {!showEmailForm ? (
+          <div style={{ display: "flex", gap: 10 }}>
+            <a
+              href={`https://wa.me/?text=${encodeURIComponent(shareText)}`}
+              target="_blank"
+              rel="noopener noreferrer"
+              style={{ flex: 1, display: "flex", alignItems: "center", justifyContent: "center", gap: 8, padding: "11px 10px", borderRadius: 10, border: "none", background: "#25D366", color: "#fff", fontSize: 13, fontWeight: 700, textDecoration: "none" }}
+            >
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="#fff"><path d="M12 2a10 10 0 0 0-8.6 15L2 22l5.1-1.3A10 10 0 1 0 12 2zm5.6 14.3c-.2.6-1.3 1.2-1.9 1.3-.5.1-1.1.1-1.8-.1-.4-.1-.9-.3-1.6-.6-2.8-1.2-4.6-4-4.8-4.2-.1-.2-1.1-1.5-1.1-2.9s.7-2 1-2.3c.2-.3.5-.3.7-.3h.5c.2 0 .4 0 .6.4.2.5.7 1.8.8 1.9.1.2.1.3 0 .5-.1.2-.2.3-.3.5-.2.2-.3.3-.5.5-.2.2-.3.4-.1.7.2.3.8 1.3 1.7 2.1 1.2 1 2.1 1.4 2.4 1.5.3.1.5.1.6-.1.2-.2.7-.8.9-1 .2-.2.4-.2.6-.1.2.1 1.5.7 1.8.8.3.1.5.2.5.3.1.2.1.6-.1 1.1z"/></svg>
+              WhatsApp
+            </a>
+            <button
+              type="button"
+              onClick={openEmailForm}
+              style={{ flex: 1, display: "flex", alignItems: "center", justifyContent: "center", gap: 8, padding: "11px 10px", borderRadius: 10, border: "1px solid rgba(6,148,209,0.2)", background: "#fff", color: "#1f2937", fontSize: 13, fontWeight: 700, cursor: "pointer", fontFamily: "inherit" }}
+            >
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#5b7690" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><rect x="2" y="4" width="20" height="16" rx="2" /><path d="M2 7l10 6 10-6" /></svg>
+              Email
+            </button>
+          </div>
+        ) : (
+          <div>
+            <label style={{ display: "block", fontSize: 11.5, fontWeight: 700, color: "#071e2e", marginBottom: 5 }}>Friend's email</label>
+            <input
+              type="email"
+              value={friendEmail}
+              onChange={(e) => setFriendEmail(e.target.value)}
+              placeholder="friend@example.com"
+              autoFocus
+              style={{ width: "100%", boxSizing: "border-box", padding: "10px 12px", borderRadius: 10, border: isSelfReferral ? "1px solid #e4572e" : "1px solid rgba(6,148,209,0.25)", background: "#fff", color: "#071e2e", fontSize: 12.5, fontFamily: "inherit", marginBottom: 6, outline: "none" }}
+            />
+            {isSelfReferral && (
+              <div style={{ fontSize: 11, color: "#e4572e", marginBottom: 8 }}>You can't refer your own email address.</div>
+            )}
+            <label style={{ display: "block", fontSize: 11.5, fontWeight: 700, color: "#071e2e", marginBottom: 5, marginTop: isSelfReferral ? 0 : 8 }}>Message</label>
+            <textarea
+              value={emailMessage}
+              onChange={(e) => setEmailMessage(e.target.value)}
+              rows={3}
+              style={{ width: "100%", boxSizing: "border-box", padding: "10px 12px", borderRadius: 10, border: "1px solid rgba(6,148,209,0.25)", background: "#fff", color: "#071e2e", fontSize: 12.5, fontFamily: "inherit", marginBottom: 12, outline: "none", resize: "vertical" }}
+            />
+            <div style={{ display: "flex", gap: 8 }}>
+              <button
+                type="button"
+                onClick={() => setShowEmailForm(false)}
+                style={{ flex: 1, padding: "11px 10px", borderRadius: 10, border: "1px solid rgba(6,148,209,0.2)", background: "#fff", color: "#5b7690", fontSize: 13, fontWeight: 700, cursor: "pointer", fontFamily: "inherit" }}
+              >
+                Back
+              </button>
+              <button
+                type="button"
+                disabled={!friendEmailValid}
+                onClick={sendEmail}
+                style={{ flex: 2, padding: "11px 10px", borderRadius: 10, border: "none", background: friendEmailValid ? "linear-gradient(to right,#0694D1,#22d3ee)" : "#e5edf3", color: friendEmailValid ? "#fff" : "#9aacbd", fontSize: 13, fontWeight: 700, cursor: friendEmailValid ? "pointer" : "not-allowed", fontFamily: "inherit" }}
+              >
+                {emailSent ? "Sent!" : "Send invite"}
+              </button>
+            </div>
+          </div>
+        )}
       </div>
     </>,
     document.body
@@ -163,11 +228,13 @@ function ReferralPopup({ discountLabel, courseTitle, onClose }: { discountLabel:
 export function ReferFriendButton({
   courseTitle,
   discountLabel = "10%",
+  variant = "link",
   className,
   style,
 }: {
   courseTitle?: string;
   discountLabel?: string;
+  variant?: "link" | "outline";
   className?: string;
   style?: React.CSSProperties;
 }) {
@@ -188,13 +255,24 @@ export function ReferFriendButton({
     setShowReferral(true);
   }, []);
 
-  return (
-    <>
-      <button
-        type="button"
-        onClick={handleClick}
-        className={className}
-        style={{
+  const baseStyle: React.CSSProperties =
+    variant === "outline"
+      ? {
+          display: "flex",
+          alignItems: "center",
+          justifyContent: "center",
+          gap: 6,
+          background: "transparent",
+          border: "1.5px solid #0694D1",
+          borderRadius: 10,
+          padding: "9px 16px",
+          color: "#0694D1",
+          fontSize: 12.5,
+          fontWeight: 700,
+          cursor: "pointer",
+          fontFamily: "inherit",
+        }
+      : {
           display: "flex",
           alignItems: "center",
           justifyContent: "center",
@@ -207,8 +285,15 @@ export function ReferFriendButton({
           fontWeight: 700,
           cursor: "pointer",
           fontFamily: "inherit",
-          ...style,
-        }}
+        };
+
+  return (
+    <>
+      <button
+        type="button"
+        onClick={handleClick}
+        className={className}
+        style={{ ...baseStyle, ...style }}
       >
         <GiftIcon />
         <span>Refer a friend & save {discountLabel}</span>

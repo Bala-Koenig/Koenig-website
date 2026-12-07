@@ -6,6 +6,7 @@ import { useRouter } from "next/navigation";
 import { ClassroomBookingModal } from "./classroom-booking-modal";
 import { CourseActionBar } from "./course-action-bar";
 import { SELECT_FORMAT_EVENT } from "./training-formats-card";
+import { ReferFriendButton } from "@/components/ReferFriendButton";
 
 /* ------------------------------------------------------------------ */
 /*  Types                                                              */
@@ -1560,6 +1561,7 @@ export function CourseScheduler({ initialBatches, courseTitle = "ISO/IEC 27001 L
                       <span>Get instant access</span>
                       <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
                     </button>
+                    <ReferFriendButton courseTitle={courseTitle} style={{ justifyContent: 'center' }} />
                   </div>
                 </div>
               )}
@@ -1625,6 +1627,9 @@ export function CourseScheduler({ initialBatches, courseTitle = "ISO/IEC 27001 L
                       </svg>
                     </button>
                     <p className="mt-2 text-center text-[10px] text-koenig-muted">Secure checkout. Instant access after payment.</p>
+                    <div className="mt-3 flex justify-center">
+                      <ReferFriendButton courseTitle={courseTitle} variant="outline" />
+                    </div>
                   </div>
                 </div>
               </div>
@@ -2174,6 +2179,9 @@ export function CourseScheduler({ initialBatches, courseTitle = "ISO/IEC 27001 L
                       <span>Enroll using CLCs</span>
                     </button>
                     <p className="mt-2 text-center text-[10px] text-koenig-muted">Secure checkout. Multi-language support available for 1-on-1 sessions.</p>
+                    <div className="mt-3 flex justify-center">
+                      <ReferFriendButton courseTitle={courseTitle} variant="outline" />
+                    </div>
                   </div>
                   {/* Detailed fee breakdown — opens the Fees Breakdown popup */}
                   <button onClick={() => setOneOnOneBreakdownOpen(v => !v)} className="flex items-center justify-between border-t border-koenig-border px-4 py-3 text-left transition hover:bg-koenig-light/60">
@@ -2229,6 +2237,7 @@ export function CourseScheduler({ initialBatches, courseTitle = "ISO/IEC 27001 L
                       <span>Enroll for training</span>
                     </button>
                   </div>
+                  <ReferFriendButton courseTitle={courseTitle} style={{ justifyContent: 'center' }} />
                 </div>
               </div>
             )}
@@ -2946,6 +2955,7 @@ export function CourseScheduler({ initialBatches, courseTitle = "ISO/IEC 27001 L
                         {selFeeOnRequest && <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg>}
                       </button>
                     </div>
+                    <ReferFriendButton courseTitle={courseTitle} style={{ justifyContent: 'center' }} />
                   </div>
                 </div>
               )}
@@ -3087,6 +3097,9 @@ export function CourseScheduler({ initialBatches, courseTitle = "ISO/IEC 27001 L
                       </button>
                     )}
                     <p className="mt-2 text-center text-[10px] text-koenig-muted">{selFeeOnRequest ? "Our team will get back to you shortly" : "Secure checkout. Multi-language support available."}</p>
+                    <div className="mt-3 flex justify-center">
+                      <ReferFriendButton courseTitle={courseTitle} variant="outline" />
+                    </div>
                   </div>
                   {!selFeeOnRequest && (
                     <button onClick={() => setPubBreakdownOpen(v => !v)} className="flex items-center justify-between border-t border-koenig-border px-4 py-3 text-left transition hover:bg-koenig-light/60">

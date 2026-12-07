@@ -1681,7 +1681,7 @@ export function CourseScheduler({ initialBatches, courseTitle = "AZ-104: Microso
                     <p className="mt-2 text-center text-[10px] text-koenig-muted">GST and total shown at checkout.</p>
                     <p className="mt-1 text-center text-[10px] text-koenig-muted">Secure checkout. Instant access after payment.</p>
                     <div className="mt-3 flex justify-center">
-                      <ReferFriendButton courseTitle={courseTitle} />
+                      <ReferFriendButton courseTitle={courseTitle} variant="outline" />
                     </div>
                   </div>
                   {/* Detailed fee breakdown — opens the Fees Breakdown popup */}
@@ -2187,7 +2187,7 @@ export function CourseScheduler({ initialBatches, courseTitle = "AZ-104: Microso
                     </button>
                     <p className="mt-2 text-center text-[10px] text-koenig-muted">GST and total shown at checkout.</p>
                     <div className="mt-3 flex justify-center">
-                      <ReferFriendButton courseTitle={courseTitle} />
+                      <ReferFriendButton courseTitle={courseTitle} variant="outline" />
                     </div>
                   </div>
                   {/* Detailed fee breakdown — opens the Fees Breakdown popup */}
@@ -3126,7 +3126,7 @@ export function CourseScheduler({ initialBatches, courseTitle = "AZ-104: Microso
                     {!selFeeOnRequest && <p className="mt-2 text-center text-[10px] text-koenig-muted">GST and total shown at checkout.</p>}
                     {selFeeOnRequest && <p className="mt-1 text-center text-[10px] text-koenig-muted">Our team will get back to you shortly</p>}
                     <div className="mt-3 flex justify-center">
-                      <ReferFriendButton courseTitle={courseTitle} />
+                      <ReferFriendButton courseTitle={courseTitle} variant="outline" />
                     </div>
                   </div>
                   {!selFeeOnRequest && (
