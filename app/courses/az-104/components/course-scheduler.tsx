@@ -6,6 +6,7 @@ import { useRouter } from "next/navigation";
 import { ClassroomBookingModal } from "./classroom-booking-modal";
 import { CourseActionBar } from "./course-action-bar";
 import { SELECT_FORMAT_EVENT } from "./training-formats-card";
+import { ReferFriendButton } from "@/components/ReferFriendButton";
 
 /* ------------------------------------------------------------------ */
 /*  Types                                                              */
@@ -1609,6 +1610,7 @@ export function CourseScheduler({ initialBatches, courseTitle = "AZ-104: Microso
                       <span>Get instant access</span>
                       <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
                     </button>
+                    <ReferFriendButton courseTitle={courseTitle} style={{ justifyContent: 'center' }} />
                   </div>
                 </div>
               )}
@@ -1678,6 +1680,9 @@ export function CourseScheduler({ initialBatches, courseTitle = "AZ-104: Microso
                     </button>
                     <p className="mt-2 text-center text-[10px] text-koenig-muted">GST and total shown at checkout.</p>
                     <p className="mt-1 text-center text-[10px] text-koenig-muted">Secure checkout. Instant access after payment.</p>
+                    <div className="mt-3 flex justify-center">
+                      <ReferFriendButton courseTitle={courseTitle} />
+                    </div>
                   </div>
                   {/* Detailed fee breakdown — opens the Fees Breakdown popup */}
                   <button onClick={() => setFlexiBreakdownOpen(v => !v)} className="flex items-center justify-between border-t border-koenig-border px-4 py-3 text-left transition hover:bg-koenig-light/60">
@@ -2181,6 +2186,9 @@ export function CourseScheduler({ initialBatches, courseTitle = "AZ-104: Microso
                       </svg>
                     </button>
                     <p className="mt-2 text-center text-[10px] text-koenig-muted">GST and total shown at checkout.</p>
+                    <div className="mt-3 flex justify-center">
+                      <ReferFriendButton courseTitle={courseTitle} />
+                    </div>
                   </div>
                   {/* Detailed fee breakdown — opens the Fees Breakdown popup */}
                   <button onClick={() => setOneOnOneBreakdownOpen(v => !v)} className="flex items-center justify-between border-t border-koenig-border px-4 py-3 text-left transition hover:bg-koenig-light/60">
@@ -2236,6 +2244,7 @@ export function CourseScheduler({ initialBatches, courseTitle = "AZ-104: Microso
                       <span>Enroll for training</span>
                     </button>
                   </div>
+                  <ReferFriendButton courseTitle={courseTitle} style={{ justifyContent: 'center' }} />
                 </div>
               </div>
             )}
@@ -2970,6 +2979,7 @@ export function CourseScheduler({ initialBatches, courseTitle = "AZ-104: Microso
                         {selFeeOnRequest && <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg>}
                       </button>
                     </div>
+                    <ReferFriendButton courseTitle={courseTitle} style={{ justifyContent: 'center' }} />
                   </div>
                 </div>
               )}
@@ -3115,6 +3125,9 @@ export function CourseScheduler({ initialBatches, courseTitle = "AZ-104: Microso
                     </button>
                     {!selFeeOnRequest && <p className="mt-2 text-center text-[10px] text-koenig-muted">GST and total shown at checkout.</p>}
                     {selFeeOnRequest && <p className="mt-1 text-center text-[10px] text-koenig-muted">Our team will get back to you shortly</p>}
+                    <div className="mt-3 flex justify-center">
+                      <ReferFriendButton courseTitle={courseTitle} />
+                    </div>
                   </div>
                   {!selFeeOnRequest && (
                     <button onClick={() => setPubBreakdownOpen(v => !v)} className="flex items-center justify-between border-t border-koenig-border px-4 py-3 text-left transition hover:bg-koenig-light/60">

@@ -92,6 +92,32 @@ export function getSignedInName(): string {
   return email ? deriveFirstName(email) : "";
 }
 
+export function signInWithMockProvider(provider: "google" | "linkedin") {
+  const profile = MOCK_PROFILES[provider];
+  try {
+    localStorage.setItem(SIGNED_IN_KEY, provider);
+    localStorage.setItem(SIGNED_IN_EMAIL_KEY, profile.email);
+    localStorage.setItem(SIGNED_IN_NAME_KEY, profile.name);
+  } catch {
+    /* localStorage unavailable — sign-in lasts for this session only */
+  }
+  window.dispatchEvent(new Event(SAVED_CHANGED_EVENT));
+}
+
+export function signInWithIdentifier(identifier: string) {
+  const trimmed = identifier.trim();
+  const isEmail = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(trimmed);
+  const name = isEmail ? deriveFirstName(trimmed) : "Member";
+  try {
+    localStorage.setItem(SIGNED_IN_KEY, "identifier");
+    localStorage.setItem(SIGNED_IN_EMAIL_KEY, trimmed);
+    localStorage.setItem(SIGNED_IN_NAME_KEY, name);
+  } catch {
+    /* localStorage unavailable — sign-in lasts for this session only */
+  }
+  window.dispatchEvent(new Event(SAVED_CHANGED_EVENT));
+}
+
 export function removeSavedCourse(id: string) {
   writeSaved(readSaved().filter((c) => c.id !== id));
 }
@@ -215,14 +241,7 @@ export function SaveCourseButton({
 
   const handleSignedIn = useCallback(
     (provider: "google" | "linkedin") => {
-      const profile = MOCK_PROFILES[provider];
-      try {
-        localStorage.setItem(SIGNED_IN_KEY, provider);
-        localStorage.setItem(SIGNED_IN_EMAIL_KEY, profile.email);
-        localStorage.setItem(SIGNED_IN_NAME_KEY, profile.name);
-      } catch {
-        /* localStorage unavailable — modal still closes, course saves for this session only */
-      }
+      signInWithMockProvider(provider);
       const list = readSaved();
       if (!list.some((c) => c.id === courseId))
         writeSaved([...list, { id: courseId, title: courseTitle, url: currentUrl(), savedAt: Date.now() }]);

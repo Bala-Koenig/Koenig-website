@@ -12,6 +12,7 @@ import {
   SAVED_CHANGED_EVENT,
   type SavedCourse,
 } from "./SaveCourseButton";
+import { ReferFriendButton } from "./ReferFriendButton";
 
 function formatSavedAt(savedAt: number): string {
   return new Date(savedAt).toLocaleString(undefined, {
@@ -190,6 +191,10 @@ export function MyCoursesWidget() {
                 </div>
               ))
             )}
+          </div>
+
+          <div style={{ padding: "10px 16px", borderTop: "1px solid rgba(6,148,209,0.1)" }}>
+            <ReferFriendButton />
           </div>
 
           <button
