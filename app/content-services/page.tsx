@@ -99,14 +99,34 @@ const CONTENT_FORMAT_OPTIONS = ['My LMS', 'MP4 files', 'Both', 'Not sure'] as co
 type ContentFormat = (typeof CONTENT_FORMAT_OPTIONS)[number]
 
 const PAGE_NAV = [
-  { href: '#services', label: 'Services', icon: ICONS.doc },
-  { href: '#delivery', label: 'Delivery', icon: ICONS.plug },
-  { href: '#how-it-works', label: 'How it works', icon: ICONS.build },
-  { href: '#faqs', label: 'FAQs', icon: ICONS.help },
+  { href: '#services', label: 'Services' },
+  { href: '#delivery', label: 'Delivery' },
+  { href: '#how-it-works', label: 'How it works' },
+  { href: '#faqs', label: 'FAQs' },
 ]
 
 export default function ContentServicesPage() {
   const [openFaq, setOpenFaq] = useState<number | null>(0)
+
+  const [activeSection, setActiveSection] = useState('')
+
+  useEffect(() => {
+    const sections = PAGE_NAV
+      .map((n) => document.getElementById(n.href.slice(1)))
+      .filter((el): el is HTMLElement => !!el)
+    if (sections.length === 0) return
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((entry) => {
+          if (entry.isIntersecting) setActiveSection(entry.target.id)
+        })
+      },
+      { rootMargin: '-45% 0px -50% 0px', threshold: 0 }
+    )
+    sections.forEach((el) => observer.observe(el))
+    return () => observer.disconnect()
+  }, [])
 
   const howRef = useRef<HTMLDivElement>(null)
   const [howVisible, setHowVisible] = useState(false)
@@ -193,12 +213,22 @@ export default function ContentServicesPage() {
       <div className="sticky top-0 z-20 border-b border-koenig-border bg-white/95 px-4 py-2.5 backdrop-blur lg:px-[50px]">
         <div className="mx-auto flex max-w-7xl items-center justify-between gap-4">
           <div className="hidden gap-9 sm:flex">
-            {PAGE_NAV.map((n) => (
-              <a key={n.href} href={n.href} className="flex items-center gap-1.5 text-sm font-semibold text-koenig-gray transition hover:text-koenig-blue">
-                <Icon path={n.icon} size={15} />
-                {n.label}
-              </a>
-            ))}
+            {PAGE_NAV.map((n) => {
+              const isActive = activeSection === n.href.slice(1)
+              return (
+                <a
+                  key={n.href}
+                  href={n.href}
+                  className={`relative pb-1 text-sm font-semibold transition ${isActive ? 'text-koenig-blue' : 'text-koenig-gray hover:text-koenig-blue'}`}
+                >
+                  {n.label}
+                  <span
+                    className="absolute -bottom-[1px] left-0 h-[2px] w-full rounded-full bg-koenig-blue transition-transform duration-300 ease-out"
+                    style={{ transform: isActive ? 'scaleX(1)' : 'scaleX(0)' }}
+                  />
+                </a>
+              )
+            })}
           </div>
           <a
             href="#enquiry"
