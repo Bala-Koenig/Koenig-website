@@ -64,14 +64,11 @@ const NEED_POINTS = [
 
 const SERVICES = [
   { icon: ICONS.cursor, title: 'Interactive e-learning modules', desc: 'Self-paced lessons with activities.', featured: true },
-  { icon: ICONS.layout, title: 'Instructional design', desc: 'Turning raw material into a structured course.' },
+  { icon: ICONS.layout, title: 'Custom courses and instructional design', desc: 'New courses, planned and written from your SOPs, notes or experts.' },
+  { icon: ICONS.convert, title: 'Content conversion', desc: 'Your existing training slides, PDFs and videos, made into online modules.' },
   { icon: ICONS.quiz, title: 'Assessments and quizzes', desc: 'Knowledge checks and final tests.' },
-  { icon: ICONS.zap, title: 'Microlearning', desc: 'Short, focused lessons.' },
-  { icon: ICONS.doc, title: 'Custom courses', desc: 'Built from your documents, slides, SOPs or expert inputs.' },
-  { icon: ICONS.convert, title: 'Content conversion', desc: 'PPTs, PDFs and existing videos turned into e-learning modules.' },
-  { icon: ICONS.video, title: 'Video content', desc: 'Finished video files you can use directly — no LMS needed.' },
+  { icon: ICONS.zap, title: 'Microlearning', desc: 'Short, focused lessons, including videos.' },
   { icon: ICONS.translate, title: 'Translation', desc: 'Your courses in other languages.' },
-  { icon: ICONS.upload, title: 'LMS upload', desc: 'We upload the content into your LMS and test it.' },
 ]
 
 const SUBJECT_AREAS = [
@@ -368,10 +365,10 @@ export default function ContentServicesPage() {
               >
                 {s.featured && (
                   <span
-                    className="absolute right-5 top-5 rounded-full px-2.5 py-1 text-[10px] font-extrabold uppercase tracking-wide text-white"
+                    className="mb-3 inline-block rounded-full px-2.5 py-1 text-[10px] font-extrabold uppercase tracking-wide text-white"
                     style={{ background: 'linear-gradient(135deg,#0694D1,#076D9D)' }}
                   >
-                    Most Popular
+                    Core Service
                   </span>
                 )}
                 <div className="flex items-center gap-3">
