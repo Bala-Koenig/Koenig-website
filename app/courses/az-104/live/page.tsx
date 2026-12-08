@@ -6,7 +6,7 @@ import { CourseScheduler } from "../components/course-scheduler";
 import { PricingCard } from "../components/pricing-card";
 import { getCachedCourseData } from "../lib/course-cache";
 import { transformRmsToBatches } from "../lib/transform-batches";
-import { RequestInfoForm } from "../components/request-info-form";
+import { RequestInfoForm } from "@/components/RequestInfoForm";
 import { CorporateQuoteModal } from "../components/corporate-quote-modal";
 import Link from "next/link";
 

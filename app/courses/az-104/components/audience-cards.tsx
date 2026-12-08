@@ -1,6 +1,6 @@
 import { User, Users, Layers, SlidersHorizontal, FlaskConical, Award, Video, HelpCircle, BarChart3, MapPin, MessageSquare, Circle } from "lucide-react";
 import { CorporateQuoteModal } from "./corporate-quote-modal";
-import { RequestInfoModal } from "./request-info-modal";
+import { RequestInfoModal } from "@/components/RequestInfoModal";
 
 const FORMAT_PILLS = [
   { icon: MessageSquare, label: "Live online" },

@@ -3,8 +3,8 @@ import { useState, useRef, useEffect, useCallback, Suspense, type ReactNode } fr
 import { useSearchParams, useRouter } from 'next/navigation'
 import Navbar from '@/components/Navbar'
 import SiteFooter from '@/components/SiteFooter'
-import { RequestInfoModal } from '@/app/courses/az-104/components/request-info-modal'
-import { RequestInfoForm } from '@/app/courses/az-104/components/request-info-form'
+import { RequestInfoModal } from '@/components/RequestInfoModal'
+import { RequestInfoForm } from '@/components/RequestInfoForm'
 import { SaveCourseButton } from '@/components/SaveCourseButton'
 
 const EXT = 'https://www.koenig-solutions.com'

@@ -1,6 +1,6 @@
 import { User, Users, Route, Award, Video, FlaskConical, BookOpen, UserCheck, Tag, BarChart3, Receipt } from "lucide-react";
 import { CorporateQuoteModal } from "./corporate-quote-modal";
-import { RequestInfoModal } from "./request-info-modal";
+import { RequestInfoModal } from "@/components/RequestInfoModal";
 
 const INDIVIDUAL_BENEFITS = [
   { icon: Route, text: "Choose your path — live online, classroom, or self-paced" },

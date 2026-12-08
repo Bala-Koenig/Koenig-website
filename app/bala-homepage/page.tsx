@@ -876,8 +876,6 @@ export default function Design4Page() {
   const [statsCount, setStatsCount] = useState(0)
   const [newsletterEmail, setNewsletterEmail] = useState('')
   const [newsletterFocus, setNewsletterFocus] = useState(false)
-  const [chatOpen, setChatOpen] = useState(false)
-  const [chatMsg, setChatMsg] = useState('')
   const [heroSlide, setHeroSlide] = useState(0)
   const [heroPaused, setHeroPaused] = useState(false)
   const [activeStep, setActiveStep] = useState(0)
@@ -3140,123 +3138,6 @@ export default function Design4Page() {
         </div>
 
       </footer>
-
-      {/* ── Chatbot widget (Design 5 style) ──────────────────────── */}
-
-      {/* Popup — always rendered, toggled via opacity/translateY */}
-      <div
-        className="fixed z-50 overflow-hidden rounded-2xl bg-white shadow-2xl transition-all duration-300"
-        style={{
-          bottom: '7rem',
-          right: '1rem',
-          width: 'calc(100vw - 2rem)',
-          maxWidth: '340px',
-          opacity: chatOpen ? 1 : 0,
-          transform: chatOpen ? 'translateY(0)' : 'translateY(20px)',
-          pointerEvents: chatOpen ? 'auto' : 'none',
-        }}
-      >
-        {/* Header */}
-        <div className="flex items-center justify-between p-4" style={{ background: '#093148' }}>
-          <div className="flex items-center gap-3">
-            <span className="h-2 w-2 animate-pulse rounded-full bg-green-400" />
-            <div>
-              <p className="text-sm font-bold text-white">KOENIG Solutions</p>
-              <p className="text-sm text-gray-300">Online | Typically replies instantly</p>
-            </div>
-          </div>
-          <button
-            onClick={() => setChatOpen(false)}
-            className="text-white/70 transition-colors hover:text-white"
-            aria-label="Close chat"
-          >
-            <svg className="h-5 w-5" viewBox="0 0 20 20" fill="currentColor">
-              <path fillRule="evenodd" d="M4.293 4.293a1 1 0 011.414 0L10 8.586l4.293-4.293a1 1 0 111.414 1.414L11.414 10l4.293 4.293a1 1 0 01-1.414 1.414L10 11.414l-4.293 4.293a1 1 0 01-1.414-1.414L8.586 10 4.293 5.707a1 1 0 010-1.414z" clipRule="evenodd" />
-            </svg>
-          </button>
-        </div>
-
-        {/* Body */}
-        <div className="space-y-3 p-4" style={{ background: '#F8F9FA' }}>
-          {/* Bot bubble 1 */}
-          <div
-            className="max-w-[85%] rounded-2xl rounded-tl-none p-3 text-sm text-white"
-            style={{ background: '#076D9D' }}
-          >
-            👋 Hello! Welcome to Koenig Solutions.
-          </div>
-          {/* Bot bubble 2 */}
-          <div
-            className="max-w-[85%] rounded-2xl rounded-tl-none p-3 text-sm text-white"
-            style={{ background: '#076D9D' }}
-          >
-            How can I help you today?
-          </div>
-          {/* Quick replies */}
-          <div className="mt-3 flex flex-wrap gap-2">
-            {[
-              '🎓 Browse Courses',
-              '💬 Talk to Advisor',
-              '📅 Course Schedule',
-              '💰 Get a Quote',
-            ].map(q => (
-              <button
-                key={q}
-                className="cursor-pointer rounded-full border bg-white px-3 py-1 text-sm transition-all duration-150"
-                style={{ borderColor: '#076D9D', color: '#076D9D' }}
-                onMouseEnter={e => { e.currentTarget.style.background = '#076D9D'; e.currentTarget.style.color = '#fff' }}
-                onMouseLeave={e => { e.currentTarget.style.background = '#fff'; e.currentTarget.style.color = '#076D9D' }}
-              >
-                {q}
-              </button>
-            ))}
-          </div>
-        </div>
-
-        {/* Footer / input */}
-        <div className="flex gap-2 border-t border-gray-200 bg-white p-3">
-          <input
-            type="text"
-            placeholder="Type a message..."
-            aria-label="Chat message"
-            value={chatMsg}
-            onChange={e => setChatMsg(e.target.value)}
-            onKeyDown={e => { if (e.key === 'Enter') setChatMsg('') }}
-            className="flex-1 rounded-full border border-gray-300 px-4 py-2 text-sm outline-none transition-colors focus:border-[#076D9D]"
-          />
-          <button
-            onClick={() => setChatMsg('')}
-            aria-label="Send"
-            className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-white transition-opacity hover:opacity-90"
-            style={{ background: '#076D9D' }}
-          >
-            <svg className="h-4 w-4" viewBox="0 0 20 20" fill="currentColor">
-              <path d="M10.894 2.553a1 1 0 00-1.788 0l-7 14a1 1 0 001.169 1.409l5-1.429A1 1 0 009 15.571V11a1 1 0 112 0v4.571a1 1 0 00.725.962l5 1.428a1 1 0 001.17-1.408l-7-14z" />
-            </svg>
-          </button>
-        </div>
-      </div>
-
-      {/* Floating chat button */}
-      <button
-        onClick={() => setChatOpen(v => !v)}
-        aria-label="Open chat"
-        className="fixed z-50 flex h-12 w-12 items-center justify-center rounded-full shadow-2xl transition-transform duration-200 hover:scale-105 sm:h-14 sm:w-14"
-        style={{ bottom: '1rem', right: '1rem', background: '#076D9D' }}
-      >
-        {/* Ping ring */}
-        <span className="absolute inset-0 animate-ping rounded-full opacity-40" style={{ background: '#076D9D' }} />
-        {/* Icon toggles */}
-        {chatOpen ? (
-          <svg className="relative h-6 w-6 text-white" viewBox="0 0 20 20" fill="currentColor">
-            <path fillRule="evenodd" d="M4.293 4.293a1 1 0 011.414 0L10 8.586l4.293-4.293a1 1 0 111.414 1.414L11.414 10l4.293 4.293a1 1 0 01-1.414 1.414L10 11.414l-4.293 4.293a1 1 0 01-1.414-1.414L8.586 10 4.293 5.707a1 1 0 010-1.414z" clipRule="evenodd" />
-          </svg>
-        ) : (
-          <svg className="relative h-6 w-6 text-white" viewBox="0 0 24 24" fill="currentColor">
-            <path d="M20 2H4a2 2 0 00-2 2v18l4-4h14a2 2 0 002-2V4a2 2 0 00-2-2z"/>
-          </svg>
-        )}
-      </button>
 
       {/* Back-to-top */}
       {showBackTop && (

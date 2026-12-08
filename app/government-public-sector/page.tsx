@@ -3,8 +3,8 @@ import { useState, useRef, useEffect, useCallback, Suspense, type ReactNode } fr
 import { useSearchParams, useRouter } from 'next/navigation'
 import Navbar from '@/components/Navbar'
 import SiteFooter from '@/components/SiteFooter'
-import { RequestInfoModal } from '@/app/courses/az-104/components/request-info-modal'
-import { RequestInfoForm } from '@/app/courses/az-104/components/request-info-form'
+import { RequestInfoModal } from '@/components/RequestInfoModal'
+import { RequestInfoForm } from '@/components/RequestInfoForm'
 import { SaveCourseButton } from '@/components/SaveCourseButton'
 
 const EXT = 'https://www.koenig-solutions.com'
@@ -375,18 +375,27 @@ function StepCard({ step, bonus, onEnquire }: { step: Step; index: number; bonus
   )
 }
 
-/* Hub-and-spoke graphic for the hero: central node connected to each of the 9 training tracks, matching the reference mockup */
-function HubSpokeGraphic() {
+/* Animated hub-and-spoke graphic for the hero: central government building/shield hub connected to the 8 sector training tracks */
+function GovHubSpokeGraphic() {
+  const GOV_ICONS: Record<string, ReactNode> = {
+    building: <path strokeLinecap="round" strokeLinejoin="round" d="M4 10l8-6 8 6M5 10v8M19 10v8M5 18h14M8 10v8M11.5 10v8M15 10v8" />,
+    mapPin: <><path strokeLinecap="round" strokeLinejoin="round" d="M20 10c0 6.5-8 12-8 12s-8-5.5-8-12a8 8 0 1116 0z" /><circle cx="12" cy="10" r="2.5" /></>,
+    shieldCheck: <path strokeLinecap="round" strokeLinejoin="round" d="M12 3l8 3v6c0 4.5-3.4 8.3-8 9-4.6-.7-8-4.5-8-9V6l8-3zM9.5 12.5l1.8 1.8 3.2-3.6" />,
+    scales: <path strokeLinecap="round" strokeLinejoin="round" d="M12 3v18M4 20h16M4 7h16M7 7l-3 6a3 3 0 006 0zM20 7l-3 6a3 3 0 006 0z" />,
+    users: <path strokeLinecap="round" strokeLinejoin="round" d="M17 20h5v-2a4 4 0 00-3-3.87M9 20H4v-2a4 4 0 013-3.87m5-2.13a4 4 0 100-8 4 4 0 000 8zm6 1.13a4 4 0 100-8" />,
+    file: <path strokeLinecap="round" strokeLinejoin="round" d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8l-6-6zM14 2v6h6M8 13h8M8 17h8" />,
+    lock: <><rect x="5" y="11" width="14" height="10" rx="2" /><path strokeLinecap="round" strokeLinejoin="round" d="M8 11V7a4 4 0 018 0v4" /></>,
+    alertTriangle: <path strokeLinecap="round" strokeLinejoin="round" d="M12 2L1 21h22L12 2zM12 9v5M12 17.5h.01" />,
+  }
   const NODES: { key: string; label: string; icon: ReactNode }[] = [
-    { key: 'leaders', label: 'Leadership', icon: ICONS.leaders },
-    { key: 'everyone', label: 'Digital Skills', icon: ICONS.everyone },
-    { key: 'governance', label: 'Compliance', icon: ICONS.governance },
-    { key: 'technical', label: 'Cloud & Infra', icon: ICONS.technical },
-    { key: 'data-science', label: 'Data & AI', icon: ICONS.dataScience },
-    { key: 'business-functions', label: 'Operations', icon: ICONS.bizFunctions },
-    { key: 'industries', label: 'Sector Programmes', icon: ICONS.industries },
-    { key: 'security-testing', label: 'Cybersecurity', icon: ICONS.security },
-    { key: 'specialist', label: 'Specialist', icon: ICONS.specialist },
+    { key: 'central', label: 'Central Agencies', icon: GOV_ICONS.building },
+    { key: 'state-local', label: 'State & Local', icon: GOV_ICONS.mapPin },
+    { key: 'defence', label: 'Defence & Security', icon: GOV_ICONS.shieldCheck },
+    { key: 'regulators', label: 'Regulators', icon: GOV_ICONS.scales },
+    { key: 'public-bodies', label: 'Public Bodies', icon: GOV_ICONS.users },
+    { key: 'procurement', label: 'Procurement', icon: GOV_ICONS.file },
+    { key: 'cybersecurity', label: 'Cybersecurity', icon: GOV_ICONS.lock },
+    { key: 'resilience', label: 'Disaster & Resilience', icon: GOV_ICONS.alertTriangle },
   ]
   const CX = 240
   const CY = 240
@@ -397,54 +406,52 @@ function HubSpokeGraphic() {
     return { ...n, x: CX + RN * Math.cos(angle), y: CY + RN * Math.sin(angle) }
   })
   return (
-    <div className="relative mx-auto lg:mx-0 lg:ml-auto" style={{ maxWidth: 360, width: '100%' }}>
+    <div className="relative mx-auto lg:mx-0 lg:ml-auto" style={{ maxWidth: 420, width: '100%' }}>
         <style>{`
-          @keyframes aiLpHubBreathe { 0%, 100% { opacity: 0.55; transform: scale(1); } 50% { opacity: 0.9; transform: scale(1.1); } }
-          @keyframes aiLpHubRing { 0% { r: 54; opacity: 0.5; } 100% { r: 100; opacity: 0; } }
-          @keyframes aiLpDotPulse { 0%, 100% { opacity: 0.55; transform: scale(1); } 50% { opacity: 1; transform: scale(1.7); } }
-          .ai-lp-hub-glow { transform-box: fill-box; transform-origin: center; animation: aiLpHubBreathe 3.2s ease-in-out infinite; }
-          .ai-lp-hub-ring { transform-box: fill-box; transform-origin: center; animation: aiLpHubRing 2.4s ease-out infinite; }
-          .ai-lp-spoke-dot { transform-box: fill-box; transform-origin: center; animation: aiLpDotPulse 1.8s ease-in-out infinite; }
+          @keyframes govHubBreathe { 0%, 100% { opacity: 0.55; transform: scale(1); } 50% { opacity: 0.9; transform: scale(1.1); } }
+          @keyframes govHubRing { 0% { r: 66; opacity: 0.5; } 100% { r: 112; opacity: 0; } }
+          @keyframes govDotPulse { 0%, 100% { opacity: 0.55; transform: scale(1); } 50% { opacity: 1; transform: scale(1.7); } }
+          .gov-hub-glow { transform-box: fill-box; transform-origin: center; animation: govHubBreathe 3.2s ease-in-out infinite; }
+          .gov-hub-ring { transform-box: fill-box; transform-origin: center; animation: govHubRing 2.4s ease-out infinite; }
+          .gov-spoke-dot { transform-box: fill-box; transform-origin: center; animation: govDotPulse 1.8s ease-in-out infinite; }
         `}</style>
         <svg viewBox="0 0 480 480" style={{ width: '100%', height: 'auto', position: 'relative', zIndex: 1, display: 'block' }}>
           <defs>
-            <radialGradient id="hubGlow" cx="50%" cy="50%" r="50%">
-              <stop offset="0%" stopColor="rgba(6,148,209,0.55)" />
-              <stop offset="100%" stopColor="rgba(6,148,209,0)" />
+            <pattern id="govGrid" width="24" height="24" patternUnits="userSpaceOnUse">
+              <path d="M24 0H0V24" fill="none" stroke="rgba(56,189,248,0.08)" strokeWidth={1} />
+            </pattern>
+            <radialGradient id="govHubGlow" cx="50%" cy="50%" r="50%">
+              <stop offset="0%" stopColor="rgba(34,211,238,0.55)" />
+              <stop offset="100%" stopColor="rgba(34,211,238,0)" />
             </radialGradient>
-            <linearGradient id="hubCenterFill" x1="0%" y1="0%" x2="100%" y2="100%">
-              <stop offset="0%" stopColor="#0ea5c4" />
-              <stop offset="100%" stopColor="#0694D1" />
+            <linearGradient id="govHubCenterFill" x1="0%" y1="0%" x2="100%" y2="100%">
+              <stop offset="0%" stopColor="#38bdf8" />
+              <stop offset="100%" stopColor="#0b4a73" />
             </linearGradient>
           </defs>
-          <circle className="ai-lp-hub-glow" cx={CX} cy={CY} r={110} fill="url(#hubGlow)" />
-          <circle className="ai-lp-hub-ring" cx={CX} cy={CY} r={54} fill="none" stroke="#38bdf8" strokeWidth={1.5} />
+          <rect x="0" y="0" width="480" height="480" fill="url(#govGrid)" />
+          <circle cx={CX} cy={CY} r={210} fill="none" stroke="rgba(56,189,248,0.25)" strokeWidth={1} strokeDasharray="4 6" />
+          <circle cx={CX} cy={CY} r={130} fill="none" stroke="rgba(56,189,248,0.2)" strokeWidth={1} />
+          <circle className="gov-hub-glow" cx={CX} cy={CY} r={126} fill="url(#govHubGlow)" />
+          <circle className="gov-hub-ring" cx={CX} cy={CY} r={66} fill="none" stroke="#22d3ee" strokeWidth={1.5} />
           {positions.map((p, i) => {
             const midX = CX + (p.x - CX) * 0.55
             const midY = CY + (p.y - CY) * 0.55
             return (
               <g key={`line-${p.key}`}>
-                <line x1={CX} y1={CY} x2={p.x} y2={p.y} stroke="#0694D1" strokeWidth={1.5} strokeOpacity={0.55} />
-                <circle className="ai-lp-spoke-dot" cx={midX} cy={midY} r={3.5} fill="#38bdf8" style={{ animationDelay: `${i * 0.15}s` }} />
+                <line x1={CX} y1={CY} x2={p.x} y2={p.y} stroke="#38bdf8" strokeWidth={1.5} strokeOpacity={0.5} />
+                <circle className="gov-spoke-dot" cx={midX} cy={midY} r={3.5} fill="#22d3ee" style={{ animationDelay: `${i * 0.15}s` }} />
               </g>
             )
           })}
-          <circle cx={CX} cy={CY} r={54} fill="url(#hubCenterFill)" stroke="#fff" strokeOpacity={0.25} strokeWidth={2} />
-          <rect x={CX - 20} y={CY - 20} width={40} height={40} rx={8} fill="#fff" />
-          <path d="M12 3l8 3v6c0 4.5-3.4 8.3-8 9-4.6-.7-8-4.5-8-9V6l8-3zM9.5 12.5l1.8 1.8 3.2-3.6" transform={`translate(${CX - 12}, ${CY - 12})`} fill="none" stroke="#0694D1" strokeWidth={1.8} strokeLinecap="round" strokeLinejoin="round" />
-          {[-13, 0, 13].map((off) => (
-            <g key={`pins-${off}`}>
-              <line x1={CX + off} y1={CY - 26} x2={CX + off} y2={CY - 20} stroke="#fff" strokeWidth={2} />
-              <line x1={CX + off} y1={CY + 20} x2={CX + off} y2={CY + 26} stroke="#fff" strokeWidth={2} />
-              <line x1={CX - 26} y1={CY + off} x2={CX - 20} y2={CY + off} stroke="#fff" strokeWidth={2} />
-              <line x1={CX + 20} y1={CY + off} x2={CX + 26} y2={CY + off} stroke="#fff" strokeWidth={2} />
-            </g>
-          ))}
+          <circle cx={CX} cy={CY} r={66} fill="url(#govHubCenterFill)" stroke="#fff" strokeOpacity={0.25} strokeWidth={2} />
+          <rect x={CX - 25} y={CY - 25} width={50} height={50} rx={10} fill="#04101f" />
+          <svg x={CX - 16} y={CY - 16} width={32} height={32} viewBox="0 0 24 24" fill="none" stroke="#fff" strokeWidth={1.8}>{GOV_ICONS.building}</svg>
           {positions.map((p) => (
             <g key={`node-${p.key}`}>
-              <circle cx={p.x} cy={p.y} r={NODE_R} fill="#0b1b2e" stroke="#0694D1" strokeWidth={1.8} />
+              <circle cx={p.x} cy={p.y} r={NODE_R} fill="#04101f" stroke="#22d3ee" strokeWidth={1.8} />
               <svg x={p.x - 9} y={p.y - 9} width={18} height={18} viewBox="0 0 24 24" fill="none" stroke="#38bdf8" strokeWidth={1.8}>{p.icon}</svg>
-              <text x={p.x} y={p.y + NODE_R + 18} textAnchor="middle" fontSize={11.5} fontWeight={700} fill="rgba(255,255,255,0.88)">{p.label}</text>
+              <text x={p.x} y={p.y + NODE_R + 18} textAnchor="middle" fontSize={11} fontWeight={700} fill="rgba(255,255,255,0.88)">{p.label}</text>
             </g>
           ))}
         </svg>
@@ -1085,7 +1092,7 @@ function GovernmentPublicSectorContent() {
               </a>
             </div>
           </div>
-          <HubSpokeGraphic />
+          <GovHubSpokeGraphic />
         </div>
       </section>
 

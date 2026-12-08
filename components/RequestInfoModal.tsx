@@ -5,11 +5,35 @@ import { createPortal } from "react-dom";
 
 const languageOptions = ["English", "Hindi", "Spanish", "French", "German", "Arabic", "Other"];
 
+const CALL_TIME_OPTIONS = ["Call me now", "Today", "Tomorrow", "Choose a specific time slot"] as const;
+
+// 9:00 AM – 6:45 PM, 15-minute slots, within business hours (Mon–Sat, 9 AM–7 PM IST)
+const CALL_SLOTS = Array.from({ length: 40 }, (_, i) => {
+  const totalMinutes = 9 * 60 + i * 15;
+  const h24 = Math.floor(totalMinutes / 60);
+  const m = totalMinutes % 60;
+  const period = h24 >= 12 ? "PM" : "AM";
+  const h12 = ((h24 + 11) % 12) + 1;
+  return `${h12}:${m.toString().padStart(2, "0")} ${period}`;
+});
+
+function isWithinBusinessHoursIST(): boolean {
+  const parts = new Intl.DateTimeFormat("en-GB", {
+    timeZone: "Asia/Kolkata",
+    hour: "2-digit",
+    hourCycle: "h23",
+    weekday: "short",
+  }).formatToParts(new Date());
+  const hour = Number(parts.find((p) => p.type === "hour")?.value ?? "0");
+  const weekday = parts.find((p) => p.type === "weekday")?.value ?? "";
+  return weekday !== "Sun" && hour >= 9 && hour < 19;
+}
+
 interface RequestInfoModalProps {
   courseTitle: string;
   courseCode: string;
   triggerClassName?: string;
-  triggerLabel?: string;
+  triggerLabel?: React.ReactNode;
 }
 
 export function RequestInfoModal({ courseTitle, courseCode, triggerClassName, triggerLabel }: RequestInfoModalProps) {
@@ -18,6 +42,7 @@ export function RequestInfoModal({ courseTitle, courseCode, triggerClassName, tr
   const [tab, setTab] = useState<"individual" | "enterprise">("individual");
   const [submitted, setSubmitted] = useState(false);
   const [robotChecked, setRobotChecked] = useState(false);
+  const [callTimeError, setCallTimeError] = useState(false);
   const [form, setForm] = useState({
     fullName: "",
     email: "",
@@ -26,6 +51,8 @@ export function RequestInfoModal({ courseTitle, courseCode, triggerClassName, tr
     companyName: "",
     trainees: "",
     preferredLanguage: "English",
+    callTimeOption: "Call me now" as (typeof CALL_TIME_OPTIONS)[number],
+    callSlot: "",
     message: "",
   });
 
@@ -37,6 +64,21 @@ export function RequestInfoModal({ courseTitle, courseCode, triggerClassName, tr
 
   function set(key: string, val: string) {
     setForm((p) => ({ ...p, [key]: val }));
+  }
+
+  function setCallTimeOption(opt: (typeof CALL_TIME_OPTIONS)[number]) {
+    setForm((p) => ({ ...p, callTimeOption: opt }));
+    setCallTimeError(false);
+  }
+
+  function handleSubmit(e: React.FormEvent) {
+    e.preventDefault();
+    if (form.callTimeOption === "Call me now" && !isWithinBusinessHoursIST()) {
+      setCallTimeError(true);
+      return;
+    }
+    setCallTimeError(false);
+    setSubmitted(true);
   }
 
   const inputStyle: React.CSSProperties = {
@@ -85,7 +127,7 @@ export function RequestInfoModal({ courseTitle, courseCode, triggerClassName, tr
               </button>
             </div>
           ) : (
-            <form onSubmit={(e) => { e.preventDefault(); setSubmitted(true); }}>
+            <form onSubmit={handleSubmit}>
               {/* Header */}
               <div className="mb-5 text-center">
                 <span
@@ -172,18 +214,51 @@ export function RequestInfoModal({ courseTitle, courseCode, triggerClassName, tr
                 </div>
               )}
 
-              {/* Preferred Language */}
-              <div className="mt-3">
-                <label className={labelCls}>Preferred Language</label>
-                <div className="relative">
-                  <select value={form.preferredLanguage} onChange={(e) => set("preferredLanguage", e.target.value)}
-                    className="reqinfo-field w-full appearance-none rounded-xl px-4 py-[11px] text-sm outline-none transition-all"
-                    style={{ ...inputStyle, color: "#093148" }}>
-                    {languageOptions.map((o) => (
-                      <option key={o} value={o} style={{ background: "#fff", color: "#093148" }}>{o}</option>
-                    ))}
-                  </select>
-                  <svg className="pointer-events-none absolute right-4 top-1/2 -translate-y-1/2 text-koenig-muted" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M6 9l6 6 6-6"/></svg>
+              {/* Preferred Language + When should we call you — side by side */}
+              <div className="mt-3 grid gap-3 sm:grid-cols-2">
+                <div>
+                  <label className={labelCls}>Preferred Language</label>
+                  <div className="relative">
+                    <select value={form.preferredLanguage} onChange={(e) => set("preferredLanguage", e.target.value)}
+                      className="reqinfo-field w-full appearance-none rounded-xl px-4 py-[11px] text-sm outline-none transition-all"
+                      style={{ ...inputStyle, color: "#093148" }}>
+                      {languageOptions.map((o) => (
+                        <option key={o} value={o} style={{ background: "#fff", color: "#093148" }}>{o}</option>
+                      ))}
+                    </select>
+                    <svg className="pointer-events-none absolute right-4 top-1/2 -translate-y-1/2 text-koenig-muted" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M6 9l6 6 6-6"/></svg>
+                  </div>
+                </div>
+                <div>
+                  <label className={labelCls}>When should we call you?</label>
+                  <div className="relative">
+                    <select value={form.callTimeOption} onChange={(e) => setCallTimeOption(e.target.value as (typeof CALL_TIME_OPTIONS)[number])}
+                      className="reqinfo-field w-full appearance-none rounded-xl px-4 py-[11px] text-sm outline-none transition-all"
+                      style={{ ...inputStyle, color: "#093148" }}>
+                      {CALL_TIME_OPTIONS.map((opt) => (
+                        <option key={opt} value={opt} style={{ background: "#fff", color: "#093148" }}>{opt}</option>
+                      ))}
+                    </select>
+                    <svg className="pointer-events-none absolute right-4 top-1/2 -translate-y-1/2 text-koenig-muted" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M6 9l6 6 6-6"/></svg>
+                  </div>
+                  {form.callTimeOption === "Choose a specific time slot" && (
+                    <div className="relative mt-2">
+                      <select value={form.callSlot} onChange={(e) => set("callSlot", e.target.value)}
+                        className="reqinfo-field w-full appearance-none rounded-xl px-4 py-[11px] text-sm outline-none transition-all"
+                        style={{ ...inputStyle, color: "#093148" }}>
+                        <option value="">Select a time slot</option>
+                        {CALL_SLOTS.map((s) => (
+                          <option key={s} value={s} style={{ background: "#fff", color: "#093148" }}>{s}</option>
+                        ))}
+                      </select>
+                      <svg className="pointer-events-none absolute right-4 top-1/2 -translate-y-1/2 text-koenig-muted" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M6 9l6 6 6-6"/></svg>
+                    </div>
+                  )}
+                  {callTimeError && (
+                    <p className="mt-2 text-xs font-semibold text-red-500">
+                      Our advisors are available Mon-Sat, 9 AM-7 PM IST. Choose a time within business hours.
+                    </p>
+                  )}
                 </div>
               </div>
 
