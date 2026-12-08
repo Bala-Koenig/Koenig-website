@@ -45,6 +45,7 @@ const ICONS = {
   chip: <><rect x="6" y="6" width="12" height="12" rx="2" /><path d="M9 2v3M15 2v3M9 19v3M15 19v3M2 9h3M2 15h3M19 9h3M19 15h3" /><rect x="9" y="9" width="6" height="6" rx="1" /></>,
   briefcase: <><rect x="2" y="7" width="20" height="14" rx="2" /><path d="M16 7V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v2" /><path d="M2 13h20" /></>,
   clipboardCheck: <><rect x="5" y="4" width="14" height="17" rx="2" /><path d="M9 2h6a1 1 0 0 1 1 1v2H8V3a1 1 0 0 1 1-1z" /><path d="m9 13 2 2 4-4" /></>,
+  help: <><circle cx="12" cy="12" r="10" /><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3" /><line x1="12" y1="17" x2="12.01" y2="17" /></>,
   build: <><circle cx="12" cy="12" r="3" /><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z" /></>,
   eye: <><path d="M1 12s4-7 11-7 11 7 11 7-4 7-11 7-11-7-11-7z" /><circle cx="12" cy="12" r="3" /></>,
 }
@@ -98,10 +99,10 @@ const CONTENT_FORMAT_OPTIONS = ['My LMS', 'MP4 files', 'Both', 'Not sure'] as co
 type ContentFormat = (typeof CONTENT_FORMAT_OPTIONS)[number]
 
 const PAGE_NAV = [
-  { href: '#services', label: 'Services' },
-  { href: '#delivery', label: 'Delivery' },
-  { href: '#how-it-works', label: 'How it works' },
-  { href: '#faqs', label: 'FAQs' },
+  { href: '#services', label: 'Services', icon: ICONS.doc },
+  { href: '#delivery', label: 'Delivery', icon: ICONS.plug },
+  { href: '#how-it-works', label: 'How it works', icon: ICONS.build },
+  { href: '#faqs', label: 'FAQs', icon: ICONS.help },
 ]
 
 export default function ContentServicesPage() {
@@ -191,9 +192,10 @@ export default function ContentServicesPage() {
       {/* ── IN-PAGE QUICK NAV ────────────────────────────────────── */}
       <div className="sticky top-0 z-20 border-b border-koenig-border bg-white/95 px-4 py-2.5 backdrop-blur lg:px-[50px]">
         <div className="mx-auto flex max-w-7xl items-center justify-between gap-4">
-          <div className="hidden gap-6 sm:flex">
+          <div className="hidden gap-9 sm:flex">
             {PAGE_NAV.map((n) => (
-              <a key={n.href} href={n.href} className="text-sm font-semibold text-koenig-gray transition hover:text-koenig-blue">
+              <a key={n.href} href={n.href} className="flex items-center gap-1.5 text-sm font-semibold text-koenig-gray transition hover:text-koenig-blue">
+                <Icon path={n.icon} size={15} />
                 {n.label}
               </a>
             ))}
