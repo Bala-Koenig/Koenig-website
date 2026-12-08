@@ -61,7 +61,7 @@ const NEED_POINTS = [
 const SERVICES = [
   { icon: ICONS.doc, title: 'Custom courses', desc: 'Built from your documents, slides, SOPs or expert inputs.' },
   { icon: ICONS.convert, title: 'Content conversion', desc: 'PPTs, PDFs and existing videos turned into e-learning modules.' },
-  { icon: ICONS.video, title: 'Video content', desc: 'Finished MP4 files you can use directly.' },
+  { icon: ICONS.video, title: 'Video content', desc: 'Finished video files you can use directly — no LMS needed.' },
   { icon: ICONS.translate, title: 'Translation', desc: 'Your courses in other languages.' },
   { icon: ICONS.upload, title: 'LMS upload', desc: 'We upload the content into your LMS and test it.' },
 ]
@@ -80,7 +80,7 @@ const HOW_IT_WORKS = [
   { label: 'Plan the content', icon: ICONS.slides },
   { label: 'Build', icon: ICONS.build },
   { label: 'Your review', icon: ICONS.eye },
-  { label: 'Deliver', sub: '(LMS upload or MP4 files)', icon: ICONS.upload },
+  { label: 'Deliver', sub: '(LMS upload or files to use directly)', icon: ICONS.upload },
 ]
 
 const HOW_START_DELAY = 300
@@ -98,12 +98,12 @@ const FAQS: { q: string; a: React.ReactNode }[] = [
   },
   { q: 'Which package formats do you support?', a: 'SCORM 1.2, SCORM 2004, xAPI and cmi5.' },
   { q: 'Can you upload the content into our LMS?', a: 'Yes, and we test it there.' },
-  { q: 'We do not have an LMS. Can we still use the content?', a: 'Yes, as MP4 files.' },
+  { q: 'We do not have an LMS. Can we still use the content?', a: 'Yes — as video, interactive web courses (HTML5), or documents and slides.' },
   { q: 'Can you work from our existing material?', a: 'Yes.' },
   { q: 'Can you translate the courses?', a: 'Yes. Tell us the languages you need.' },
 ]
 
-const CONTENT_FORMAT_OPTIONS = ['My LMS', 'MP4 files', 'Both', 'Not sure', 'I also need an LMS'] as const
+const CONTENT_FORMAT_OPTIONS = ['My LMS', 'Files to use directly', 'Both', 'Not sure', 'I also need an LMS'] as const
 type ContentFormat = (typeof CONTENT_FORMAT_OPTIONS)[number]
 
 const PAGE_NAV = [
@@ -258,7 +258,7 @@ export default function ContentServicesPage() {
               Your platform, your way. <span className="text-[#38bdf8]">We build the content.</span>
             </h1>
             <p className="mx-auto mt-4 max-w-xl text-sm text-white/65 sm:text-base lg:mx-0">
-              Custom learning content, ready for your LMS or delivered as MP4 videos.
+              Custom learning content, ready for your LMS or delivered as video, interactive web courses, or documents you can use directly.
             </p>
             <div className="mt-7 flex flex-col items-center gap-3 sm:flex-row lg:justify-start">
               <a href="#enquiry" className="w-full rounded-lg bg-koenig-blue px-7 py-3.5 text-center text-sm font-bold text-white shadow-lg shadow-koenig-blue/30 transition hover:bg-koenig-accent sm:w-auto">
@@ -270,7 +270,7 @@ export default function ContentServicesPage() {
             </div>
           </div>
 
-          {/* Illustration: content flowing to two destinations — an LMS and an MP4 file */}
+          {/* Illustration: content flowing to two destinations — an LMS and ready-to-use files */}
           <div className="mx-auto w-full max-w-sm">
             <div
               className="relative rounded-2xl border border-white/15 p-5 sm:p-6"
@@ -305,8 +305,8 @@ export default function ContentServicesPage() {
                   <span className="flex h-9 w-9 items-center justify-center rounded-lg bg-white/10 text-white">
                     <Icon path={ICONS.film} size={18} />
                   </span>
-                  <p className="text-xs font-bold text-white">MP4 Files</p>
-                  <p className="text-[10px] text-white/50">Use directly, no LMS</p>
+                  <p className="text-xs font-bold text-white">Files to Use Directly</p>
+                  <p className="text-[10px] text-white/50">Video · Web · Docs</p>
                 </div>
               </div>
             </div>
@@ -318,8 +318,7 @@ export default function ContentServicesPage() {
       <section className="px-4 py-12 lg:px-[50px] sm:py-16">
         <div className="mx-auto max-w-5xl text-center">
           <Eyebrow>The Challenge</Eyebrow>
-          <h2 className="text-xl font-bold text-koenig-dark sm:text-2xl">You know what your people need to learn. We build it.</h2>
-          <div className="mt-8 grid grid-cols-1 gap-5 text-left sm:grid-cols-3">
+          <div className="mt-6 grid grid-cols-1 gap-5 text-left sm:grid-cols-3">
             {NEED_POINTS.map((p) => (
               <div
                 key={p.title}
@@ -336,6 +335,7 @@ export default function ContentServicesPage() {
               </div>
             ))}
           </div>
+          <h2 className="mt-8 text-xl font-bold text-koenig-dark sm:text-2xl">You know what your people need to learn. We build it.</h2>
         </div>
       </section>
 
@@ -417,7 +417,7 @@ export default function ContentServicesPage() {
                   <p className="text-lg font-extrabold text-white">Use it directly</p>
                 </div>
                 <ul className="mt-4 flex flex-col gap-2">
-                  {['MP4 video files', 'No LMS needed', 'Intranet, drive or video platform', 'Play directly in classrooms'].map((f) => (
+                  {['Videos (MP4)', 'Interactive web courses (HTML5) — for your website or intranet', 'Documents and slides — guides and trainer decks'].map((f) => (
                     <li key={f} className="flex items-center gap-2 text-sm text-white/70">
                       <span className="flex h-4 w-4 flex-shrink-0 items-center justify-center rounded-full bg-white/10 text-white"><Icon path={ICONS.check} size={10} /></span>
                       {f}
