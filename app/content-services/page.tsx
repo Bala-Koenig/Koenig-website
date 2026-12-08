@@ -48,6 +48,10 @@ const ICONS = {
   help: <><circle cx="12" cy="12" r="10" /><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3" /><line x1="12" y1="17" x2="12.01" y2="17" /></>,
   build: <><circle cx="12" cy="12" r="3" /><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z" /></>,
   eye: <><path d="M1 12s4-7 11-7 11 7 11 7-4 7-11 7-11-7-11-7z" /><circle cx="12" cy="12" r="3" /></>,
+  cursor: <><path d="M3 3l7.07 16.97 2.51-7.39 7.39-2.51L3 3z" /><path d="M13 13l6 6" /></>,
+  layout: <><rect x="3" y="3" width="18" height="18" rx="2" /><line x1="3" y1="9" x2="21" y2="9" /><line x1="9" y1="21" x2="9" y2="9" /></>,
+  quiz: <><rect x="4" y="2" width="16" height="20" rx="2" /><path d="M9.5 9a2.5 2.5 0 0 1 5 0c0 2-2.5 2-2.5 4" /><line x1="12" y1="16.5" x2="12.01" y2="16.5" /></>,
+  zap: <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2" />,
 }
 
 /* ─── Data ─── */
@@ -59,6 +63,10 @@ const NEED_POINTS = [
 ]
 
 const SERVICES = [
+  { icon: ICONS.cursor, title: 'Interactive e-learning modules', desc: 'Self-paced lessons with activities.', featured: true },
+  { icon: ICONS.layout, title: 'Instructional design', desc: 'Turning raw material into a structured course.' },
+  { icon: ICONS.quiz, title: 'Assessments and quizzes', desc: 'Knowledge checks and final tests.' },
+  { icon: ICONS.zap, title: 'Microlearning', desc: 'Short, focused lessons.' },
   { icon: ICONS.doc, title: 'Custom courses', desc: 'Built from your documents, slides, SOPs or expert inputs.' },
   { icon: ICONS.convert, title: 'Content conversion', desc: 'PPTs, PDFs and existing videos turned into e-learning modules.' },
   { icon: ICONS.video, title: 'Video content', desc: 'Finished video files you can use directly — no LMS needed.' },
@@ -258,7 +266,7 @@ export default function ContentServicesPage() {
               Your platform, your way. <span className="text-[#38bdf8]">We build the content.</span>
             </h1>
             <p className="mx-auto mt-4 max-w-xl text-sm text-white/65 sm:text-base lg:mx-0">
-              Custom learning content, ready for your LMS or delivered as video, interactive web courses, or documents you can use directly.
+              Custom learning content — including interactive e-learning modules — ready for your LMS or delivered as video, interactive web courses, or documents you can use directly.
             </p>
             <div className="mt-7 flex flex-col items-center gap-3 sm:flex-row lg:justify-start">
               <a href="#enquiry" className="w-full rounded-lg bg-koenig-blue px-7 py-3.5 text-center text-sm font-bold text-white shadow-lg shadow-koenig-blue/30 transition hover:bg-koenig-accent sm:w-auto">
@@ -344,16 +352,28 @@ export default function ContentServicesPage() {
         <div className="mx-auto max-w-7xl">
           <div className="mb-8 text-center">
             <Eyebrow>What We Build</Eyebrow>
-            <h2 className="text-xl font-bold text-koenig-dark sm:text-2xl">Services</h2>
+            <h2 className="text-xl font-bold text-koenig-dark sm:text-2xl">E-learning services</h2>
             <p className="mx-auto mt-2 max-w-xl text-sm text-koenig-muted">Everything needed to turn what you know into content your team can use.</p>
           </div>
           <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3">
             {SERVICES.map((s) => (
               <div
                 key={s.title}
-                className="group rounded-2xl bg-white p-6 transition-all duration-300 hover:-translate-y-1"
-                style={{ border: '1.5px solid rgba(6,148,209,0.12)', boxShadow: '0 2px 10px rgba(6,148,209,0.07)' }}
+                className="group relative rounded-2xl bg-white p-6 transition-all duration-300 hover:-translate-y-1"
+                style={
+                  s.featured
+                    ? { border: '1.5px solid rgba(6,148,209,0.45)', boxShadow: '0 8px 28px rgba(6,148,209,0.18)', background: 'linear-gradient(180deg, rgba(6,148,209,0.05), #fff 55%)' }
+                    : { border: '1.5px solid rgba(6,148,209,0.12)', boxShadow: '0 2px 10px rgba(6,148,209,0.07)' }
+                }
               >
+                {s.featured && (
+                  <span
+                    className="absolute right-5 top-5 rounded-full px-2.5 py-1 text-[10px] font-extrabold uppercase tracking-wide text-white"
+                    style={{ background: 'linear-gradient(135deg,#0694D1,#076D9D)' }}
+                  >
+                    Most Popular
+                  </span>
+                )}
                 <div className="flex items-center gap-3">
                   <span className="flex h-11 w-11 flex-shrink-0 items-center justify-center rounded-xl text-white" style={{ background: 'linear-gradient(135deg,#0694D1,#076D9D)' }}>
                     <Icon path={s.icon} />
