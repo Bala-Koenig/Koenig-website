@@ -86,8 +86,16 @@ const HOW_IT_WORKS = [
 const HOW_START_DELAY = 300
 const HOW_STEP_DELAY = 900
 
-const FAQS = [
-  { q: 'Do we need to use LearNova LMS?', a: 'No. The content service works on its own.' },
+const FAQS: { q: string; a: React.ReactNode }[] = [
+  {
+    q: 'Do we need to use LearNova LMS?',
+    a: (
+      <>
+        Content-only works with any LMS you already have. If you don&apos;t have one yet, we also offer{' '}
+        <Link href="/learnova" className="font-semibold text-koenig-blue hover:underline">LearNova</Link>, our own LMS — happy to set that up for you too.
+      </>
+    ),
+  },
   { q: 'Which package formats do you support?', a: 'SCORM 1.2, SCORM 2004, xAPI and cmi5.' },
   { q: 'Can you upload the content into our LMS?', a: 'Yes, and we test it there.' },
   { q: 'We do not have an LMS. Can we still use the content?', a: 'Yes, as MP4 files.' },
@@ -95,7 +103,7 @@ const FAQS = [
   { q: 'Can you translate the courses?', a: 'Yes. Tell us the languages you need.' },
 ]
 
-const CONTENT_FORMAT_OPTIONS = ['My LMS', 'MP4 files', 'Both', 'Not sure'] as const
+const CONTENT_FORMAT_OPTIONS = ['My LMS', 'MP4 files', 'Both', 'Not sure', 'I also need an LMS'] as const
 type ContentFormat = (typeof CONTENT_FORMAT_OPTIONS)[number]
 
 const PAGE_NAV = [
@@ -186,6 +194,7 @@ export default function ContentServicesPage() {
   }
 
   const showLmsName = form.contentFormat === 'My LMS' || form.contentFormat === 'Both'
+  const needsLearnova = form.contentFormat === 'I also need an LMS'
 
   const inputStyle: React.CSSProperties = {
     background: '#fff',
@@ -425,6 +434,25 @@ export default function ContentServicesPage() {
               Not sure which you need? We will help you choose.
             </p>
           </div>
+        </div>
+      </section>
+
+      {/* ── LEARNOVA CROSS-LINK ──────────────────────────────────── */}
+      <section className="px-4 py-10 lg:px-[50px]">
+        <div
+          className="mx-auto flex max-w-4xl flex-col items-center justify-between gap-4 rounded-2xl px-6 py-6 text-center sm:flex-row sm:text-left"
+          style={{ border: '1.5px solid rgba(6,148,209,0.15)', background: 'linear-gradient(135deg, rgba(6,148,209,0.05), rgba(7,109,157,0.05))' }}
+        >
+          <div>
+            <p className="text-sm font-bold text-koenig-dark">Need the platform too?</p>
+            <p className="mt-1 text-sm text-koenig-muted">LearNova is our full LMS — it pairs naturally with the content we build here.</p>
+          </div>
+          <Link
+            href="/learnova"
+            className="flex-shrink-0 whitespace-nowrap rounded-lg bg-koenig-blue px-5 py-2.5 text-sm font-bold text-white transition hover:bg-koenig-accent"
+          >
+            See LearNova →
+          </Link>
         </div>
       </section>
 
@@ -705,6 +733,19 @@ export default function ContentServicesPage() {
                 </div>
               </div>
             </div>
+
+            {needsLearnova && (
+              <div className="mt-3 rounded-xl border border-koenig-blue/20 bg-koenig-blue/5 p-4 text-center sm:text-left">
+                <p className="text-sm font-semibold text-koenig-dark">Looking for a platform as well as content?</p>
+                <p className="mt-1 text-sm text-koenig-muted">LearNova is our full LMS. You can explore it directly, or keep filling this form and we will help you set up both together.</p>
+                <Link
+                  href="/learnova"
+                  className="mt-3 inline-block rounded-lg bg-koenig-blue px-4 py-2 text-sm font-bold text-white transition hover:bg-koenig-accent"
+                >
+                  Go to LearNova
+                </Link>
+              </div>
+            )}
 
             {showLmsName && (
               <div className="mt-3">
