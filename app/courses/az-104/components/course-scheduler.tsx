@@ -902,8 +902,11 @@ export function CourseScheduler({ initialBatches, courseTitle = "AZ-104: Microso
         <div ref={card1Ref} className="rounded-2xl border border-koenig-border bg-white" style={{ boxShadow: '0 8px 40px 0 rgba(6, 148, 209, 0.30), 0 2px 8px 0 rgba(6, 148, 209, 0.18)' }}>
           {/* Card header */}
           <div className="rounded-t-2xl relative flex items-center border-b border-koenig-blue/30 bg-gradient-to-r from-koenig-navy to-koenig-blue px-4 sm:px-6 py-1.5 sm:py-2">
-            <span className="text-xs sm:text-sm font-semibold text-white">Choose Your Training Mode</span>
-            <span className="absolute left-1/2 -translate-x-1/2 text-xs sm:text-sm font-semibold text-white whitespace-nowrap">Duration: {COURSE_TOTAL_HOURS} Hours ({COURSE_TOTAL_HOURS / 8} Days)</span>
+            <span className="text-xs sm:text-sm font-semibold text-white">
+              <span className="sm:hidden">Training Mode</span>
+              <span className="hidden sm:inline">Choose Your Training Mode</span>
+            </span>
+            <span className="absolute left-1/2 -translate-x-1/2 hidden sm:block text-xs sm:text-sm font-semibold text-white whitespace-nowrap">Duration: {COURSE_TOTAL_HOURS} Hours ({COURSE_TOTAL_HOURS / 8} Days)</span>
           </div>
           {/* ── Tab switcher (all screen sizes) ── */}
           <div>
@@ -911,20 +914,20 @@ export function CourseScheduler({ initialBatches, courseTitle = "AZ-104: Microso
             <div ref={tabRowRef} className="flex gap-1.5 sm:gap-2 px-3 sm:px-4 pt-3 pb-2 sm:pt-4 sm:pb-3">
               <button
                 onClick={() => setPricingTab("one-on-one")}
-                className={`flex-1 transition-all flex flex-col items-center justify-center gap-0.5 py-2 ${pricingTab === "one-on-one" ? "rounded-[10px] border-[2.5px] border-[#00b4d8] bg-[#f0fbfe] px-4" : "rounded-[10px] border-2 border-[#dde8f0] bg-[#f8fafc] px-4 duration-150 hover:bg-[#f0f4f8] hover:border-[#c8dde8]"}`}
+                className={`flex-1 transition-all flex flex-col items-center justify-center gap-0.5 py-2 ${pricingTab === "one-on-one" ? "rounded-[10px] border-[2.5px] border-[#00b4d8] bg-[#f0fbfe] px-2 sm:px-4" : "rounded-[10px] border-2 border-[#dde8f0] bg-[#f8fafc] px-2 sm:px-4 duration-150 hover:bg-[#f0f4f8] hover:border-[#c8dde8]"}`}
               >
                 <span className={`flex items-center justify-center gap-1.5`}>
                   {pricingTab === "one-on-one"
                     ? <svg width="16" height="16" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><circle cx="12" cy="12" r="12" fill="#00b4d8"/><polyline points="6 12 10 16 18 8" fill="none" stroke="white" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"/></svg>
                     : <span className="flex items-center text-[#7a93a8]"><svg width="14" height="14" className="sm:w-[18px] sm:h-[18px]" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><circle cx="12" cy="12" r="10.5" stroke="currentColor" strokeWidth="1.5" strokeOpacity="0.4"/><polyline points="6 12 10 16 18 8" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" strokeOpacity="0.3"/></svg></span>
                   }
-                  <span className={pricingTab === "one-on-one" ? "text-[15px] font-semibold text-[#0077a8]" : "text-[15px] font-semibold text-[#0d1e32]"}><span className="hidden sm:inline">1-on-1 Training</span><span className="sm:hidden">1-on-1</span></span>
+                  <span className={pricingTab === "one-on-one" ? "text-[15px] font-semibold text-[#0077a8]" : "text-[15px] font-semibold text-[#0d1e32]"}><span className="hidden sm:inline">1-on-1 Training</span><span className="whitespace-nowrap sm:hidden">1-on-1</span></span>
                 </span>
-                <span className={pricingTab === "one-on-one" ? "text-[12px] font-bold text-[#0077a8]" : "text-[12px] font-bold text-[#0d1e32]"}>From {formatCurrency(COURSE_PRICING.online.oneOnOne, "INR")} <span className={pricingTab === "one-on-one" ? "font-normal text-[#0077a8]/70" : "font-normal text-[#7a93a8]"}>excl. GST</span></span>
+                <span className={`hidden sm:inline ${pricingTab === "one-on-one" ? "text-[12px] font-bold text-[#0077a8]" : "text-[12px] font-bold text-[#0d1e32]"}`}>From {formatCurrency(COURSE_PRICING.online.oneOnOne, "INR")} <span className={pricingTab === "one-on-one" ? "font-normal text-[#0077a8]/70" : "font-normal text-[#7a93a8]"}>excl. GST</span></span>
               </button>
               <button
                 onClick={() => setPricingTab("public")}
-                className={`flex-1 transition-all flex flex-col items-center justify-center gap-0.5 py-2 ${pricingTab === "public" ? "rounded-[10px] border-[2.5px] border-[#00b4d8] bg-[#f0fbfe] px-4" : "rounded-[10px] border-2 border-[#dde8f0] bg-[#f8fafc] px-4 duration-150 hover:bg-[#f0f4f8] hover:border-[#c8dde8]"}`}
+                className={`flex-1 transition-all flex flex-col items-center justify-center gap-0.5 py-2 ${pricingTab === "public" ? "rounded-[10px] border-[2.5px] border-[#00b4d8] bg-[#f0fbfe] px-2 sm:px-4" : "rounded-[10px] border-2 border-[#dde8f0] bg-[#f8fafc] px-2 sm:px-4 duration-150 hover:bg-[#f0f4f8] hover:border-[#c8dde8]"}`}
               >
                 <span className={`flex items-center justify-center gap-1.5`}>
                   {pricingTab === "public"
@@ -933,11 +936,11 @@ export function CourseScheduler({ initialBatches, courseTitle = "AZ-104: Microso
                   }
                   <span className={pricingTab === "public" ? "text-[15px] font-semibold text-[#0077a8]" : "text-[15px] font-semibold text-[#0d1e32]"}><span className="hidden sm:inline">Public Training</span><span className="sm:hidden">Public</span></span>
                 </span>
-                <span className={pricingTab === "public" ? "text-[12px] font-bold text-[#0077a8]" : "text-[12px] font-bold text-[#0d1e32]"}>From {formatCurrency(COURSE_PRICING.online.public, "INR")} <span className={pricingTab === "public" ? "font-normal text-[#0077a8]/70" : "font-normal text-[#7a93a8]"}>excl. GST</span></span>
+                <span className={`hidden sm:inline ${pricingTab === "public" ? "text-[12px] font-bold text-[#0077a8]" : "text-[12px] font-bold text-[#0d1e32]"}`}>From {formatCurrency(COURSE_PRICING.online.public, "INR")} <span className={pricingTab === "public" ? "font-normal text-[#0077a8]/70" : "font-normal text-[#7a93a8]"}>excl. GST</span></span>
               </button>
               <button
                 onClick={() => setPricingTab("self-paced")}
-                className={`flex-1 transition-all flex flex-col items-center justify-center gap-0.5 py-2 ${pricingTab === "self-paced" ? "rounded-[10px] border-[2.5px] border-[#00b4d8] bg-[#f0fbfe] px-4" : "rounded-[10px] border-2 border-[#dde8f0] bg-[#f8fafc] px-4 duration-150 hover:bg-[#f0f4f8] hover:border-[#c8dde8]"}`}
+                className={`flex-1 transition-all flex flex-col items-center justify-center gap-0.5 py-2 ${pricingTab === "self-paced" ? "rounded-[10px] border-[2.5px] border-[#00b4d8] bg-[#f0fbfe] px-2 sm:px-4" : "rounded-[10px] border-2 border-[#dde8f0] bg-[#f8fafc] px-2 sm:px-4 duration-150 hover:bg-[#f0f4f8] hover:border-[#c8dde8]"}`}
               >
                 <span className={`flex items-center justify-center gap-1.5`}>
                   {pricingTab === "self-paced"
@@ -946,7 +949,7 @@ export function CourseScheduler({ initialBatches, courseTitle = "AZ-104: Microso
                   }
                   <span className={pricingTab === "self-paced" ? "text-[15px] font-semibold text-[#0077a8]" : "text-[15px] font-semibold text-[#0d1e32]"}>Flexi<span className="hidden sm:inline text-xs font-normal opacity-75"> (Self Paced)</span></span>
                 </span>
-                <span className={pricingTab === "self-paced" ? "text-[12px] font-bold text-[#0077a8]" : "text-[12px] font-bold text-[#0d1e32]"}>From {formatCurrency(COURSE_PRICING.online.flexi, "INR")} <span className={pricingTab === "self-paced" ? "font-normal text-[#0077a8]/70" : "font-normal text-[#7a93a8]"}>excl. GST</span></span>
+                <span className={`hidden sm:inline ${pricingTab === "self-paced" ? "text-[12px] font-bold text-[#0077a8]" : "text-[12px] font-bold text-[#0d1e32]"}`}>From {formatCurrency(COURSE_PRICING.online.flexi, "INR")} <span className={pricingTab === "self-paced" ? "font-normal text-[#0077a8]/70" : "font-normal text-[#7a93a8]"}>excl. GST</span></span>
               </button>
             </div>
 
@@ -1030,7 +1033,7 @@ export function CourseScheduler({ initialBatches, courseTitle = "AZ-104: Microso
                       ))}
                     </div>
                     <div className="mb-[10px] flex flex-col sm:flex-row sm:items-start gap-3 sm:gap-4">
-                      <ul className="grid grid-cols-[auto_auto_auto] gap-x-3 gap-y-1">
+                      <ul className="grid grid-cols-1 sm:grid-cols-[auto_auto_auto] gap-x-3 gap-y-1.5 sm:gap-y-1">
                         {["Access within 30 minutes (English language)", "Available in all languages — delivered within 24 hours", "6 Hrs free trainer consultation", "6 months video access", "Exam prep (Qubits)", "Certificate of Completion"].map((item) => (
                           <li key={item} className="flex items-start gap-2">
                             <span className="mt-1 h-1.5 w-1.5 flex-shrink-0 rounded-full bg-koenig-blue" />
@@ -1051,23 +1054,15 @@ export function CourseScheduler({ initialBatches, courseTitle = "AZ-104: Microso
                             setDemoModalOpen(true);
                           }
                         }}
-                        className="group w-full sm:w-[170px] flex-shrink-0 cursor-pointer rounded-xl border border-koenig-border bg-white transition hover:-translate-y-0.5 hover:border-koenig-accent/50 focus:outline-none focus-visible:ring-2 focus-visible:ring-koenig-accent"
+                        className="group self-start flex w-full flex-col items-center pt-2 pb-3 px-3 text-center sm:w-[170px] sm:-mt-[35px] sm:ml-[40px] flex-shrink-0 cursor-pointer rounded-xl transition hover:-translate-y-0.5 focus:outline-none focus-visible:ring-2 focus-visible:ring-koenig-accent"
+                        style={{ border: "1.5px solid rgba(6,148,209,0.4)", background: "linear-gradient(180deg, rgba(6,148,209,0.08), #fff 60%)", boxShadow: "0 4px 12px rgba(6,148,209,0.12)" }}
                       >
-                        <div className="relative h-[105px] w-full overflow-hidden rounded-t-xl bg-koenig-navy">
-                          <div className="absolute left-2.5 top-2">
-                            <div className="text-sm font-extrabold text-white">Flexi</div>
-                            <div className="mt-0.5 text-[10px] leading-tight text-white/70">Learn at your pace</div>
-                            <div className="text-[10px] leading-tight text-white/70">Grow your career</div>
-                          </div>
-                          <div className="absolute inset-0 flex items-center justify-center">
-                            <div className="flex h-9 w-9 items-center justify-center rounded-full bg-koenig-accent transition group-hover:scale-110">
-                              <svg width="12" height="12" viewBox="0 0 24 24" fill="white"><path d="M8 5v14l11-7z" /></svg>
-                            </div>
-                          </div>
-                        </div>
-                        <div className="rounded-b-xl px-2.5 py-2">
-                          <div className="text-xs font-bold text-koenig-dark">Watch free demo</div>
-                          <div className="text-[11px] text-koenig-muted">See a sample lesson</div>
+                        <div className="text-[11px] font-bold text-koenig-navy">A taste of learning at your own pace</div>
+                        <div className="mt-2 flex items-center gap-1.5 rounded-full bg-koenig-accent px-2.5 py-1.5 text-[11px] font-bold text-white shadow-sm transition group-hover:bg-koenig-blue group-hover:pr-3">
+                          <span className="flex h-4 w-4 flex-shrink-0 items-center justify-center rounded-full bg-white/25">
+                            <svg width="7" height="7" viewBox="0 0 24 24" fill="white"><path d="M8 5v14l11-7z" /></svg>
+                          </span>
+                          Watch free demo
                         </div>
                       </div>
                     </div>
@@ -3830,7 +3825,7 @@ export function CourseScheduler({ initialBatches, courseTitle = "AZ-104: Microso
 
       {/* ── Flexi demo video modal ── */}
       {demoModalOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4" style={{ background: "rgba(9,49,72,0.55)" }} onClick={() => setDemoModalOpen(false)}>
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-2 sm:p-4" style={{ background: "rgba(9,49,72,0.55)" }} onClick={() => setDemoModalOpen(false)}>
           <div className="relative w-full max-w-2xl rounded-2xl bg-white shadow-2xl overflow-hidden" onClick={(e) => e.stopPropagation()}>
             <div className="flex items-center justify-between bg-gradient-to-r from-koenig-navy to-koenig-blue px-6 py-4">
               <h2 className="text-base font-bold text-white">Flexi — Sample Lesson</h2>
@@ -3838,7 +3833,7 @@ export function CourseScheduler({ initialBatches, courseTitle = "AZ-104: Microso
                 <svg className="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2.5}><path strokeLinecap="round" strokeLinejoin="round" d="M6 18L18 6M6 6l12 12" /></svg>
               </button>
             </div>
-            <div className="aspect-video w-full bg-koenig-navy">
+            <div className="aspect-[4/3] sm:aspect-video w-full bg-koenig-navy">
               {FLEXI_DEMO_VIDEO_ID ? (
                 <iframe
                   width="100%"
