@@ -363,14 +363,6 @@ export default function ContentServicesPage() {
                     : { border: '1.5px solid rgba(6,148,209,0.12)', boxShadow: '0 2px 10px rgba(6,148,209,0.07)' }
                 }
               >
-                {s.featured && (
-                  <span
-                    className="mb-3 inline-block rounded-full px-2.5 py-1 text-[10px] font-extrabold uppercase tracking-wide text-white"
-                    style={{ background: 'linear-gradient(135deg,#0694D1,#076D9D)' }}
-                  >
-                    Core Service
-                  </span>
-                )}
                 <div className="flex items-center gap-3">
                   <span className="flex h-11 w-11 flex-shrink-0 items-center justify-center rounded-xl text-white" style={{ background: 'linear-gradient(135deg,#0694D1,#076D9D)' }}>
                     <Icon path={s.icon} />
