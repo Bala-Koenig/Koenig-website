@@ -734,6 +734,13 @@ export function CourseScheduler({ initialBatches, courseTitle = "AZ-104: Microso
     document.body.style.overflow = stackModalOpen ? "hidden" : "";
     return () => { document.body.style.overflow = ""; };
   }, [stackModalOpen]);
+  const [demoModalOpen, setDemoModalOpen] = useState(false);
+  useEffect(() => {
+    if (demoModalOpen) document.body.style.overflow = "hidden";
+    return () => { document.body.style.overflow = ""; };
+  }, [demoModalOpen]);
+  // TODO (content): set the real Flexi demo video — a YouTube video ID (e.g. "dQw4w9WgXcQ") or a direct .mp4 URL.
+  const FLEXI_DEMO_VIDEO_ID = "";
   const FLEXI_VIDEO = 9990;
   const FLEXI_EXAM = 4619;
   const FLEXI_LABS = 4529;
@@ -1022,15 +1029,47 @@ export function CourseScheduler({ initialBatches, courseTitle = "AZ-104: Microso
                         <span key={tag} className="rounded-full bg-koenig-navy/10 px-2 py-0.5 text-[11px] font-medium text-koenig-navy border border-koenig-navy/20">{tag}</span>
                       ))}
                     </div>
-                    <div className="mb-[10px] flex flex-col sm:flex-row sm:items-center gap-1 sm:gap-2">
-                      <ul className="flex flex-wrap items-center gap-x-3 gap-y-0.5">
+                    <div className="mb-[10px] flex flex-col sm:flex-row sm:items-start gap-3 sm:gap-4">
+                      <ul className="grid grid-cols-[auto_auto_auto] gap-x-3 gap-y-1">
                         {["Access within 30 minutes (English language)", "Available in all languages — delivered within 24 hours", "6 Hrs free trainer consultation", "6 months video access", "Exam prep (Qubits)", "Certificate of Completion"].map((item) => (
-                          <li key={item} className="flex items-center gap-2">
-                            <span className="h-1.5 w-1.5 flex-shrink-0 rounded-full bg-koenig-blue" />
+                          <li key={item} className="flex items-start gap-2">
+                            <span className="mt-1 h-1.5 w-1.5 flex-shrink-0 rounded-full bg-koenig-blue" />
                             <span className="text-xs font-semibold text-koenig-gray">{item}</span>
                           </li>
                         ))}
                       </ul>
+
+                      {/* ── Watch free demo — video card ── */}
+                      <div
+                        role="button"
+                        tabIndex={0}
+                        aria-label="Watch free Flexi demo video"
+                        onClick={() => setDemoModalOpen(true)}
+                        onKeyDown={(e) => {
+                          if (e.key === "Enter" || e.key === " ") {
+                            e.preventDefault();
+                            setDemoModalOpen(true);
+                          }
+                        }}
+                        className="group w-full sm:w-[170px] flex-shrink-0 cursor-pointer rounded-xl border border-koenig-border bg-white transition hover:-translate-y-0.5 hover:border-koenig-accent/50 focus:outline-none focus-visible:ring-2 focus-visible:ring-koenig-accent"
+                      >
+                        <div className="relative h-[105px] w-full overflow-hidden rounded-t-xl bg-koenig-navy">
+                          <div className="absolute left-2.5 top-2">
+                            <div className="text-sm font-extrabold text-white">Flexi</div>
+                            <div className="mt-0.5 text-[10px] leading-tight text-white/70">Learn at your pace</div>
+                            <div className="text-[10px] leading-tight text-white/70">Grow your career</div>
+                          </div>
+                          <div className="absolute inset-0 flex items-center justify-center">
+                            <div className="flex h-9 w-9 items-center justify-center rounded-full bg-koenig-accent transition group-hover:scale-110">
+                              <svg width="12" height="12" viewBox="0 0 24 24" fill="white"><path d="M8 5v14l11-7z" /></svg>
+                            </div>
+                          </div>
+                        </div>
+                        <div className="rounded-b-xl px-2.5 py-2">
+                          <div className="text-xs font-bold text-koenig-dark">Watch free demo</div>
+                          <div className="text-[11px] text-koenig-muted">See a sample lesson</div>
+                        </div>
+                      </div>
                     </div>
                   </div>
                 </div>
@@ -1190,10 +1229,6 @@ export function CourseScheduler({ initialBatches, courseTitle = "AZ-104: Microso
               {pricingTab === "self-paced" && (
                 <div className="flex items-center gap-3">
                   <a href="#" className="text-sm font-semibold text-koenig-accent underline underline-offset-2 hover:text-koenig-navy transition">FAQ&apos;s</a>
-                  <a href="#" className="flex items-center gap-1 rounded-full border border-koenig-accent/30 px-3 py-1.5 text-sm font-semibold text-koenig-accent hover:bg-koenig-accent hover:text-white transition">
-                    <svg width="9" height="9" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>
-                    Demo
-                  </a>
                 </div>
               )}
             </div>
@@ -3788,6 +3823,37 @@ export function CourseScheduler({ initialBatches, courseTitle = "AZ-104: Microso
                 </div>
               ))}
               <p className="text-center text-[11px] text-koenig-blue underline underline-offset-2">Inclusions in Koenig&apos;s Learning Stack may vary as per policies of OEMs</p>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* ── Flexi demo video modal ── */}
+      {demoModalOpen && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4" style={{ background: "rgba(9,49,72,0.55)" }} onClick={() => setDemoModalOpen(false)}>
+          <div className="relative w-full max-w-2xl rounded-2xl bg-white shadow-2xl overflow-hidden" onClick={(e) => e.stopPropagation()}>
+            <div className="flex items-center justify-between bg-gradient-to-r from-koenig-navy to-koenig-blue px-6 py-4">
+              <h2 className="text-base font-bold text-white">Flexi — Sample Lesson</h2>
+              <button onClick={() => setDemoModalOpen(false)} className="flex h-7 w-7 items-center justify-center rounded-full bg-white/20 text-white hover:bg-white/30 transition">
+                <svg className="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2.5}><path strokeLinecap="round" strokeLinejoin="round" d="M6 18L18 6M6 6l12 12" /></svg>
+              </button>
+            </div>
+            <div className="aspect-video w-full bg-koenig-navy">
+              {FLEXI_DEMO_VIDEO_ID ? (
+                <iframe
+                  width="100%"
+                  height="100%"
+                  src={`https://www.youtube.com/embed/${FLEXI_DEMO_VIDEO_ID}?autoplay=1`}
+                  title="Flexi demo video"
+                  allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+                  allowFullScreen
+                />
+              ) : (
+                <div className="flex h-full w-full flex-col items-center justify-center gap-2 text-center text-white/70">
+                  <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5"><rect x="2" y="5" width="14" height="14" rx="2" /><polygon points="10 9 15 12 10 15 10 9" fill="currentColor" stroke="none" /><path d="M16 9.5 22 7v10l-6-2.5" /></svg>
+                  <p className="text-sm font-semibold">Demo video coming soon</p>
+                </div>
+              )}
             </div>
           </div>
         </div>
