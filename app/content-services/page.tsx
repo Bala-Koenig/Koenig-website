@@ -92,7 +92,7 @@ const FAQS: { q: string; a: React.ReactNode }[] = [
     a: (
       <>
         Content-only works with any LMS you already have. If you don&apos;t have one yet, we also offer{' '}
-        <Link href="/learnova" className="font-semibold text-koenig-blue hover:underline">LearNova</Link>, our own LMS — happy to set that up for you too.
+        <a href="https://www.koenig-solutions.com/learnova" className="font-semibold text-koenig-blue hover:underline">LearNova</a>, our own LMS — happy to set that up for you too.
       </>
     ),
   },
@@ -318,7 +318,7 @@ export default function ContentServicesPage() {
       <section className="px-4 py-12 lg:px-[50px] sm:py-16">
         <div className="mx-auto max-w-5xl text-center">
           <Eyebrow>The Challenge</Eyebrow>
-          <h2 className="text-xl font-bold text-koenig-dark sm:text-2xl">Need good training content, but not a new platform?</h2>
+          <h2 className="text-xl font-bold text-koenig-dark sm:text-2xl">You know what your people need to learn. We build it.</h2>
           <div className="mt-8 grid grid-cols-1 gap-5 text-left sm:grid-cols-3">
             {NEED_POINTS.map((p) => (
               <div
@@ -381,9 +381,9 @@ export default function ContentServicesPage() {
             <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
               <div
                 className="relative rounded-2xl p-6 transition-all duration-300 hover:-translate-y-1 sm:p-7"
-                style={{ border: '2px solid rgba(56,189,248,0.4)', background: 'rgba(255,255,255,0.06)', boxShadow: '0 4px 24px rgba(6,148,209,0.25)' }}
+                style={{ border: '1.5px solid rgba(255,255,255,0.12)', background: 'rgba(255,255,255,0.04)' }}
               >
-                <span className="absolute right-5 top-5 rounded-full px-3 py-1 text-[10px] font-extrabold uppercase tracking-wide text-white" style={{ background: 'linear-gradient(135deg,#0694D1,#076D9D)' }}>
+                <span className="absolute right-5 top-5 rounded-full border border-white/20 px-3 py-1 text-[10px] font-extrabold uppercase tracking-wide text-white/70">
                   Needs an LMS
                 </span>
                 <div className="flex items-center gap-3">
@@ -447,12 +447,12 @@ export default function ContentServicesPage() {
             <p className="text-sm font-bold text-koenig-dark">Need the platform too?</p>
             <p className="mt-1 text-sm text-koenig-muted">LearNova is our full LMS — it pairs naturally with the content we build here.</p>
           </div>
-          <Link
-            href="/learnova"
+          <a
+            href="https://www.koenig-solutions.com/learnova"
             className="flex-shrink-0 whitespace-nowrap rounded-lg bg-koenig-blue px-5 py-2.5 text-sm font-bold text-white transition hover:bg-koenig-accent"
           >
             See LearNova →
-          </Link>
+          </a>
         </div>
       </section>
 
@@ -738,12 +738,12 @@ export default function ContentServicesPage() {
               <div className="mt-3 rounded-xl border border-koenig-blue/20 bg-koenig-blue/5 p-4 text-center sm:text-left">
                 <p className="text-sm font-semibold text-koenig-dark">Looking for a platform as well as content?</p>
                 <p className="mt-1 text-sm text-koenig-muted">LearNova is our full LMS. You can explore it directly, or keep filling this form and we will help you set up both together.</p>
-                <Link
-                  href="/learnova"
+                <a
+                  href="https://www.koenig-solutions.com/learnova"
                   className="mt-3 inline-block rounded-lg bg-koenig-blue px-4 py-2 text-sm font-bold text-white transition hover:bg-koenig-accent"
                 >
                   Go to LearNova
-                </Link>
+                </a>
               </div>
             )}
 
