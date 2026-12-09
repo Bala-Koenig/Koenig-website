@@ -1,5 +1,6 @@
 'use client'
 import Navbar from '@/components/Navbar'
+import Link from 'next/link'
 import LearnovaPricingCards from './components/pricing-cards'
 
 /* ── Data (verbatim from koenig-solutions.com/learnova) ── */
@@ -177,7 +178,7 @@ export default function LearnovaPage() {
         .lv-feature-card:hover .lv-card-icon{transform:translateY(-2px) scale(1.03);background:var(--lv-blue);color:#fff;box-shadow:0 14px 28px rgba(6,148,209,.21)}
 
         /* Why Enterprises Choose Koenig */
-        .lv-proof{padding:78px 0 80px;background:#fff}
+        .lv-proof{padding:40px 0 80px;background:#fff}
         .lv-proof-head{margin-bottom:40px}
         .lv-proof-grid{border:1px solid var(--lv-line);border-radius:18px;overflow:hidden;background:#fff;display:grid;grid-template-columns:repeat(4,1fr);margin:-1px 0 0 -1px;width:calc(100% + 1px)}
         .lv-proof-item{padding:28px 30px;min-height:126px;display:flex;flex-direction:column;justify-content:center;text-align:center;border-top:1px solid var(--lv-line);border-left:1px solid var(--lv-line)}
@@ -233,6 +234,13 @@ export default function LearnovaPage() {
           .lv-node{width:118px;min-height:52px;padding:8px 9px;grid-template-columns:26px 1fr}
           .lv-node-icon{width:26px;height:26px}
           .lv-node small{display:none}
+        }
+
+        /* Content-services cross-link */
+        .lv-xlink-cta{text-decoration:none;background-image:linear-gradient(currentColor,currentColor);background-position:0 100%;background-repeat:no-repeat;background-size:0 1.5px;transition:background-size .2s ease}
+        .lv-xlink-cta:hover{background-size:100% 1.5px}
+        @media (max-width:480px){
+          .lv-xlink{flex-wrap:wrap;border-radius:18px;text-align:center;justify-content:center}
         }
         @media (prefers-reduced-motion:reduce){
           .lv-page *,.lv-page *:before,.lv-page *:after{animation-duration:.001ms !important;animation-iteration-count:1 !important;transition-duration:.001ms !important}
@@ -306,6 +314,40 @@ export default function LearnovaPage() {
 
       {/* ── PLANS (approved pricing-card design, not the live price-less table) ── */}
       <LearnovaPricingCards />
+
+      {/* ── CONTENT-SERVICES CROSS-LINK ──────────────────────────── */}
+      <div className="px-4 lg:px-[50px]" style={{ background: '#fff' }}>
+        <div className="container mx-auto max-w-7xl" style={{ padding: '8px 0 0', display: 'flex', justifyContent: 'center' }}>
+          <div
+            className="lv-xlink"
+            style={{
+              display: 'inline-flex', alignItems: 'center', gap: 10,
+              padding: '11px 20px', borderRadius: 999,
+              background: '#F7FBFD', border: '1px solid var(--lv-line)',
+            }}
+          >
+            <span
+              style={{
+                flex: 'none', width: 26, height: 26, borderRadius: '50%',
+                display: 'grid', placeItems: 'center',
+                background: 'rgba(6,148,209,.1)', color: 'var(--lv-blue)',
+              }}
+            >
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" /><path d="M14 2v6h6" /><path d="M9 15h6M9 11h3" /></svg>
+            </span>
+            <p style={{ margin: 0, fontSize: 13.5, color: '#607784', whiteSpace: 'normal' }}>
+              Already have an LMS and only need content?{' '}
+              <Link
+                href="/content-services?ref=learnova"
+                className="lv-xlink-cta"
+                style={{ color: 'var(--lv-blue)', fontWeight: 700 }}
+              >
+                Explore our content services →
+              </Link>
+            </p>
+          </div>
+        </div>
+      </div>
 
       {/* ── WHY ENTERPRISES CHOOSE KOENIG ────────────────────────── */}
       <section className="lv-proof" id="why">
