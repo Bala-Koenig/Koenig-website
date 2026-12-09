@@ -735,6 +735,8 @@ export function CourseScheduler({ initialBatches, courseTitle = "AZ-104: Microso
     return () => { document.body.style.overflow = ""; };
   }, [stackModalOpen]);
   const [demoModalOpen, setDemoModalOpen] = useState(false);
+  const [demoEmailSubmitted, setDemoEmailSubmitted] = useState(false);
+  const [demoEmail, setDemoEmail] = useState("");
   useEffect(() => {
     if (demoModalOpen) document.body.style.overflow = "hidden";
     return () => { document.body.style.overflow = ""; };
@@ -3826,30 +3828,64 @@ export function CourseScheduler({ initialBatches, courseTitle = "AZ-104: Microso
       {/* ── Flexi demo video modal ── */}
       {demoModalOpen && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-2 sm:p-4" style={{ background: "rgba(9,49,72,0.55)" }} onClick={() => setDemoModalOpen(false)}>
-          <div className="relative w-full max-w-2xl rounded-2xl bg-white shadow-2xl overflow-hidden" onClick={(e) => e.stopPropagation()}>
-            <div className="flex items-center justify-between bg-gradient-to-r from-koenig-navy to-koenig-blue px-6 py-4">
-              <h2 className="text-base font-bold text-white">Flexi — Sample Lesson</h2>
-              <button onClick={() => setDemoModalOpen(false)} className="flex h-7 w-7 items-center justify-center rounded-full bg-white/20 text-white hover:bg-white/30 transition">
-                <svg className="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2.5}><path strokeLinecap="round" strokeLinejoin="round" d="M6 18L18 6M6 6l12 12" /></svg>
+          <div className={`relative w-full rounded-2xl bg-white shadow-2xl overflow-hidden transition-all ${demoEmailSubmitted ? "max-w-2xl" : "max-w-sm"}`} onClick={(e) => e.stopPropagation()}>
+            <div className="flex items-center justify-between bg-koenig-blue/15 px-4 py-3">
+              <h2 className="text-sm font-bold text-koenig-dark">Flexi — Sample Lesson</h2>
+              <button onClick={() => setDemoModalOpen(false)} className="flex h-6 w-6 flex-shrink-0 items-center justify-center rounded-full bg-koenig-dark/10 text-koenig-dark hover:bg-koenig-dark/15 transition">
+                <svg className="h-3.5 w-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2.5}><path strokeLinecap="round" strokeLinejoin="round" d="M6 18L18 6M6 6l12 12" /></svg>
               </button>
             </div>
-            <div className="aspect-[4/3] sm:aspect-video w-full bg-koenig-navy">
-              {FLEXI_DEMO_VIDEO_ID ? (
-                <iframe
-                  width="100%"
-                  height="100%"
-                  src={`https://www.youtube.com/embed/${FLEXI_DEMO_VIDEO_ID}?autoplay=1`}
-                  title="Flexi demo video"
-                  allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
-                  allowFullScreen
-                />
-              ) : (
-                <div className="flex h-full w-full flex-col items-center justify-center gap-2 text-center text-white/70">
-                  <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5"><rect x="2" y="5" width="14" height="14" rx="2" /><polygon points="10 9 15 12 10 15 10 9" fill="currentColor" stroke="none" /><path d="M16 9.5 22 7v10l-6-2.5" /></svg>
-                  <p className="text-sm font-semibold">Demo video coming soon</p>
+            {demoEmailSubmitted ? (
+              <div className="aspect-[4/3] sm:aspect-video w-full bg-koenig-navy">
+                {FLEXI_DEMO_VIDEO_ID ? (
+                  <iframe
+                    width="100%"
+                    height="100%"
+                    src={`https://www.youtube.com/embed/${FLEXI_DEMO_VIDEO_ID}?autoplay=1`}
+                    title="Flexi demo video"
+                    allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+                    allowFullScreen
+                  />
+                ) : (
+                  <div className="flex h-full w-full flex-col items-center justify-center gap-2 text-center text-white/70">
+                    <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5"><rect x="2" y="5" width="14" height="14" rx="2" /><polygon points="10 9 15 12 10 15 10 9" fill="currentColor" stroke="none" /><path d="M16 9.5 22 7v10l-6-2.5" /></svg>
+                    <p className="text-sm font-semibold">Demo video coming soon</p>
+                  </div>
+                )}
+              </div>
+            ) : (
+              <form
+                onSubmit={(e) => {
+                  e.preventDefault();
+                  setDemoEmailSubmitted(true);
+                }}
+                className="flex flex-col gap-2 px-5 py-5"
+              >
+                <div className="flex items-center gap-2.5 text-left">
+                  <div className="flex h-8 w-8 flex-shrink-0 items-center justify-center rounded-full bg-koenig-accent/10 text-koenig-accent">
+                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><rect x="3" y="5" width="18" height="14" rx="2" /><path d="m3 7 9 6 9-6" /></svg>
+                  </div>
+                  <div>
+                    <h3 className="text-sm font-bold leading-tight text-koenig-dark">Enter your email to watch</h3>
+                    <p className="text-[11px] leading-snug text-koenig-muted">Watch instantly — no spam, ever.</p>
+                  </div>
                 </div>
-              )}
-            </div>
+                <input
+                  required
+                  type="email"
+                  placeholder="you@example.com"
+                  value={demoEmail}
+                  onChange={(e) => setDemoEmail(e.target.value)}
+                  className="mt-1 w-full rounded-lg border border-koenig-border px-3 py-2 text-xs text-koenig-dark outline-none transition focus:border-koenig-blue focus:ring-2 focus:ring-koenig-blue/15"
+                />
+                <button
+                  type="submit"
+                  className="w-full rounded-lg bg-koenig-accent py-2 text-xs font-bold text-white transition hover:bg-koenig-blue"
+                >
+                  Watch Demo →
+                </button>
+              </form>
+            )}
           </div>
         </div>
       )}
