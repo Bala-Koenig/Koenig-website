@@ -4147,7 +4147,7 @@ export default function Design4Page() {
               </div>
 
               {/* Money-back guarantee + secondary CTA */}
-              <div className="h-fade-up h-d4 mb-5 flex max-w-2xl flex-wrap items-center justify-center gap-3 lg:justify-start">
+              <div className="h-fade-up h-d4 mb-3 sm:mb-5 flex max-w-2xl flex-wrap items-center justify-center gap-3 lg:justify-start">
                 <span className="flex items-center gap-1.5 text-xs text-white/60">
                   <svg className="h-3.5 w-3.5 text-emerald-400 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.5} d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
                   100% money-back guarantee
@@ -4168,7 +4168,7 @@ export default function Design4Page() {
               </div>
 
               {/* Popular tags */}
-              <div className="h-fade-up h-d4 mb-5 flex max-w-2xl flex-wrap items-center justify-center gap-2 lg:justify-start">
+              <div className="h-fade-up h-d4 mb-3 sm:mb-5 flex max-w-2xl flex-wrap items-center justify-center gap-2 lg:justify-start">
                 <span className="text-sm font-semibold text-white/80">Popular:</span>
                 {['Azure Administrator', 'AWS Solutions Architect', 'Generative AI', 'CISSP', 'PMP', 'CCNA', 'Kubernetes', 'CompTIA Security+'].map(t => (
                   <span
@@ -4183,7 +4183,7 @@ export default function Design4Page() {
 
               {/* Social proof */}
               <div className="h-fade-up h-d4 mb-3 flex justify-center lg:justify-start">
-                <div className="flex flex-wrap items-center gap-3 rounded-2xl px-4 py-2.5 sm:gap-6 sm:rounded-full sm:px-6 sm:py-3" style={{ background: 'rgba(0,0,0,0.35)', backdropFilter: 'blur(8px)' }}>
+                <div className="flex flex-col items-start gap-2.5 rounded-2xl px-4 py-2.5 sm:px-6 sm:py-3.5" style={{ background: 'rgba(0,0,0,0.35)', backdropFilter: 'blur(8px)' }}>
                   <div className="flex items-center gap-3">
                     <div className="flex -space-x-2">
                       {[
@@ -4204,37 +4204,22 @@ export default function Design4Page() {
                     </div>
                     <span className="text-sm text-white"><span className="font-bold">3,200+</span> enrolled this month</span>
                   </div>
-                  <span className="hidden h-4 w-px bg-white/25 sm:block" />
-                  <div className="flex items-center gap-2">
-                    <span className="text-yellow-400 text-base leading-none">★★★★★</span>
-                    <span className="text-sm text-white font-bold">4.9/5</span>
-                    <span className="text-sm text-white/80">(18,400+ reviews)</span>
+                  <div className="flex flex-wrap items-center gap-x-4 gap-y-1.5">
+                    <div className="flex items-center gap-1.5">
+                      <span className="text-sm text-white/60">Course reviews</span>
+                      <span className="text-yellow-400 text-sm leading-none">★★★★★</span>
+                      <span className="text-sm text-white font-bold">4.9/5</span>
+                      <span className="text-sm text-white/80">(18,400+ reviews)</span>
+                    </div>
+                    <span className="hidden h-4 w-px bg-white/25 sm:block" />
+                    <div className="flex items-center gap-2 rounded-full bg-white px-3 py-1.5">
+                      <span className="text-sm font-bold leading-none" style={{ letterSpacing: '-0.02em' }}>
+                        <span style={{ color: '#4285F4' }}>G</span><span style={{ color: '#EA4335' }}>o</span><span style={{ color: '#FBBC05' }}>o</span><span style={{ color: '#4285F4' }}>g</span><span style={{ color: '#34A853' }}>l</span><span style={{ color: '#EA4335' }}>e</span>
+                      </span>
+                      <span className="text-yellow-500 text-sm leading-none">★★★★<span className="opacity-30">★</span></span>
+                      <span className="text-sm font-bold leading-none text-koenig-dark">4.4</span>
+                    </div>
                   </div>
-                </div>
-              </div>
-
-              {/* Trust bar — mobile only */}
-              <div className="h-fade-up h-d4 mb-4 flex justify-center lg:hidden">
-                <div className="flex flex-wrap items-center justify-center gap-x-3 gap-y-1.5 rounded-2xl px-4 py-2.5 text-xs text-white/70" style={{ background: 'rgba(0,0,0,0.25)', backdropFilter: 'blur(6px)', border: '1px solid rgba(255,255,255,0.07)' }}>
-                  <span className="flex items-center gap-1.5">
-                    <svg className="h-3.5 w-3.5 text-[#0694D1] shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0"/></svg>
-                    <span><span className="font-bold text-white">1M+</span> Certified</span>
-                  </span>
-                  <span className="h-3 w-px bg-white/20" />
-                  <span className="flex items-center gap-1.5">
-                    <span className="text-yellow-400 leading-none">★</span>
-                    <span><span className="font-bold text-white">4.9</span> Rating</span>
-                  </span>
-                  <span className="h-3 w-px bg-white/20" />
-                  <span className="flex items-center gap-1.5">
-                    <svg className="h-3.5 w-3.5 text-[#0694D1] shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
-                    <span><span className="font-bold text-white">95%</span> Pass Rate</span>
-                  </span>
-                  <span className="h-3 w-px bg-white/20" />
-                  <span className="flex items-center gap-1.5">
-                    <svg className="h-3.5 w-3.5 text-[#0694D1] shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
-                    <span><span className="font-bold text-white">33+</span> Years</span>
-                  </span>
                 </div>
               </div>
 
