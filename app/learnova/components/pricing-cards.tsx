@@ -384,7 +384,7 @@ function CustomPricingCard() {
         <div className="ln-head">
           <span className="ln-head__left" />
           <span className="ln-head__name">CUSTOM</span>
-          <span className="ln-head__billing">Custom pricing</span>
+          <span className="ln-head__billing" style={{ fontSize: '9.5px', padding: '4px 6px' }}>Custom pricing</span>
         </div>
 
         <div className="ln-body">
@@ -430,7 +430,7 @@ export default function LearnovaPricingCards({ onRequestDemo }: { onRequestDemo?
   return (
     <section className="lv-section ln-pricing" aria-label="LearNova pricing plans">
       <style>{`
-        .ln-pricing{color:#13293D;background:#F4F8FB;padding:64px 16px 88px}
+        .ln-pricing{color:#13293D;background:#0A2440;padding:64px 16px 88px}
         .ln-pricing *{box-sizing:border-box}
         @media (min-width:1024px){.ln-pricing{padding-left:50px;padding-right:50px}}
         .ln-heading{max-width:1280px;margin:0 auto 32px;text-align:center}
@@ -540,10 +540,10 @@ export default function LearnovaPricingCards({ onRequestDemo }: { onRequestDemo?
       `}</style>
 
       <div className="ln-heading">
-        <h2 className="font-bold text-[20px] sm:text-[32px]" style={{ color: '#0d1b2a' }}>
-          Plans Built to <span style={{ background: 'linear-gradient(135deg,#0694D1,#38bdf8)', WebkitBackgroundClip: 'text', WebkitTextFillColor: 'transparent', backgroundClip: 'text' }}>Scale With You</span>
+        <h2 className="font-bold text-[20px] sm:text-[32px]" style={{ color: '#fff' }}>
+          Plans Built to <span style={{ background: 'linear-gradient(135deg,#38bdf8,#75c9eb)', WebkitBackgroundClip: 'text', WebkitTextFillColor: 'transparent', backgroundClip: 'text' }}>Scale With You</span>
         </h2>
-        <p className="mt-2 text-[13px] sm:text-[14px]" style={{ color: '#44596B' }}>
+        <p className="mt-2 text-[13px] sm:text-[14px]" style={{ color: '#aac2d1' }}>
           Not sure which plan fits? Book a 30-minute walkthrough.
         </p>
       </div>

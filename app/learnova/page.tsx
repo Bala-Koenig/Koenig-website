@@ -125,9 +125,6 @@ function IconSprite() {
 
 /* ── Skills-first cycle — all 5 steps shown at once in one row ── */
 function CycleTabs() {
-  const { open } = useDemoModal()
-  const { open: openClip } = useClipLightbox()
-
   return (
     <section className="lv-cycle" id="cycle">
       <div className="px-4 lg:px-[50px]">
@@ -143,14 +140,6 @@ function CycleTabs() {
                 <span className="lv-cycle-step">Step {i + 1} of {CYCLE_NODES.length}</span>
                 <h3>{n.label}</h3>
                 <p>{n.sub}.</p>
-                <div className="lv-cycle-copy-links">
-                  <button type="button" className="lv-feature-clip-chip" onClick={() => openClip(n.clipId, n.label)}>
-                    Watch a clip ↗
-                  </button>
-                  <button type="button" className="lv-inline-link" onClick={() => open({ location: `cycle:${n.label}` })}>
-                    See it in a demo →
-                  </button>
-                </div>
               </div>
             ))}
           </div>
@@ -162,7 +151,6 @@ function CycleTabs() {
 
 /* ── "What Makes It Different" feature card ──────────────────── */
 function FeatureCard({ f }: { f: typeof FEATURES[number] }) {
-  const { open } = useDemoModal()
   const { open: openClip } = useClipLightbox()
   const media = FEATURE_MEDIA[f.title]
   return (
@@ -187,20 +175,6 @@ function FeatureCard({ f }: { f: typeof FEATURES[number] }) {
             ))}
           </div>
         )}
-        <div className="lv-feature-actions">
-          {media?.type === 'none' && media.previewClipId && (
-            <button type="button" className="lv-inline-link lv-inline-link-muted" onClick={() => openClip(media.previewClipId!, f.title)}>
-              Watch a clip ↗
-            </button>
-          )}
-          {media?.type === 'link' ? (
-            <a href="#cycle" className="lv-inline-link">See the skills-first cycle ↓</a>
-          ) : (
-            <button type="button" className="lv-inline-link" onClick={() => open({ location: `feature_card:${f.title}` })}>
-              See it in action →
-            </button>
-          )}
-        </div>
       </div>
     </article>
   )
@@ -382,13 +356,12 @@ function LearnovaPageInner() {
         /* Skills-first cycle tabs */
         .lv-cycle{padding:40px 0;background:#fff;border-bottom:1px solid #e5eef3}
         .lv-cycle-grid{margin-top:36px;display:grid;grid-template-columns:repeat(5,1fr);gap:18px}
-        .lv-cycle-card{text-align:center;background:#fff;border:1px solid var(--lv-line);border-radius:20px;padding:26px 20px;box-shadow:0 10px 30px rgba(17,51,71,.045);display:flex;flex-direction:column;align-items:center;height:100%}
+        .lv-cycle-card{text-align:center;background:#fff;border:1px solid var(--lv-line);border-radius:20px;padding:26px 20px;box-shadow:0 10px 30px rgba(17,51,71,.045);display:flex;flex-direction:column;align-items:center}
         .lv-cycle-card-icon{width:48px;height:48px;border-radius:14px;background:var(--lv-blue);color:#fff;display:flex;align-items:center;justify-content:center;margin-bottom:12px;box-shadow:0 10px 24px rgba(6,148,209,.21)}
         .lv-cycle-card-icon svg{width:23px;height:23px}
         .lv-cycle-step{font-size:10.5px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:#8aa0ab;margin-bottom:6px}
         .lv-cycle-card h3{margin:0 0 7px;font-size:19px;font-weight:700;color:var(--lv-navy)}
-        .lv-cycle-card p{margin:0 0 16px;color:#607784;font-size:13.5px;line-height:1.5}
-        .lv-cycle-copy-links{display:flex;flex-direction:column;gap:10px;align-items:center;margin-top:auto}
+        .lv-cycle-card p{margin:0;color:#607784;font-size:13.5px;line-height:1.5}
         .lv-inline-link{display:inline-flex;align-items:center;gap:6px;background:none;border:none;padding:0;color:var(--lv-blue);font-weight:700;font-size:13.5px;cursor:pointer;text-decoration:none}
         .lv-inline-link:hover{color:var(--lv-blue-dark);text-decoration:underline}
 
@@ -424,12 +397,9 @@ function LearnovaPageInner() {
         .lv-feature-highlights{margin:0;padding:0;list-style:none;display:flex;flex-direction:column;gap:7px;width:100%}
         .lv-feature-highlights li{font-size:13.5px;color:#44596b;padding-left:18px;position:relative}
         .lv-feature-highlights li:before{content:"";position:absolute;left:0;top:7px;width:7px;height:7px;border-radius:2px;background:var(--lv-blue);opacity:.75}
-        .lv-inline-link-muted{color:#607784;font-weight:600}
-        .lv-inline-link-muted:hover{color:var(--lv-blue)}
         .lv-feature-clip-chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:2px}
         .lv-feature-clip-chip{padding:5px 11px;border-radius:999px;border:1px solid var(--lv-line);background:#fff;color:#44596b;font-size:11.5px;font-weight:700;cursor:pointer}
         .lv-feature-clip-chip:hover{background:var(--lv-blue);border-color:var(--lv-blue);color:#fff}
-        .lv-feature-actions{display:flex;gap:18px;flex-wrap:wrap;align-items:center;margin-top:auto;padding-top:6px}
 
         /* Outcomes / proof */
         .lv-outcomes{padding:40px 0;background:#fff;border-bottom:1px solid #e5eef3;position:relative;overflow:hidden}
