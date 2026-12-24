@@ -275,10 +275,11 @@ function LearnerBandDropdown({
   )
 }
 
-function PricingCard({ plan, index }: { plan: Plan; index: number }) {
+function PricingCard({ plan, index, onRequestDemo }: { plan: Plan; index: number; onRequestDemo?: (planName: string) => void }) {
   const [bandIndex, setBandIndex] = useState(0)
   const id = `ln-dd-${index}`
   const label = `Number of learners for ${plan.name.charAt(0)}${plan.name.slice(1).toLowerCase()}`
+  const planTitleCase = plan.name.charAt(0) + plan.name.slice(1).toLowerCase()
 
   return (
     <article className={`ln-card${plan.featured ? ' ln-card--featured' : ''}`}>
@@ -309,7 +310,13 @@ function PricingCard({ plan, index }: { plan: Plan; index: number }) {
             <span className="ln-price__setup">One-time setup fee <strong>${fmt(plan.setup)}</strong></span>
           </div>
 
-          <a className="ln-cta" href={BUY_URL}>Buy Now</a>
+          <a
+            className="ln-cta"
+            href={BUY_URL}
+            onClick={(e) => { if (onRequestDemo) { e.preventDefault(); onRequestDemo(planTitleCase) } }}
+          >
+            See this plan in a demo
+          </a>
           <p className="ln-bestfor"><strong>Best For:</strong> {plan.bestFor}</p>
         </div>
       </div>
@@ -419,7 +426,7 @@ function CustomPricingCard() {
   )
 }
 
-export default function LearnovaPricingCards() {
+export default function LearnovaPricingCards({ onRequestDemo }: { onRequestDemo?: (planName: string) => void } = {}) {
   return (
     <section className="lv-section ln-pricing" aria-label="LearNova pricing plans">
       <style>{`
@@ -536,11 +543,14 @@ export default function LearnovaPricingCards() {
         <h2 className="font-bold text-[20px] sm:text-[32px]" style={{ color: '#0d1b2a' }}>
           Plans Built to <span style={{ background: 'linear-gradient(135deg,#0694D1,#38bdf8)', WebkitBackgroundClip: 'text', WebkitTextFillColor: 'transparent', backgroundClip: 'text' }}>Scale With You</span>
         </h2>
+        <p className="mt-2 text-[13px] sm:text-[14px]" style={{ color: '#44596B' }}>
+          Not sure which plan fits? Book a 30-minute walkthrough.
+        </p>
       </div>
 
       <div className="ln-grid-shell">
         <div className="ln-grid">
-          {PLANS.map((p, k) => <PricingCard key={p.name} plan={p} index={k} />)}
+          {PLANS.map((p, k) => <PricingCard key={p.name} plan={p} index={k} onRequestDemo={onRequestDemo} />)}
           <CustomPricingCard />
         </div>
       </div>

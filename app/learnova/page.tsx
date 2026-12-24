@@ -1,7 +1,21 @@
 'use client'
+import { useRef } from 'react'
 import Navbar from '@/components/Navbar'
 import Link from 'next/link'
 import LearnovaPricingCards from './components/pricing-cards'
+import { ActiveClipProvider, ClipLightboxProvider, ClipPlayer, useClipLightbox } from './components/clip-player'
+import { DemoModalProvider, useDemoModal } from './components/demo-modal'
+import { FullTourModalProvider, useFullTourModal } from './components/full-tour-modal'
+import { StickyMobileCta } from './components/sticky-mobile-cta'
+import { FaqAccordion } from './components/faq-accordion'
+import { InquiryForm } from './components/inquiry-form'
+import { getClip, TOUR_CHAPTERS } from './lib/clips'
+import { pushEvent } from './lib/tracking'
+
+/* ── Flags: empty, hidden slots — flip to true once real content exists. ── */
+const SHOW_LOGOS = false
+const SHOW_TESTIMONIAL = false
+const SHOW_CASE_STUDY = false
 
 /* ── Data (verbatim from koenig-solutions.com/learnova) ── */
 const FEATURES = [
@@ -31,6 +45,46 @@ const FEATURES = [
   },
 ]
 
+/** How each "What Makes It Different" card shows product video.
+    No card keeps a persistent video thumbnail — each shows short text
+    highlights plus one or more "Watch a clip" links that open the shared
+    lightbox on click, so video never repeats as a visual motif down the page. */
+type FeatureMedia =
+  | { type: 'link' }
+  | { type: 'none'; highlights: string[]; previewClipId?: string; clips?: { label: string; clipId: string }[] }
+
+const FEATURE_MEDIA: Record<string, FeatureMedia> = {
+  'AI-Powered Learning & Content': {
+    type: 'none',
+    highlights: ['AI content creation from prompts or documents', 'AI-generated quizzes', 'Translation in 40+ languages', 'An AI learner assistant'],
+    clips: [
+      { label: 'Course builder', clipId: 'B1' },
+      { label: 'Quiz', clipId: 'B2' },
+      { label: 'Video', clipId: 'B3' },
+      { label: 'Translation', clipId: 'B4' },
+      { label: 'Learning path', clipId: 'B5' },
+      { label: 'Assistant', clipId: 'B6' },
+    ],
+  },
+  'Skills Gap to Job-Ready Outcomes': { type: 'link' },
+  'Engaging & Connected Learning Experience': {
+    type: 'none', previewClipId: 'E1',
+    highlights: ['Points, streaks and leaderboards', 'Live progress dashboards', 'Works on mobile'],
+  },
+  'Enterprise-Ready Platform & Security': {
+    type: 'none', previewClipId: 'P1',
+    highlights: ['Custom branding and white-labeling', 'Single sign-on (SSO)', 'Role-based permissions and audit logs'],
+  },
+  'Extensive Learning Content Library': {
+    type: 'none', previewClipId: 'L1',
+    highlights: ['Compliance, soft skills, IT and cloud courses', 'Bring your own SCORM/xAPI content', 'Ready to launch from day one'],
+  },
+  'End-to-End Customer Success': {
+    type: 'none', previewClipId: 'C1',
+    highlights: ['Dedicated Customer Success Manager', 'Admin onboarding and training', 'Ongoing support after go-live'],
+  },
+}
+
 const PROOF_STATS = [
   { value: '33+', label: 'Years of workforce training experience' },
   { value: 'Global', label: 'Training delivery across distributed teams' },
@@ -38,45 +92,17 @@ const PROOF_STATS = [
   { value: 'Dedicated', label: 'Customer Success support from onboarding onward' },
 ]
 
-const CYCLE_NODES = [
-  { key: 'n1', icon: 'lv-i-target', label: 'Assess', sub: 'Establish Readiness' },
-  { key: 'n2', icon: 'lv-i-map', label: 'Map', sub: 'Connect Skills to Roles' },
-  { key: 'n3', icon: 'lv-i-book', label: 'Learn', sub: 'Personalize the Journey' },
-  { key: 'n4', icon: 'lv-i-award', label: 'Validate', sub: 'Prove Application' },
-  { key: 'n5', icon: 'lv-i-chart', label: 'Measure', sub: 'See Remaining Gaps' },
+const TRUST_STRIP_ITEMS = [
+  '33+ years of workforce training', 'Global delivery', 'AI + Human content creation', 'Dedicated customer success',
 ]
 
-/* ── Request-info form, matching the live demo-request form ── */
-function InquiryForm() {
-  const inputCls = 'w-full rounded-[9px] px-3 text-sm outline-none placeholder:text-[#8aa0ab] transition-colors'
-  const inputSty = { background: '#fbfdfe', border: '1px solid #d9e5eb', color: '#213e4d', height: 44 }
-  const labelCls = 'block text-[11.5px] font-extrabold mb-1.5'
-  const labelSty = { color: '#2c4958' }
-  return (
-    <>
-      <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 mb-3">
-        <div><label className={labelCls} style={labelSty}>Full Name <span style={{ color: '#dc2626' }}>*</span></label><input className={inputCls} style={inputSty} placeholder="John Smith" /></div>
-        <div><label className={labelCls} style={labelSty}>Business Email <span style={{ color: '#dc2626' }}>*</span></label><input className={inputCls} style={inputSty} type="email" placeholder="john@company.com" /></div>
-      </div>
-      <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 mb-3">
-        <div><label className={labelCls} style={labelSty}>Company Name</label><input className={inputCls} style={inputSty} placeholder="e.g. Acme Corp" /></div>
-        <div><label className={labelCls} style={labelSty}>Phone</label><input className={inputCls} style={inputSty} type="tel" placeholder="+1 (555) 000-0000" /></div>
-      </div>
-      <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 mb-3">
-        <div><label className={labelCls} style={labelSty}>Number of Trainees</label><input className={inputCls} style={inputSty} placeholder="e.g. 500" /></div>
-      </div>
-      <div className="mb-4"><label className={labelCls} style={labelSty}>Tell us about your learners and what you want the LMS to do</label><textarea className={`${inputCls} resize-none`} style={{ ...inputSty, height: 78, padding: '11px 12px' }} rows={4} defaultValue="I'd like a free demo of LearNova." /></div>
-      <div className="flex justify-center mb-4">
-        <div className="inline-flex items-center gap-3 rounded-xl px-5 py-3" style={{ background: '#f7fbfd', border: '1px solid #e2eaee' }}>
-          <input type="checkbox" className="w-4 h-4" style={{ accentColor: '#0694D1' }} />
-          <span className="text-sm" style={{ color: '#2c4958' }}>I&apos;m not a robot</span>
-          <div className="ml-4 text-right"><p className="text-[9px] font-bold" style={{ color: '#0694D1' }}>reCAPTCHA</p><p className="text-[8px]" style={{ color: '#8aa0ab' }}>Privacy · Terms</p></div>
-        </div>
-      </div>
-      <button type="button" className="block w-full rounded-[10px] text-[14.5px] font-extrabold text-white transition-transform hover:-translate-y-0.5" style={{ height: 50, background: '#0694D1', boxShadow: '0 10px 24px rgba(6,148,209,.2)' }}>Submit</button>
-    </>
-  )
-}
+const CYCLE_NODES = [
+  { key: 'n1', icon: 'lv-i-target', label: 'Assess', sub: 'A short pre-training assessment measures where each learner stands today, before any course is assigned', clipId: 'S1' },
+  { key: 'n2', icon: 'lv-i-map', label: 'Map', sub: 'Results map onto a skill-gap chart by department and role, so you know exactly where to focus first', clipId: 'S2' },
+  { key: 'n3', icon: 'lv-i-book', label: 'Learn', sub: 'Learners are grouped into cohorts and pointed at the course paths that close their specific gaps', clipId: 'S3' },
+  { key: 'n4', icon: 'lv-i-award', label: 'Validate', sub: 'A capstone project, reviewed by an expert, proves the skill was actually applied — not just watched', clipId: 'S4' },
+  { key: 'n5', icon: 'lv-i-chart', label: 'Measure', sub: 'A live skill-gap heatmap and sponsor report show what’s left to close, department by department', clipId: 'S5' },
+]
 
 /* ── Icon sprite, matching the live page's inline symbol defs ── */
 function IconSprite() {
@@ -92,12 +118,218 @@ function IconSprite() {
       <symbol id="lv-i-target" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8" /><circle cx="12" cy="12" r="3" /></symbol>
       <symbol id="lv-i-book" viewBox="0 0 24 24"><path d="M4 4h6a3 3 0 0 1 3 3v13a3 3 0 0 0-3-3H4V4z" /><path d="M20 4h-6a3 3 0 0 0-3 3v13a3 3 0 0 1 3-3h6V4z" /></symbol>
       <symbol id="lv-i-mail" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2" /><path d="m3 7 9 6 9-6" /></symbol>
+      <symbol id="lv-i-play" viewBox="0 0 24 24"><path d="M8 5v14l11-7z" /></symbol>
     </svg>
   )
 }
 
+/* ── Skills-first cycle — all 5 steps shown at once in one row ── */
+function CycleTabs() {
+  const { open } = useDemoModal()
+  const { open: openClip } = useClipLightbox()
+
+  return (
+    <section className="lv-cycle" id="cycle">
+      <div className="px-4 lg:px-[50px]">
+        <div className="container mx-auto max-w-7xl">
+          <div className="lv-section-head">
+            <span className="lv-kicker">How It Works</span>
+            <h2>One connected, skills-first cycle</h2>
+          </div>
+          <div className="lv-cycle-grid">
+            {CYCLE_NODES.map((n, i) => (
+              <div key={n.key} className="lv-cycle-card">
+                <div className="lv-cycle-card-icon"><svg className="lv-i"><use href={`#${n.icon}`} /></svg></div>
+                <span className="lv-cycle-step">Step {i + 1} of {CYCLE_NODES.length}</span>
+                <h3>{n.label}</h3>
+                <p>{n.sub}.</p>
+                <div className="lv-cycle-copy-links">
+                  <button type="button" className="lv-feature-clip-chip" onClick={() => openClip(n.clipId, n.label)}>
+                    Watch a clip ↗
+                  </button>
+                  <button type="button" className="lv-inline-link" onClick={() => open({ location: `cycle:${n.label}` })}>
+                    See it in a demo →
+                  </button>
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
+      </div>
+    </section>
+  )
+}
+
+/* ── "What Makes It Different" feature card ──────────────────── */
+function FeatureCard({ f }: { f: typeof FEATURES[number] }) {
+  const { open } = useDemoModal()
+  const { open: openClip } = useClipLightbox()
+  const media = FEATURE_MEDIA[f.title]
+  return (
+    <article className="lv-feature-card">
+      <div className="lv-feature-head">
+        <div className="lv-card-icon"><svg className="lv-i"><use href={`#${f.icon}`} /></svg></div>
+        <h3>{f.title}</h3>
+      </div>
+      <div className="lv-feature-body">
+        <p>{f.desc}</p>
+        {media?.type === 'none' && (
+          <ul className="lv-feature-highlights">
+            {media.highlights.map((h) => <li key={h}>{h}</li>)}
+          </ul>
+        )}
+        {media?.type === 'none' && media.clips && (
+          <div className="lv-feature-clip-chips">
+            {media.clips.map((c) => (
+              <button key={c.clipId} type="button" className="lv-feature-clip-chip" onClick={() => openClip(c.clipId, `${f.title}: ${c.label}`)}>
+                {c.label} ↗
+              </button>
+            ))}
+          </div>
+        )}
+        <div className="lv-feature-actions">
+          {media?.type === 'none' && media.previewClipId && (
+            <button type="button" className="lv-inline-link lv-inline-link-muted" onClick={() => openClip(media.previewClipId!, f.title)}>
+              Watch a clip ↗
+            </button>
+          )}
+          {media?.type === 'link' ? (
+            <a href="#cycle" className="lv-inline-link">See the skills-first cycle ↓</a>
+          ) : (
+            <button type="button" className="lv-inline-link" onClick={() => open({ location: `feature_card:${f.title}` })}>
+              See it in action →
+            </button>
+          )}
+        </div>
+      </div>
+    </article>
+  )
+}
+
+/* ── Proof / outcomes section ─────────────────────────────────── */
+function OutcomesSection() {
+  const { open: openClip } = useClipLightbox()
+  return (
+    <section className="lv-outcomes" id="outcomes">
+      <div className="px-4 lg:px-[50px]">
+        <div className="container mx-auto max-w-7xl">
+          <div className="lv-section-head">
+            <span className="lv-kicker">Results</span>
+            <h2>From running training to proving it worked</h2>
+          </div>
+          <div className="lv-outcomes-grid">
+            <span className="lv-sample-badge">Sample data shown</span>
+            <div className="lv-outcomes-stats">
+              <div className="lv-outcomes-stat">
+                <div className="lv-outcomes-stat-value">+38%</div>
+                <div className="lv-outcomes-stat-label">Average skill growth</div>
+              </div>
+              <div className="lv-outcomes-stat">
+                <div className="lv-outcomes-stat-value">5.2 weeks</div>
+                <div className="lv-outcomes-stat-label">Time to competency (down from 8)</div>
+              </div>
+              <div className="lv-outcomes-stat">
+                <div className="lv-outcomes-stat-value">&minus;22%</div>
+                <div className="lv-outcomes-stat-label">Support tickets after training — reported by managers</div>
+              </div>
+            </div>
+            <p className="lv-outcomes-caption">Illustrative sample data from the Learnova demo.</p>
+            <button type="button" className="lv-outcomes-watch" onClick={() => openClip('R1', 'Reports and ROI report')}>
+              Watch the report <svg className="lv-i" width="14" height="14"><use href="#lv-i-play" /></svg>
+            </button>
+            {SHOW_TESTIMONIAL && <div className="lv-outcomes-testimonial" />}
+            {SHOW_CASE_STUDY && <a className="lv-inline-link" href="#">Read the case study →</a>}
+          </div>
+        </div>
+      </div>
+    </section>
+  )
+}
+
+/* ── Full demo tour section ──────────────────────────────────── */
+function FullTourSection() {
+  const videoRef = useRef<HTMLVideoElement>(null)
+  const clip = getClip('T')
+  const { open } = useDemoModal()
+  const seekTo = (atSec: number) => {
+    if (videoRef.current) { videoRef.current.currentTime = atSec; videoRef.current.play().catch(() => {}) }
+  }
+  if (!clip) return null
+  return (
+    <section className="lv-full-tour" id="full-tour">
+      <div className="px-4 lg:px-[50px]">
+        <div className="container mx-auto max-w-7xl">
+          <div className="lv-section-head">
+            <span className="lv-kicker">Product Tour</span>
+            <h2>See the whole platform in about 5 minutes</h2>
+          </div>
+          <div className="lv-full-tour-player">
+            {clip.src ? (
+              <video ref={videoRef} className="lv-full-tour-video" src={clip.src} poster={clip.poster ?? undefined} controls playsInline aria-label={clip.title} onPlay={() => pushEvent('video_play', { clip_id: 'T' })} />
+            ) : (
+              <div className="lv-clip-placeholder" style={{ aspectRatio: '16/9' }}>
+                <span className="lv-clip-placeholder-title">{clip.title}</span>
+                <span className="lv-clip-placeholder-sub">Video coming soon</span>
+              </div>
+            )}
+          </div>
+          <div className="lv-tour-chapters lv-tour-chapters-inline" role="list" aria-label="Tour chapters">
+            {TOUR_CHAPTERS.map((c) => (
+              <button key={c.label} type="button" role="listitem" className="lv-tour-chapter" onClick={() => seekTo(c.atSec)} disabled={!clip.src}>
+                {c.label}
+              </button>
+            ))}
+          </div>
+          <div className="lv-full-tour-cta">
+            <button type="button" className="lv-cta lv-cta-primary" onClick={() => open({ location: 'full_tour_section' })}>Book a Free Demo</button>
+          </div>
+        </div>
+      </div>
+    </section>
+  )
+}
+
+/* ── Hero ─────────────────────────────────────────────────────── */
+function Hero() {
+  const { open } = useDemoModal()
+  const { open: openTour } = useFullTourModal()
+  return (
+    <section className="lv-hero">
+      <div className="px-4 lg:px-[50px]">
+        <div className="container mx-auto max-w-7xl">
+          <div className="lv-hero-content">
+            <div className="lv-eyebrow">LearNova by Koenig</div>
+            <h1 className="lv-hero-h1">Enterprise Learning, Built Around Every Learner</h1>
+            <p className="lv-hero-copy">Assess skills before training, personalize the journey, and measure what changes after &mdash; all within one enterprise LMS.</p>
+            <div className="lv-hero-ctas">
+              <a className="lv-cta lv-cta-primary" href="#request" onClick={(e) => { e.preventDefault(); open({ location: 'hero' }) }}>Book a Free Demo <span className="lv-cta-arrow" aria-hidden="true">&rarr;</span></a>
+              <a className="lv-cta lv-cta-secondary" href="#different">Explore Capabilities <span className="lv-cta-arrow" aria-hidden="true">&darr;</span></a>
+            </div>
+            <p className="lv-hero-subcta">30-minute walkthrough, tailored to your team.</p>
+            <div className="lv-trust-strip">
+              {TRUST_STRIP_ITEMS.map((t) => <span key={t} className="lv-trust-item">{t}</span>)}
+            </div>
+            {SHOW_LOGOS && <div className="lv-trust-logos" />}
+          </div>
+          <div className="lv-hero-visual">
+            <button type="button" className="lv-hero-reel" onClick={openTour} aria-label="Watch the 5-minute tour">
+              <ClipPlayer clipId="A" eager aspect="4/3" />
+              <span className="lv-hero-reel-play"><svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z" /></svg></span>
+            </button>
+            <button type="button" className="lv-tour-link" onClick={openTour}>
+              <svg className="lv-i" width="14" height="14"><use href="#lv-i-play" /></svg>
+              Watch the 5-minute tour
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+  )
+}
+
 /* ── Page ────────────────────────────────────────────────────── */
-export default function LearnovaPage() {
+function LearnovaPageInner() {
+  const { open } = useDemoModal()
   return (
     <div className="lv-page">
       <Navbar />
@@ -110,7 +342,7 @@ export default function LearnovaPage() {
         .lv-page svg.lv-i{stroke:currentColor;fill:none;stroke-width:1.8}
 
         /* Hero */
-        .lv-hero{position:relative;overflow:hidden;background:var(--lv-navy);color:#fff;padding:70px 0}
+        .lv-hero{position:relative;overflow:hidden;background:var(--lv-navy);color:#fff;padding:40px 0}
         .lv-hero:before{content:"";position:absolute;inset:0;background:radial-gradient(circle at 74% 48%,rgba(6,148,209,.15),transparent 28%),radial-gradient(circle at 15% 75%,rgba(6,148,209,.08),transparent 33%),linear-gradient(115deg,#071c2a 0%,#082435 55%,#071b29 100%);pointer-events:none}
         .lv-hero:after{content:"";position:absolute;inset:0;opacity:.2;background-image:linear-gradient(rgba(118,190,220,.12) 1px,transparent 1px),linear-gradient(90deg,rgba(118,190,220,.12) 1px,transparent 1px);background-size:48px 48px;-webkit-mask-image:linear-gradient(to right,transparent 0,#000 52%,#000 100%);mask-image:linear-gradient(to right,transparent 0,#000 52%,#000 100%);pointer-events:none}
         .lv-hero .container{position:relative;z-index:1;display:grid;grid-template-columns:1fr 1fr;align-items:center;gap:40px}
@@ -127,41 +359,54 @@ export default function LearnovaPage() {
         .lv-cta-secondary:hover{transform:translateY(-2px);border-color:rgba(117,201,235,.55);background:rgba(255,255,255,.07)}
         .lv-cta-arrow{transition:transform .22s ease}
         .lv-cta:hover .lv-cta-arrow{transform:translateX(3px)}
+        .lv-hero-subcta{margin:10px 0 0;font-size:12.5px;color:#8eabb9}
+        .lv-trust-strip{display:flex;flex-wrap:wrap;gap:10px 18px;margin-top:18px}
+        .lv-trust-item{font-size:12px;color:#9eb4bf;position:relative;padding-left:14px}
+        .lv-trust-item:before{content:"";position:absolute;left:0;top:50%;width:5px;height:5px;border-radius:50%;background:#55c3ef;transform:translateY(-50%)}
 
-        /* Skill-cycle illustration (conceptual, not a product UI) */
-        .lv-hero-visual{display:grid;align-items:center;justify-items:end;position:relative}
-        .lv-orbit{position:relative;width:min(470px,100%);aspect-ratio:1}
-        .lv-orbit-svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
-        .lv-orbit-ring{fill:none;stroke:rgba(144,205,229,.2);stroke-width:1}
-        .lv-orbit-ring.lv-inner{stroke-dasharray:5 8;animation:lvRingDash 18s linear infinite}
-        .lv-orbit-spoke{stroke:rgba(144,205,229,.15);stroke-width:1}
-        .lv-orbit-dot{fill:#55c3ef;filter:drop-shadow(0 0 7px rgba(85,195,239,.6))}
-        .lv-orbit-sweep{fill:none;stroke:#55c3ef;stroke-width:1.8;stroke-linecap:round;stroke-dasharray:9 14;animation:lvRingDash 10s linear infinite}
-        .lv-orbit-halo{fill:rgba(6,148,209,.045);stroke:rgba(117,201,235,.18);stroke-width:1}
-        @keyframes lvRingDash{to{stroke-dashoffset:-120}}
-        .lv-orbit-core{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:150px;height:150px;border-radius:50%;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;background:rgba(7,28,42,.86);border:1px solid rgba(117,201,235,.38);box-shadow:0 0 0 12px rgba(6,148,209,.045),0 24px 55px rgba(0,0,0,.24);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}
-        .lv-orbit-core span{font-size:12px;letter-spacing:.1em;color:#75c9eb;margin-bottom:7px}
-        .lv-orbit-core strong{font-size:17px;line-height:1.15;color:#fff;letter-spacing:-.025em}
-        .lv-orbit-core small{margin-top:8px;font-size:11px;color:#8eabb9}
-        .lv-node{position:absolute;width:132px;min-height:56px;padding:9px 11px;border-radius:14px;background:rgba(8,35,52,.88);border:1px solid rgba(144,205,229,.2);box-shadow:0 16px 34px rgba(0,0,0,.16);display:grid;grid-template-columns:30px 1fr;align-items:center;gap:8px;-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);animation:lvNodeFloat 5.5s ease-in-out infinite}
-        .lv-node-icon{width:30px;height:30px;border-radius:10px;display:grid;place-items:center;background:rgba(6,148,209,.11);color:#6fd0f5}
-        .lv-node svg{width:17px;height:17px}
-        .lv-node b{display:block;font-size:13px;color:#f7fcfe;line-height:1.15}
-        .lv-node small{display:block;font-size:10.5px;color:#829fab;margin-top:3px;line-height:1.2}
-        .lv-n1{left:50%;top:0;transform:translateX(-50%);animation-delay:0s}
-        .lv-n2{right:0;top:27%;animation-delay:.7s}
-        .lv-n3{right:6%;bottom:5%;animation-delay:1.4s}
-        .lv-n4{left:6%;bottom:5%;animation-delay:2.1s}
-        .lv-n5{left:0;top:27%;animation-delay:2.8s}
-        @keyframes lvNodeFloat{0%,100%{margin-top:0}50%{margin-top:-5px}}
+        .lv-hero-visual{display:flex;flex-direction:column;align-items:center;gap:14px}
+        .lv-hero-reel{position:relative;display:block;width:min(440px,100%);border-radius:20px;overflow:hidden;border:1px solid rgba(117,201,235,.3);box-shadow:0 24px 55px rgba(0,0,0,.28);background:#0a2434;padding:0;cursor:pointer}
+        .lv-hero-reel-play{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);width:58px;height:58px;border-radius:50%;background:rgba(5,20,30,.55);backdrop-filter:blur(2px);color:#fff;display:flex;align-items:center;justify-content:center;box-shadow:0 10px 26px rgba(0,0,0,.35);transition:transform .2s ease,background .2s ease}
+        .lv-hero-reel-play svg{margin-left:3px}
+        .lv-hero-reel:hover .lv-hero-reel-play{transform:translate(-50%,-50%) scale(1.08);background:rgba(6,148,209,.85)}
+        .lv-tour-link{display:inline-flex;align-items:center;gap:7px;background:none;border:none;color:#75c9eb;font-size:13px;font-weight:700;cursor:pointer;padding:0}
+        .lv-tour-link:hover{color:#fff}
 
         /* Shared section headings */
         .lv-section-head{text-align:center;margin:0 auto}
         .lv-section-head h2{margin:0;font-size:clamp(32px,3.5vw,50px);font-weight:700;line-height:1.08;letter-spacing:-.038em;color:var(--lv-navy)}
         .lv-section-head p{margin:15px auto 0;color:#667c88;font-size:16.5px;line-height:1.5;max-width:640px}
+        .lv-kicker{display:inline-flex;align-items:center;gap:9px;color:var(--lv-blue);font-size:12px;font-weight:800;letter-spacing:.09em;text-transform:uppercase;margin-bottom:14px}
+        .lv-kicker:before,.lv-kicker:after{content:"";width:22px;height:2px;border-radius:2px;background:var(--lv-blue);opacity:.55}
+
+        /* Skills-first cycle tabs */
+        .lv-cycle{padding:40px 0;background:#fff;border-bottom:1px solid #e5eef3}
+        .lv-cycle-grid{margin-top:36px;display:grid;grid-template-columns:repeat(5,1fr);gap:18px}
+        .lv-cycle-card{text-align:center;background:#fff;border:1px solid var(--lv-line);border-radius:20px;padding:26px 20px;box-shadow:0 10px 30px rgba(17,51,71,.045);display:flex;flex-direction:column;align-items:center;height:100%}
+        .lv-cycle-card-icon{width:48px;height:48px;border-radius:14px;background:var(--lv-blue);color:#fff;display:flex;align-items:center;justify-content:center;margin-bottom:12px;box-shadow:0 10px 24px rgba(6,148,209,.21)}
+        .lv-cycle-card-icon svg{width:23px;height:23px}
+        .lv-cycle-step{font-size:10.5px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:#8aa0ab;margin-bottom:6px}
+        .lv-cycle-card h3{margin:0 0 7px;font-size:19px;font-weight:700;color:var(--lv-navy)}
+        .lv-cycle-card p{margin:0 0 16px;color:#607784;font-size:13.5px;line-height:1.5}
+        .lv-cycle-copy-links{display:flex;flex-direction:column;gap:10px;align-items:center;margin-top:auto}
+        .lv-inline-link{display:inline-flex;align-items:center;gap:6px;background:none;border:none;padding:0;color:var(--lv-blue);font-weight:700;font-size:13.5px;cursor:pointer;text-decoration:none}
+        .lv-inline-link:hover{color:var(--lv-blue-dark);text-decoration:underline}
+
+        /* Clip player (shared) */
+        .lv-clip{position:relative;width:100%;border-radius:14px;overflow:hidden;background:#0a2434}
+        .lv-clip-video,.lv-clip-poster-img{width:100%;height:100%;object-fit:cover;display:block}
+        .lv-clip-poster-btn{position:relative;width:100%;height:100%;border:none;padding:0;cursor:pointer;background:#0a2434}
+        .lv-clip-play-badge{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:#fff;background:rgba(5,20,30,.25);transition:background .2s ease}
+        .lv-clip-poster-btn:hover .lv-clip-play-badge{background:rgba(5,20,30,.4)}
+        .lv-clip-play-badge svg{filter:drop-shadow(0 4px 12px rgba(0,0,0,.4))}
+        .lv-clip-placeholder{width:100%;height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;background:linear-gradient(135deg,#0d2a3c,#0a1f2d);color:#9eb4bf;text-align:center;padding:16px}
+        .lv-clip-placeholder-icon{opacity:.6}
+        .lv-clip-placeholder-title{font-size:13px;font-weight:700;color:#cfe3ea}
+        .lv-clip-placeholder-sub{font-size:11.5px}
+        .lv-clip-caption{margin:8px 2px 0;font-size:12px;color:#7a8c96}
 
         /* Features */
-        .lv-features{padding:92px 0 104px;background:#f7fbfd;border-bottom:1px solid #e5eef3;position:relative;overflow:hidden}
+        .lv-features{padding:40px 0;background:#f7fbfd;border-bottom:1px solid #e5eef3;position:relative;overflow:hidden}
         .lv-features:before{content:"";position:absolute;left:50%;top:-260px;width:820px;height:540px;transform:translateX(-50%);background:radial-gradient(circle,rgba(6,148,209,.08),rgba(6,148,209,0) 70%);pointer-events:none}
         .lv-features .container{position:relative;z-index:1}
         .lv-features-top{margin-bottom:48px}
@@ -172,13 +417,59 @@ export default function LearnovaPage() {
         .lv-card-icon{width:64px;height:64px;border-radius:17px;background:#fff;display:grid;place-items:center;color:var(--lv-blue);border:1px solid rgba(6,148,209,.18);box-shadow:0 10px 24px rgba(6,148,209,.11);position:relative;z-index:2;transition:transform .28s ease,background .28s ease,color .28s ease,box-shadow .28s ease}
         .lv-card-icon svg{width:31px;height:31px}
         .lv-feature-head h3{margin:0;position:relative;z-index:2;font-size:20px;font-weight:700;line-height:1.24;letter-spacing:-.026em;color:#103247;max-width:290px}
-        .lv-feature-body{padding:22px 24px 25px;display:flex;align-items:flex-start;flex:1;background:#fff;position:relative}
+        .lv-feature-body{padding:22px 24px 25px;display:flex;flex-direction:column;align-items:flex-start;flex:1;background:#fff;position:relative;gap:10px}
         .lv-feature-body:before{content:"";position:absolute;left:24px;top:0;width:44px;height:3px;border-radius:0 0 3px 3px;background:var(--lv-blue);opacity:.9}
         .lv-feature-card p{margin:0;font-size:14.25px;line-height:1.68;color:#607784}
         .lv-feature-card:hover .lv-card-icon{transform:translateY(-2px) scale(1.03);background:var(--lv-blue);color:#fff;box-shadow:0 14px 28px rgba(6,148,209,.21)}
+        .lv-feature-highlights{margin:0;padding:0;list-style:none;display:flex;flex-direction:column;gap:7px;width:100%}
+        .lv-feature-highlights li{font-size:13.5px;color:#44596b;padding-left:18px;position:relative}
+        .lv-feature-highlights li:before{content:"";position:absolute;left:0;top:7px;width:7px;height:7px;border-radius:2px;background:var(--lv-blue);opacity:.75}
+        .lv-inline-link-muted{color:#607784;font-weight:600}
+        .lv-inline-link-muted:hover{color:var(--lv-blue)}
+        .lv-feature-clip-chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:2px}
+        .lv-feature-clip-chip{padding:5px 11px;border-radius:999px;border:1px solid var(--lv-line);background:#fff;color:#44596b;font-size:11.5px;font-weight:700;cursor:pointer}
+        .lv-feature-clip-chip:hover{background:var(--lv-blue);border-color:var(--lv-blue);color:#fff}
+        .lv-feature-actions{display:flex;gap:18px;flex-wrap:wrap;align-items:center;margin-top:auto;padding-top:6px}
+
+        /* Outcomes / proof */
+        .lv-outcomes{padding:40px 0;background:#fff;border-bottom:1px solid #e5eef3;position:relative;overflow:hidden}
+        .lv-outcomes:before{content:"";position:absolute;right:-180px;top:-200px;width:620px;height:460px;background:radial-gradient(circle,rgba(6,148,209,.07),rgba(6,148,209,0) 70%);pointer-events:none}
+        .lv-outcomes .container{position:relative;z-index:1}
+        .lv-outcomes-grid{margin-top:28px;display:flex;flex-direction:column;align-items:center;text-align:center;gap:18px}
+        .lv-sample-badge{display:inline-block;font-size:11px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:#0a5a84;background:#d3eafb;padding:4px 10px;border-radius:999px}
+        .lv-outcomes-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:1px;background:var(--lv-line);border:1px solid var(--lv-line);border-radius:18px;overflow:hidden;width:100%;max-width:860px;box-shadow:0 10px 30px rgba(17,51,71,.045)}
+        .lv-outcomes-stat{background:#fff;padding:30px 26px;display:flex;flex-direction:column;gap:7px}
+        .lv-outcomes-stat-value{font-size:32px;font-weight:800;letter-spacing:-.035em;color:var(--lv-blue)}
+        .lv-outcomes-stat-label{font-size:13.5px;color:#627784;line-height:1.4}
+        .lv-outcomes-caption{margin:0;font-size:12px;color:#8aa0ab;font-style:italic}
+        .lv-outcomes-watch{display:inline-flex;align-items:center;gap:8px;padding:11px 22px;border-radius:999px;border:1.5px solid var(--lv-blue);background:#fff;color:var(--lv-blue);font-weight:700;font-size:14px;cursor:pointer;transition:all .2s ease}
+        .lv-outcomes-watch svg{fill:currentColor}
+        .lv-outcomes-watch:hover{background:var(--lv-blue);color:#fff;transform:translateY(-1px)}
+
+        /* Full demo tour */
+        .lv-full-tour{padding:40px 0;background:#fff}
+        .lv-full-tour-player{margin-top:36px;border-radius:18px;overflow:hidden;box-shadow:0 20px 50px rgba(17,51,71,.12)}
+        .lv-full-tour-video{width:100%;aspect-ratio:16/9;display:block;background:#0a2434}
+        .lv-tour-chapters{display:flex;flex-wrap:wrap;gap:8px;margin-top:18px;justify-content:center}
+        .lv-tour-chapter{padding:7px 14px;border-radius:999px;border:1px solid var(--lv-line);background:#fff;color:#2c4958;font-size:12.5px;font-weight:700;cursor:pointer}
+        .lv-tour-chapter:hover:not(:disabled){border-color:var(--lv-blue);color:var(--lv-blue)}
+        .lv-tour-chapter:disabled{opacity:.5;cursor:not-allowed}
+        .lv-full-tour-cta{display:flex;justify-content:center;margin-top:26px}
+
+        /* FAQ */
+        .lv-faq{padding:40px 0;background:#f7fbfd;border-bottom:1px solid #e5eef3;position:relative;overflow:hidden}
+        .lv-faq:before{content:"";position:absolute;left:-200px;bottom:-220px;width:620px;height:460px;background:radial-gradient(circle,rgba(6,148,209,.06),rgba(6,148,209,0) 70%);pointer-events:none}
+        .lv-faq .container{position:relative;z-index:1}
+        .lv-faq-list{max-width:1040px;margin:36px auto 0;display:grid;grid-template-columns:repeat(2,1fr);gap:14px;align-items:start}
+        .lv-faq-item{background:#fff;border:1px solid var(--lv-line);border-radius:14px;overflow:hidden}
+        .lv-faq-q{width:100%;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:16px 18px;background:none;border:none;text-align:left;font-size:14.5px;font-weight:700;color:var(--lv-navy);cursor:pointer}
+        .lv-faq-chev{transition:transform .2s ease;flex-shrink:0}
+        .lv-faq-chev.is-open{transform:rotate(180deg)}
+        .lv-faq-a{overflow:hidden;transition:max-height .3s ease;padding:0 18px}
+        .lv-faq-a p{margin:0 0 16px;font-size:13.5px;line-height:1.6;color:#607784}
 
         /* Why Enterprises Choose Koenig */
-        .lv-proof{padding:40px 0 80px;background:#fff}
+        .lv-proof{padding:40px 0;background:#f7fbfd;border-bottom:1px solid #e5eef3}
         .lv-proof-head{margin-bottom:40px}
         .lv-proof-grid{border:1px solid var(--lv-line);border-radius:18px;overflow:hidden;background:#fff;display:grid;grid-template-columns:repeat(4,1fr);margin:-1px 0 0 -1px;width:calc(100% + 1px)}
         .lv-proof-item{padding:28px 30px;min-height:126px;display:flex;flex-direction:column;justify-content:center;text-align:center;border-top:1px solid var(--lv-line);border-left:1px solid var(--lv-line)}
@@ -186,7 +477,7 @@ export default function LearnovaPage() {
         .lv-proof-label{font-size:13.5px;color:#627784;line-height:1.4}
 
         /* Enquiry */
-        .lv-contact{background:var(--lv-navy);padding:66px 0 70px;position:relative;overflow:hidden}
+        .lv-contact{background:var(--lv-navy);padding:40px 0;position:relative;overflow:hidden}
         .lv-contact:before{content:"";position:absolute;inset:0;background:radial-gradient(circle at 50% 0,rgba(6,148,209,.12),transparent 34%);pointer-events:none}
         .lv-contact-head{text-align:center;color:#fff;margin-bottom:26px}
         .lv-contact-kicker{font-size:11px;letter-spacing:.12em;color:#70c9ec;font-weight:800;margin-bottom:10px;text-transform:uppercase}
@@ -199,41 +490,55 @@ export default function LearnovaPage() {
         .lv-contact-action,.lv-contact-action:hover,.lv-contact-action:focus{height:42px;border:1px solid var(--lv-line);background:#fff;border-radius:10px;color:#2d4b5c;font-weight:700;font-size:14px;display:flex;align-items:center;justify-content:center;gap:9px;text-decoration:none;transition:border-color .18s ease,background .18s ease}
         .lv-contact-action:hover{border-color:#b9dbe8;background:#f7fbfd}
 
+        /* Sticky mobile CTA */
+        .lv-sticky-cta{position:fixed;left:0;right:0;bottom:0;z-index:40;padding:10px 14px calc(10px + env(safe-area-inset-bottom));background:rgba(7,28,42,.92);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);border-top:1px solid rgba(117,201,235,.25)}
+        @media (min-width:768px){.lv-sticky-cta{display:none}}
+
+        /* Modals (demo form + full tour) */
+        .lv-modal-overlay{position:fixed;inset:0;z-index:60;background:rgba(5,15,24,.6);display:flex;align-items:center;justify-content:center;padding:16px}
+        .lv-modal-dialog{width:100%;max-width:560px;max-height:90vh;overflow-y:auto;background:#fff;border-radius:18px;box-shadow:0 30px 70px rgba(0,0,0,.3)}
+        .lv-tour-dialog{width:100%;max-width:880px;max-height:92vh;overflow-y:auto;background:#fff;border-radius:18px;box-shadow:0 30px 70px rgba(0,0,0,.3)}
+        .lv-modal-head{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:18px 20px;border-bottom:1px solid var(--lv-line);position:sticky;top:0;background:#fff;z-index:1}
+        .lv-modal-title{margin:0;font-size:16px;font-weight:800;color:var(--lv-navy)}
+        .lv-modal-close{width:30px;height:30px;border-radius:50%;border:none;background:#f0f4f7;color:#2c4958;display:flex;align-items:center;justify-content:center;cursor:pointer;flex-shrink:0}
+        .lv-modal-body{padding:20px}
+        .lv-tour-body{padding:20px}
+        .lv-tour-video{width:100%;aspect-ratio:16/9;border-radius:12px;background:#0a2434;display:block}
+        .lv-tour-chapters-inline{margin-top:14px}
+        .lv-lightbox-dialog{max-width:820px}
+        .lv-lightbox-body{padding:20px}
+        .lv-lightbox-video{width:100%;aspect-ratio:16/9;border-radius:12px;background:#0a2434;display:block}
+
         @media (max-width:991px){
           .lv-hero .container{grid-template-columns:1fr}
           .lv-hero-content{text-align:center;margin:0 auto}
           .lv-eyebrow{justify-content:center}
           .lv-hero-copy{margin-left:auto;margin-right:auto}
           .lv-hero-ctas{justify-content:center}
-          .lv-hero-visual{margin-top:32px;justify-items:center}
-          .lv-orbit{width:min(420px,100%)}
+          .lv-trust-strip{justify-content:center}
+          .lv-hero-visual{margin-top:32px}
           .lv-features-grid{grid-template-columns:repeat(2,1fr)}
           .lv-proof-grid{grid-template-columns:repeat(2,1fr)}
+          .lv-outcomes-stats{grid-template-columns:1fr}
+          .lv-cycle-grid{grid-template-columns:repeat(3,1fr)}
         }
         @media (max-width:767px){
           .lv-section-head h2{font-size:25px}
-          .lv-hero{padding:30px 0 20px}
-          .lv-features{padding:30px 0 20px}
           .lv-features-top{margin-bottom:24px}
           .lv-features-grid{grid-template-columns:1fr}
-          .lv-proof{padding:30px 0 20px}
+          .lv-cycle-grid{grid-template-columns:1fr}
+          .lv-faq-list{grid-template-columns:1fr}
           .lv-proof-head{margin-bottom:20px}
           .lv-proof-grid{grid-template-columns:1fr}
-          .lv-contact{padding:30px 0 20px}
           .lv-contact-head h2{font-size:25px}
           .lv-form-card{padding:18px}
           .lv-contact-actions{grid-template-columns:1fr}
+          .lv-page{padding-bottom:64px} /* room for sticky mobile CTA */
         }
         @media (max-width:620px){
           .lv-hero-h1{font-size:34px}
           .lv-hero-ctas{flex-direction:column;align-items:stretch}
           .lv-cta{width:100%}
-          .lv-orbit{width:340px;max-width:100%}
-          .lv-orbit-core{width:130px;height:130px}
-          .lv-orbit-core strong{font-size:15px}
-          .lv-node{width:118px;min-height:52px;padding:8px 9px;grid-template-columns:26px 1fr}
-          .lv-node-icon{width:26px;height:26px}
-          .lv-node small{display:none}
         }
 
         /* Content-services cross-link */
@@ -247,45 +552,9 @@ export default function LearnovaPage() {
         }
       `}</style>
 
-      {/* ── HERO ─────────────────────────────────────────────────── */}
-      <section className="lv-hero">
-       <div className="px-4 lg:px-[50px]">
-        <div className="container mx-auto max-w-7xl">
-          <div className="lv-hero-content">
-            <div className="lv-eyebrow">LearNova by Koenig</div>
-            <h1 className="lv-hero-h1">Enterprise Learning, Built Around Every Learner</h1>
-            <p className="lv-hero-copy">Assess skills before training, personalize the journey, and measure what changes after &mdash; all within one enterprise LMS.</p>
-            <div className="lv-hero-ctas">
-              <a className="lv-cta lv-cta-primary" href="#request">Book a Free Demo <span className="lv-cta-arrow" aria-hidden="true">&rarr;</span></a>
-              <a className="lv-cta lv-cta-secondary" href="#different">Explore Capabilities <span className="lv-cta-arrow" aria-hidden="true">&darr;</span></a>
-            </div>
-          </div>
-          <div className="lv-hero-visual" aria-label="Conceptual LearNova enterprise learning cycle">
-            <div className="lv-orbit">
-              <svg className="lv-orbit-svg" viewBox="0 0 600 600" aria-hidden="true">
-                <circle className="lv-orbit-halo" cx="300" cy="300" r="250" />
-                <circle className="lv-orbit-ring" cx="300" cy="300" r="220" />
-                <circle className="lv-orbit-ring lv-inner" cx="300" cy="300" r="145" />
-                <line className="lv-orbit-spoke" x1="300" y1="300" x2="300" y2="78" />
-                <line className="lv-orbit-spoke" x1="300" y1="300" x2="510" y2="225" />
-                <line className="lv-orbit-spoke" x1="300" y1="300" x2="435" y2="480" />
-                <line className="lv-orbit-spoke" x1="300" y1="300" x2="165" y2="480" />
-                <line className="lv-orbit-spoke" x1="300" y1="300" x2="90" y2="225" />
-                <circle className="lv-orbit-sweep" cx="300" cy="300" r="220" />
-                <circle className="lv-orbit-dot" cx="300" cy="78" r="4" /><circle className="lv-orbit-dot" cx="510" cy="225" r="4" /><circle className="lv-orbit-dot" cx="435" cy="480" r="4" /><circle className="lv-orbit-dot" cx="165" cy="480" r="4" /><circle className="lv-orbit-dot" cx="90" cy="225" r="4" />
-              </svg>
-              <div className="lv-orbit-core"><span>LEARNOVA</span><strong>Skills-First<br />Learning</strong><small>One Connected Cycle</small></div>
-              {CYCLE_NODES.map(n => (
-                <div key={n.key} className={`lv-node lv-${n.key}`}>
-                  <div className="lv-node-icon"><svg className="lv-i"><use href={`#${n.icon}`} /></svg></div>
-                  <div><b>{n.label}</b><small>{n.sub}</small></div>
-                </div>
-              ))}
-            </div>
-          </div>
-        </div>
-       </div>
-      </section>
+      <Hero />
+
+      <CycleTabs />
 
       {/* ── WHAT MAKES IT DIFFERENT ──────────────────────────────── */}
       <section className="lv-features" id="different">
@@ -293,27 +562,26 @@ export default function LearnovaPage() {
         <div className="container mx-auto max-w-7xl">
           <div className="lv-features-top">
             <div className="lv-section-head">
+              <span className="lv-kicker">Platform</span>
               <h2>What Makes It Different</h2>
               <p>Everything you need to build skills, prove impact, and scale learning.</p>
             </div>
           </div>
           <div className="lv-features-grid">
-            {FEATURES.map(f => (
-              <article key={f.title} className="lv-feature-card">
-                <div className="lv-feature-head">
-                  <div className="lv-card-icon"><svg className="lv-i"><use href={`#${f.icon}`} /></svg></div>
-                  <h3>{f.title}</h3>
-                </div>
-                <div className="lv-feature-body"><p>{f.desc}</p></div>
-              </article>
+            {FEATURES.map((f) => (
+              <FeatureCard key={f.title} f={f} />
             ))}
           </div>
         </div>
        </div>
       </section>
 
+      <OutcomesSection />
+
       {/* ── PLANS (approved pricing-card design, not the live price-less table) ── */}
-      <LearnovaPricingCards />
+      <div id="plans">
+        <LearnovaPricingCards onRequestDemo={(planName) => open({ location: `plan:${planName}`, message: `I'd like a demo of the ${planName} plan.` })} />
+      </div>
 
       {/* ── CONTENT-SERVICES CROSS-LINK ──────────────────────────── */}
       <div className="px-4 lg:px-[50px]" style={{ background: '#fff' }}>
@@ -354,6 +622,7 @@ export default function LearnovaPage() {
        <div className="px-4 lg:px-[50px]">
         <div className="container mx-auto max-w-7xl">
           <div className="lv-section-head lv-proof-head">
+            <span className="lv-kicker">Why Koenig</span>
             <h2>Why Enterprises Choose Koenig</h2>
             <p>LearNova combines enterprise learning technology with Koenig&apos;s global training experience and dedicated support.</p>
           </div>
@@ -367,6 +636,21 @@ export default function LearnovaPage() {
           </div>
         </div>
        </div>
+      </section>
+
+      <FullTourSection />
+
+      {/* ── FAQs ──────────────────────────────────────────────────── */}
+      <section className="lv-faq" id="faqs">
+        <div className="px-4 lg:px-[50px]">
+          <div className="container mx-auto max-w-7xl">
+            <div className="lv-section-head">
+              <span className="lv-kicker">FAQ</span>
+              <h2>Frequently Asked Questions</h2>
+            </div>
+            <FaqAccordion />
+          </div>
+        </div>
       </section>
 
       {/* ── REQUEST INFO FORM ────────────────────────────────────── */}
@@ -390,11 +674,27 @@ export default function LearnovaPage() {
                 Email us
               </a>
             </div>
-            <InquiryForm />
+            <InquiryForm location="closing_inline" />
           </div>
         </div>
        </div>
       </section>
+
+      <StickyMobileCta />
     </div>
+  )
+}
+
+export default function LearnovaPage() {
+  return (
+    <ActiveClipProvider>
+      <ClipLightboxProvider>
+        <DemoModalProvider>
+          <FullTourModalProvider>
+            <LearnovaPageInner />
+          </FullTourModalProvider>
+        </DemoModalProvider>
+      </ClipLightboxProvider>
+    </ActiveClipProvider>
   )
 }
