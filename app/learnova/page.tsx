@@ -1,5 +1,5 @@
 'use client'
-import { useRef } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import Navbar from '@/components/Navbar'
 import Link from 'next/link'
 import LearnovaPricingCards from './components/pricing-cards'
@@ -7,7 +7,7 @@ import { WhatMakesItDifferent } from './components/what-makes-it-different'
 import { DemoModalProvider, useDemoModal } from './components/demo-modal'
 import { FaqAccordion } from './components/faq-accordion'
 import { InquiryForm } from './components/inquiry-form'
-import { getClip, TOUR_CHAPTERS } from './lib/clips'
+import { getClip, TOUR_CHAPTERS, TOUR_DURATION_SEC } from './lib/clips'
 import { pushEvent } from './lib/tracking'
 
 /* ── Flags: empty, hidden slots — flip to true once real content exists. ── */
@@ -44,25 +44,39 @@ function IconSprite() {
   )
 }
 
-/* ── Hero's right-side "one connected cycle" diagram ─────────────── */
+/* ── Hero's right-side "one connected cycle" diagram: SVG orbit rings +
+   spokes + a sweeping arc, with five floating node cards around a center
+   badge — ported 1:1 from the live page's markup and CSS. */
 function HeroCycleDiagram() {
   return (
-    <div className="lv-hero-cycle">
-      <div className="lv-hero-cycle-head">
-        <span className="lv-hero-cycle-kicker">Skills-First Learning</span>
-        <span className="lv-hero-cycle-title">One Connected Cycle</span>
+    <div className="lv-orbit">
+      <svg className="lv-orbit-svg" viewBox="0 0 600 600" aria-hidden="true">
+        <circle className="lv-orbit-halo" cx="300" cy="300" r="250" />
+        <circle className="lv-orbit-ring" cx="300" cy="300" r="220" />
+        <circle className="lv-orbit-ring lv-inner" cx="300" cy="300" r="145" />
+        <line className="lv-orbit-spoke" x1="300" y1="300" x2="300" y2="78" />
+        <line className="lv-orbit-spoke" x1="300" y1="300" x2="510" y2="225" />
+        <line className="lv-orbit-spoke" x1="300" y1="300" x2="435" y2="480" />
+        <line className="lv-orbit-spoke" x1="300" y1="300" x2="165" y2="480" />
+        <line className="lv-orbit-spoke" x1="300" y1="300" x2="90" y2="225" />
+        <circle className="lv-orbit-sweep" cx="300" cy="300" r="220" />
+        <circle className="lv-orbit-dot" cx="300" cy="78" r="4" />
+        <circle className="lv-orbit-dot" cx="510" cy="225" r="4" />
+        <circle className="lv-orbit-dot" cx="435" cy="480" r="4" />
+        <circle className="lv-orbit-dot" cx="165" cy="480" r="4" />
+        <circle className="lv-orbit-dot" cx="90" cy="225" r="4" />
+      </svg>
+      <div className="lv-orbit-core">
+        <span>LEARNOVA</span>
+        <strong>Skills-First<br />Learning</strong>
+        <small>One Connected Cycle</small>
       </div>
-      <ol className="lv-hero-cycle-steps">
-        {CYCLE_STEPS.map((s) => (
-          <li key={s.label}>
-            <span className="lv-hero-cycle-icon"><svg className="lv-i" width="18" height="18"><use href={`#${s.icon}`} /></svg></span>
-            <span className="lv-hero-cycle-text">
-              <b>{s.label}</b>
-              <span>{s.sub}</span>
-            </span>
-          </li>
-        ))}
-      </ol>
+      {CYCLE_STEPS.map((s, i) => (
+        <div className={`lv-node lv-n${i + 1}`} key={s.label}>
+          <div className="lv-node-icon"><svg className="lv-i" width="17" height="17"><use href={`#${s.icon}`} /></svg></div>
+          <div><b>{s.label}</b><small>{s.sub}</small></div>
+        </div>
+      ))}
     </div>
   )
 }
@@ -72,9 +86,26 @@ function FullTourSection() {
   const videoRef = useRef<HTMLVideoElement>(null)
   const clip = getClip('T')
   const { open } = useDemoModal()
+  const [activeChapter, setActiveChapter] = useState(0)
   const seekTo = (atSec: number) => {
     if (videoRef.current) { videoRef.current.currentTime = atSec; videoRef.current.play().catch(() => {}) }
   }
+  useEffect(() => {
+    const video = videoRef.current
+    if (!video) return
+    const bounds = TOUR_CHAPTERS.map((c, i) => i < TOUR_CHAPTERS.length - 1 ? TOUR_CHAPTERS[i + 1].atSec : TOUR_DURATION_SEC)
+    const onTimeUpdate = () => {
+      const t = video.currentTime
+      let idx = 0
+      for (let i = 0; i < TOUR_CHAPTERS.length; i++) {
+        if (t >= TOUR_CHAPTERS[i].atSec && t < bounds[i]) { idx = i; break }
+        if (t >= bounds[i]) idx = Math.min(i + 1, TOUR_CHAPTERS.length - 1)
+      }
+      setActiveChapter(idx)
+    }
+    video.addEventListener('timeupdate', onTimeUpdate)
+    return () => video.removeEventListener('timeupdate', onTimeUpdate)
+  }, [])
   if (!clip) return null
   return (
     <section className="lv-full-tour" id="full-tour">
@@ -82,27 +113,30 @@ function FullTourSection() {
         <div className="container mx-auto max-w-7xl">
           <div className="lv-section-head">
             <span className="lv-kicker">Product Tour</span>
-            <h2>See the whole platform in about 5 minutes</h2>
+            <h2>See the whole platform in about 9 minutes</h2>
           </div>
-          <div className="lv-full-tour-player">
-            {clip.src ? (
-              <video ref={videoRef} className="lv-full-tour-video" src={clip.src} poster={clip.poster ?? undefined} controls playsInline aria-label={clip.title} onPlay={() => pushEvent('video_play', { clip_id: 'T' })} />
-            ) : (
-              <div className="lv-clip-placeholder" style={{ aspectRatio: '16/9' }}>
-                <span className="lv-clip-placeholder-title">{clip.title}</span>
-                <span className="lv-clip-placeholder-sub">Video coming soon</span>
-              </div>
-            )}
-          </div>
-          <div className="lv-tour-chapters lv-tour-chapters-inline" role="list" aria-label="Tour chapters">
-            {TOUR_CHAPTERS.map((c) => (
-              <button key={c.label} type="button" role="listitem" className="lv-tour-chapter" onClick={() => seekTo(c.atSec)} disabled={!clip.src}>
-                {c.label}
-              </button>
-            ))}
-          </div>
-          <div className="lv-full-tour-cta">
-            <button type="button" className="lv-cta lv-cta-primary" onClick={() => open({ location: 'full_tour_section' })}>Book a Free Demo</button>
+          <div className="lv-full-tour-card">
+            <div className="lv-full-tour-player">
+              {clip.src ? (
+                <video ref={videoRef} className="lv-full-tour-video" src={clip.src} poster={clip.poster ?? undefined} controls playsInline preload="metadata" aria-label={clip.title} onPlay={() => pushEvent('video_play', { clip_id: 'T' })} />
+              ) : (
+                <div className="lv-clip-placeholder" style={{ aspectRatio: '16/9' }}>
+                  <span className="lv-clip-placeholder-title">{clip.title}</span>
+                  <span className="lv-clip-placeholder-sub">Video coming soon</span>
+                </div>
+              )}
+            </div>
+            <p className="lv-tour-chapters-hint">Jump to any chapter &mdash; click to skip the video there</p>
+            <div className="lv-tour-chapters lv-tour-chapters-inline" role="list" aria-label="Tour chapters">
+              {TOUR_CHAPTERS.map((c, i) => (
+                <button key={c.label} type="button" role="listitem" className={`lv-tour-chapter${i === activeChapter ? ' lv-tour-chapter-active' : ''}`} onClick={() => seekTo(c.atSec)} disabled={!clip.src}>
+                  {c.label}
+                </button>
+              ))}
+            </div>
+            <div className="lv-full-tour-cta">
+              <button type="button" className="lv-cta lv-cta-primary" onClick={() => open({ location: 'full_tour_section' })}>Book a Free Demo</button>
+            </div>
           </div>
         </div>
       </div>
@@ -170,19 +204,32 @@ function LearnovaPageInner() {
         .lv-cta-arrow{transition:transform .22s ease}
         .lv-cta:hover .lv-cta-arrow{transform:translateX(3px)}
 
-        /* Hero cycle diagram */
-        .lv-hero-visual{display:flex;justify-content:center}
-        .lv-hero-cycle{position:relative;width:min(420px,100%);border-radius:20px;border:1px solid rgba(117,201,235,.3);box-shadow:0 24px 55px rgba(0,0,0,.28);background:rgba(10,36,52,.55);backdrop-filter:blur(6px);padding:24px 24px 20px}
-        .lv-hero-cycle-head{display:flex;flex-direction:column;gap:4px;margin-bottom:18px}
-        .lv-hero-cycle-kicker{font-size:11px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:#75c9eb}
-        .lv-hero-cycle-title{font-size:19px;font-weight:700;color:#fff;letter-spacing:-.01em}
-        .lv-hero-cycle-steps{margin:0;padding:0;list-style:none;position:relative}
-        .lv-hero-cycle-steps:before{content:"";position:absolute;left:17px;top:6px;bottom:6px;width:1.5px;background:linear-gradient(#75c9eb,rgba(117,201,235,.15))}
-        .lv-hero-cycle-steps li{position:relative;display:flex;align-items:flex-start;gap:14px;padding:9px 0}
-        .lv-hero-cycle-icon{position:relative;z-index:1;flex:none;width:36px;height:36px;border-radius:50%;background:#0a2434;border:1.5px solid #75c9eb;color:#75c9eb;display:flex;align-items:center;justify-content:center}
-        .lv-hero-cycle-text{display:flex;flex-direction:column;gap:1px;padding-top:4px}
-        .lv-hero-cycle-text b{color:#fff;font-size:14.5px;font-weight:700}
-        .lv-hero-cycle-text span{color:#9eb4bf;font-size:12.5px}
+        /* Hero cycle diagram — radial ring of five nodes around a center badge */
+        .lv-hero-visual{display:grid;grid-template-columns:minmax(0,1fr);place-items:center;position:relative}
+        .lv-orbit{position:relative;width:min(470px,calc(100% - 16px));aspect-ratio:1}
+        .lv-orbit-svg{position:absolute;top:0;left:0;width:100%;height:100%;overflow:visible}
+        .lv-orbit-ring{fill:none;stroke:rgba(144,205,229,.2);stroke-width:1}
+        .lv-orbit-ring.lv-inner{stroke-dasharray:5 8;animation:lvRingDash 18s linear infinite}
+        .lv-orbit-spoke{stroke:rgba(144,205,229,.15);stroke-width:1}
+        .lv-orbit-dot{fill:#55c3ef;filter:drop-shadow(0 0 7px rgba(85,195,239,.6))}
+        .lv-orbit-sweep{fill:none;stroke:#55c3ef;stroke-width:1.8;stroke-linecap:round;stroke-dasharray:9 14;animation:lvRingDash 10s linear infinite}
+        .lv-orbit-halo{fill:rgba(6,148,209,.045);stroke:rgba(117,201,235,.18);stroke-width:1}
+        @keyframes lvRingDash{to{stroke-dashoffset:-120}}
+        .lv-orbit-core{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:150px;height:150px;border-radius:50%;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;background:rgba(7,28,42,.86);border:1px solid rgba(117,201,235,.38);box-shadow:0 0 0 12px rgba(6,148,209,.045),0 24px 55px rgba(0,0,0,.24);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}
+        .lv-orbit-core span{font-size:12px;letter-spacing:.1em;color:#75c9eb;margin-bottom:7px}
+        .lv-orbit-core strong{font-size:17px;line-height:1.15;color:#fff;letter-spacing:-.025em}
+        .lv-orbit-core small{margin-top:8px;font-size:11px;color:#8eabb9}
+        .lv-node{position:absolute;width:132px;min-height:56px;padding:9px 11px;border-radius:14px;background:rgba(8,35,52,.88);border:1px solid rgba(144,205,229,.2);box-shadow:0 16px 34px rgba(0,0,0,.16);display:grid;grid-template-columns:30px 1fr;align-items:center;gap:8px;-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);animation:lvNodeFloat 5.5s ease-in-out infinite}
+        .lv-node-icon{width:30px;height:30px;border-radius:10px;display:grid;place-items:center;background:rgba(6,148,209,.11);color:#6fd0f5}
+        .lv-node svg{width:17px;height:17px}
+        .lv-node b{display:block;font-size:13px;color:#f7fcfe;line-height:1.15}
+        .lv-node small{display:block;font-size:10.5px;color:#829fab;margin-top:3px;line-height:1.2}
+        .lv-n1{left:50%;top:0;transform:translateX(-50%);animation-delay:0s}
+        .lv-n2{right:0;top:27%;animation-delay:.7s}
+        .lv-n3{right:6%;bottom:5%;animation-delay:1.4s}
+        .lv-n4{left:6%;bottom:5%;animation-delay:2.1s}
+        .lv-n5{left:0;top:27%;animation-delay:2.8s}
+        @keyframes lvNodeFloat{0%,100%{margin-top:0}50%{margin-top:-5px}}
 
         /* Shared section headings */
         .lv-section-head{text-align:center;margin:0 auto}
@@ -213,13 +260,16 @@ function LearnovaPageInner() {
 
         /* Full demo tour */
         .lv-full-tour{padding:40px 0;background:#fff}
-        .lv-full-tour-player{margin-top:36px;border-radius:18px;overflow:hidden;box-shadow:0 20px 50px rgba(17,51,71,.12)}
+        .lv-full-tour-card{margin-top:36px;border:1px solid var(--lv-line);border-radius:22px;background:#f7fbfd;box-shadow:0 20px 50px rgba(17,51,71,.1);padding:20px 20px 28px}
+        .lv-full-tour-player{border-radius:16px;overflow:hidden;box-shadow:0 14px 34px rgba(17,51,71,.14)}
         .lv-full-tour-video{width:100%;aspect-ratio:16/9;display:block;background:#0a2434}
-        .lv-tour-chapters{display:flex;flex-wrap:wrap;gap:8px;margin-top:18px;justify-content:center}
-        .lv-tour-chapter{padding:7px 14px;border-radius:999px;border:1px solid var(--lv-line);background:#fff;color:#2c4958;font-size:12.5px;font-weight:700;cursor:pointer}
-        .lv-tour-chapter:hover:not(:disabled){border-color:var(--lv-blue);color:var(--lv-blue)}
+        .lv-tour-chapters-hint{text-align:center;margin:20px 0 10px;font-size:12px;font-weight:600;color:#8aa0b3}
+        .lv-tour-chapters{display:flex;flex-wrap:wrap;gap:2px;margin:0 auto;justify-content:center;max-width:100%;width:max-content;border:1px solid var(--lv-line);border-radius:999px;background:#fff;padding:4px;box-shadow:0 2px 8px rgba(17,51,71,.04)}
+        .lv-tour-chapter{padding:7px 14px;border-radius:999px;border:1px solid transparent;background:transparent;color:#2c4958;font-size:12.5px;font-weight:700;cursor:pointer;white-space:nowrap}
+        .lv-tour-chapter:hover:not(:disabled):not(.lv-tour-chapter-active){background:#f0f6fa;color:var(--lv-blue)}
         .lv-tour-chapter:disabled{opacity:.5;cursor:not-allowed}
-        .lv-full-tour-cta{display:flex;justify-content:center;margin-top:26px}
+        .lv-tour-chapter-active{background:var(--lv-blue);color:#fff}
+        .lv-full-tour-cta{display:flex;justify-content:center;margin-top:22px}
 
         /* Why Enterprises Choose Koenig */
         .lv-proof{padding:40px 0;background:#f7fbfd;border-bottom:1px solid #e5eef3}
@@ -257,7 +307,8 @@ function LearnovaPageInner() {
           .lv-eyebrow{justify-content:center}
           .lv-hero-copy{margin-left:auto;margin-right:auto}
           .lv-hero-ctas{justify-content:center}
-          .lv-hero-visual{margin-top:32px}
+          .lv-hero-visual{height:auto;min-height:0;margin-top:32px}
+          .lv-orbit{width:min(520px,100%)}
           .lv-proof-grid{grid-template-columns:repeat(2,1fr)}
         }
         @media (max-width:767px){
@@ -268,11 +319,22 @@ function LearnovaPageInner() {
           .lv-contact-head h2{font-size:25px}
           .lv-form-card{padding:18px}
           .lv-contact-actions{grid-template-columns:1fr}
+          .lv-tour-chapters{width:100%;max-width:420px}
+          .lv-tour-chapter{padding:7px 11px;font-size:11.5px}
+          .lv-full-tour-card{padding:14px 14px 20px;border-radius:18px}
         }
         @media (max-width:620px){
           .lv-hero-h1{font-size:34px}
           .lv-hero-ctas{flex-direction:column;align-items:stretch}
           .lv-cta{width:100%}
+          .lv-orbit{width:410px;max-width:100%}
+          .lv-orbit-core{width:136px;height:136px}
+          .lv-orbit-core strong{font-size:16px}
+          .lv-orbit-core small{font-size:12px}
+          .lv-node{width:126px;min-height:56px;padding:9px 10px;grid-template-columns:28px 1fr}
+          .lv-node-icon{width:28px;height:28px}
+          .lv-node b{font-size:12px}
+          .lv-node small{display:none}
         }
 
         /* Content-services cross-link */

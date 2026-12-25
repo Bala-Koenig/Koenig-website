@@ -30,17 +30,19 @@ export const CLIPS: Clip[] = [
       { start: '13:55', end: '14:36' }, // AI assistant
       { start: '15:00', end: '15:25' }, // Engagement
       { start: '19:00', end: '19:38' }, // ROI
-    ], src: '/videos/learnova/T.mp4', poster: '/videos/learnova/T.jpg', durationSec: 324, sizeBytes: 32458731 },
+    ], src: '/videos/learnova/T.mp4', poster: '/videos/learnova/T.jpg', durationSec: 543, sizeBytes: 48256124 },
 ]
 
+export const TOUR_DURATION_SEC = 542.7
+
 export const TOUR_CHAPTERS = [
-  { label: 'Setup & branding', atSec: 0 },
-  { label: 'Assess', atSec: 39 },
-  { label: 'Map & cohort', atSec: 67 },
-  { label: 'AI content', atSec: 127 },
-  { label: 'AI learning path & assistant', atSec: 180 },
-  { label: 'Engage', atSec: 261 },
-  { label: 'Prove ROI', atSec: 286 },
+  { label: 'Setup & branding', atSec: 12.7 },
+  { label: 'Assess', atSec: 58.8 },
+  { label: 'Map & cohort', atSec: 126.2 },
+  { label: 'AI content', atSec: 173.4 },
+  { label: 'AI learning path & assistant', atSec: 276.8 },
+  { label: 'Engage', atSec: 362.7 },
+  { label: 'Prove ROI', atSec: 415.8 },
 ] as const
 
 export function getClip(id: string): Clip | undefined {

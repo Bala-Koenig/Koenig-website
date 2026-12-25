@@ -36,6 +36,7 @@ export function WhatMakesItDifferent() {
       el,
       stage: el.querySelector<HTMLElement>('.wmid-stage')!,
       n: SCENES[si].imgs.length,
+      sign: SCENES[si].side === 'left' ? 1 : -1,
       cards: Array.from(el.querySelectorAll<HTMLElement>('.wmid-card')),
       caps: Array.from(el.querySelectorAll<HTMLElement>('.wmid-now-cap span')),
       fills: Array.from(el.querySelectorAll<HTMLElement>('.wmid-dot i')),
@@ -70,9 +71,10 @@ export function WhatMakesItDifferent() {
           const z = 100 + i
           if (i > 0 && t < i) {
             const e = ease(clamp(t - (i - 1), 0, 1))
-            y = (1 - e) * 115
+            const x = (1 - e) * s.sign * 78
+            const sc = 0.96 + 0.04 * e
             op = clamp((e - 0.12) * 1.9, 0, 1)
-            c.style.transform = `translate3d(0,${y}%,0) scale(1)`
+            c.style.transform = `translate3d(${x}%,0,0) scale(${sc})`
             c.style.opacity = String(op)
             c.style.zIndex = String(z)
             c.style.visibility = e <= 0.001 ? 'hidden' : 'visible'
