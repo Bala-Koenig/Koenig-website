@@ -34,10 +34,12 @@ export function WhatMakesItDifferent() {
     const sceneEls = Array.from(root.querySelectorAll<HTMLElement>('.wmid-scene'))
     const scenes = sceneEls.map((el, si) => ({
       el,
+      stage: el.querySelector<HTMLElement>('.wmid-stage')!,
       n: SCENES[si].imgs.length,
       cards: Array.from(el.querySelectorAll<HTMLElement>('.wmid-card')),
       caps: Array.from(el.querySelectorAll<HTMLElement>('.wmid-now-cap span')),
       fills: Array.from(el.querySelectorAll<HTMLElement>('.wmid-dot i')),
+      stageH: 0,
       last: -1,
     }))
 
@@ -50,17 +52,17 @@ export function WhatMakesItDifferent() {
       const mob = window.innerWidth <= 900
       scenes.forEach((s) => {
         const per = (mob ? 0.45 : 0.6) * vh
-        s.el.style.height = `${(s.n - 1) * per + vh * 1.0}px`
+        s.stageH = s.stage.getBoundingClientRect().height
+        s.el.style.height = `${(s.n - 1) * per + s.stageH}px`
       })
       update()
     }
 
     function update() {
-      const vh = window.innerHeight
       const hdr = hdrVar()
       for (const s of scenes) {
         const r = s.el.getBoundingClientRect()
-        const total = r.height - (vh - hdr)
+        const total = r.height - s.stageH
         const p = clamp((hdr - r.top) / total, 0, 1)
         const t = clamp(p / 0.88, 0, 1) * (s.n - 1)
         s.cards.forEach((c, i) => {
@@ -118,7 +120,7 @@ export function WhatMakesItDifferent() {
         .lv-wmid *{box-sizing:border-box}
         .wmid-head{text-align:center;max-width:760px;margin:0 auto 34px;padding:0 24px}
         .wmid-scene{position:relative}
-        .wmid-stage{position:sticky;top:var(--lv-wmid-hdr);height:calc(100vh - var(--lv-wmid-hdr));min-height:560px;display:flex;align-items:center}
+        .wmid-stage{position:sticky;top:var(--lv-wmid-hdr);display:flex;align-items:center;padding:26px 0}
         .wmid-stage-in{width:100%;max-width:1240px;margin:0 auto;padding:0 24px;display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:48px;align-items:center}
         .wmid-scene[data-side="left"] .wmid-tile{order:1}
         .wmid-scene[data-side="left"] .wmid-deck-col{order:2}
@@ -162,7 +164,7 @@ export function WhatMakesItDifferent() {
 
         @media (max-width:900px){
           .lv-wmid{--lv-wmid-hdr:10px}
-          .wmid-stage{align-items:flex-start;padding-top:10px;min-height:0}
+          .wmid-stage{align-items:flex-start;padding:10px 0}
           .wmid-stage-in,.wmid-scene[data-side="right"] .wmid-stage-in{grid-template-columns:1fr;gap:14px;padding:0 16px}
           .wmid-scene .wmid-tile{order:1!important;padding:18px 18px 14px;border-radius:18px}
           .wmid-scene .wmid-deck-col{order:2!important}
