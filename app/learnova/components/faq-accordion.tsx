@@ -2,14 +2,12 @@
 import { useState } from 'react'
 
 const FAQS: { q: string; a: string }[] = [
-  { q: 'How long does set-up take?', a: '[Confirm with product team] — setup time depends on how much branding, content migration, and SSO configuration your organization needs.' },
-  { q: 'Does it support SSO?', a: 'Yes. SSO/SAML single sign-on (Microsoft Entra ID, Okta, Google Workspace, or other SAML providers) is included on the Impact plan.' },
-  { q: 'Where is our data hosted?', a: '[Confirm with product team] — ask your Koenig contact for current hosting region and data-residency details.' },
-  { q: 'Can we bring our own SCORM/xAPI content?', a: 'Yes. Content hosting and import for SCORM, xAPI, video, and PDF is included on every plan.' },
-  { q: 'What does "usage billed separately" mean for AI features?', a: 'AI content creation, translation, and the AI tutor are metered on top of your plan price based on how much you use them. [Confirm with product team] for exact rates and any included allowance.' },
-  { q: 'Is there a free trial?', a: '[Confirm with product team] — ask about a trial or sandbox environment when you book your demo.' },
+  { q: 'Does it support SSO?', a: 'Yes. SSO/SAML single sign-on (Microsoft Entra ID, Okta, Google Workspace or other SAML providers) is available in the Impact plan and in the Custom plan.' },
+  { q: 'Can we bring our own SCORM/xAPI content?', a: 'Yes. Content hosting and import for SCORM, xAPI, video and PDF is included on every plan.' },
+  { q: 'What does "usage billed separately" mean for AI features?', a: 'AI content creation, translation, AI quizzes and the AI tutor are billed separately, based on how much you use them, on top of your plan price.' },
+  { q: 'Is there a free trial?', a: 'Yes. A 15-day free trial is available.' },
   { q: 'What happens in the demo?', a: "It's a 30-minute walkthrough tailored to your team — we'll look at your learners, your goals for the LMS, and show the parts of LearNova most relevant to you." },
-  { q: 'Can we customise features beyond the plans?', a: 'Yes — use "Build Your Own Plan" below to select exactly the features your organization needs and we’ll price it for you.' },
+  { q: 'Can we customise features beyond the plans?', a: 'Yes. Choose the Custom plan ("Build Your Own Plan") in the plans section above to select exactly the features your organization needs, including features not listed, and we will price it for you.' },
 ]
 
 export function FaqAccordion() {
